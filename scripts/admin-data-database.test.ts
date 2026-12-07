@@ -92,8 +92,9 @@ test('administrator CRUD persists to PostgreSQL for every model and preserves bu
     await patch('Bid', {id: bid.id}, {amountMinor: 14000});
     const auctionAfter = await prisma.marketEntry.findUniqueOrThrow({where: {id: auction.id}});
     assert.equal(auctionAfter.bidCount, 1); assert.equal(auctionAfter.currentPriceMinor, 14000);
-    const deal = await create('Deal', {marketEntryId: listing.id, sellerId, buyerId, amountMinor: 10000, statusId: (await prisma.status.findUniqueOrThrow({where: {entity_code: {entity: 'Deal', code: 'completed'}}})).id});
-    assert.equal((await prisma.marketEntry.findUniqueOrThrow({where: {id: listing.id}, include: {statusReference: true}})).statusReference.code, 'sold');
+    assert.equal((await app.inject({method: 'POST', url: path('Deal'), payload: {marketEntryId: listing.id, sellerId, buyerId, amountMinor: 10000}})).statusCode, 403);
+    // Historical completed fixture: application completion is tested through the buyer endpoint separately.
+    const deal = await prisma.deal.create({data: {marketEntryId: listing.id, entryTitle: listing.title, sellerId, buyerId, amountMinor: 10000, statusId: (await prisma.status.findUniqueOrThrow({where: {entity_code: {entity: 'Deal', code: 'completed'}}})).id}});
     const review = await create('Review', {dealId: deal.id, authorId: buyerId, targetId: sellerId, rating: 5, text: 'Great'});
     await patch('Review', {id: review.id}, {rating: 4});
     const seller = await prisma.user.findUniqueOrThrow({where: {id: sellerId}});
@@ -133,6 +134,7 @@ test('administrator CRUD persists to PostgreSQL for every model and preserves bu
     const blocked = await app.inject({method: 'DELETE', url: path('Game', {id: gameId}), payload: {expectedUpdatedAt: (await prisma.game.findUniqueOrThrow({where: {id: gameId}})).updatedAt.toISOString()}});
     assert.equal(blocked.statusCode, 409, blocked.body);
     for (const item of [...created].reverse()) {
+      if (item.model === 'MarketEntry') await prisma.deal.deleteMany({where: {marketEntryId: item.key.id}});
       const current = await app.inject({method: 'GET', url: path(item.model, item.key)});
       assert.equal(current.statusCode, 200, current.body);
       const response = await app.inject({method: 'DELETE', url: path(item.model, item.key), payload: {expectedUpdatedAt: current.json().record.updatedAt ?? null}});
@@ -147,6 +149,7 @@ test('administrator CRUD persists to PostgreSQL for every model and preserves bu
     await prisma.newsPost.deleteMany({where: {authorId: {in: userIds}}});
     await prisma.discussion.deleteMany({where: {authorId: {in: userIds}}});
     await prisma.review.deleteMany({where: {authorId: {in: userIds}}});
+    await prisma.deal.deleteMany({where: {OR: [{buyerId: {in: userIds}}, {sellerId: {in: userIds}}]}});
     await prisma.marketEntry.deleteMany({where: {authorId: {in: userIds}}});
     await prisma.user.deleteMany({where: {id: {in: userIds}}});
     await prisma.game.deleteMany({where: {id: {in: created.filter((item) => item.model === 'Game').map((item) => item.key.id!)}}});

@@ -185,7 +185,7 @@ export function MarketEntryDetail({
     if (error) {
       setTradeError(error);
     } else {
-      setTradeMessage('Сделка создана. Следите за статусом в аккаунте.');
+      setTradeMessage('Сделка создана. Откройте раздел «Сделки», чтобы обсудить условия и подтвердить получение.');
     }
 
     setIsSubmitting(false);
@@ -473,6 +473,7 @@ export function MarketEntryDetail({
             </p>
           )}
           {tradeMessage && <p className="market-form__hint">{tradeMessage}</p>}
+          {isAuthenticated && (tradeMessage || entry.status !== 'active') && <Link className="btn-secondary" to={`/deals?entry=${encodeURIComponent(entry.id)}`}>Мои сделки по этому лоту</Link>}
           <p className="market-trade__disclaimer">
             DiscVault не принимает оплату и не организует доставку: условия
             обсуждаются напрямую между продавцом и покупателем.

@@ -20,6 +20,7 @@ import {
   UserRound,
   Users,
   Server,
+  Handshake,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -31,6 +32,7 @@ export type NavSectionId =
   | 'purchases'
   | 'exchange'
   | 'chats'
+  | 'deals'
   | 'discussions'
   | 'news'
   | 'showcase'
@@ -59,6 +61,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS = {
+  deals: {id: 'deals', label: 'Сделки', pageTitle: 'Сделки', shortLabel: 'Сделки', path: '/deals', icon: Handshake},
   adminServer: {id: 'adminServer', label: 'Сервер', pageTitle: 'Сервер', shortLabel: 'Сервер', path: '/admin/server', icon: Server},
   showcase: {id: 'showcase', label: 'Витрина коллекций', pageTitle: 'Витрина коллекций', shortLabel: 'Витрина', path: '/community/showcase', icon: Library},
   games: {
@@ -235,11 +238,12 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
   {
     id: 'shelf',
     label: 'Моя полка',
-    items: [NAV_ITEMS.chats, NAV_ITEMS.collection, NAV_ITEMS.achievements, NAV_ITEMS.notifications, NAV_ITEMS.stats],
+    items: [NAV_ITEMS.chats, NAV_ITEMS.deals, NAV_ITEMS.collection, NAV_ITEMS.achievements, NAV_ITEMS.notifications, NAV_ITEMS.stats],
   },
 ];
 
 export const MOBILE_MORE_ITEMS: ReadonlyArray<NavItem> = [
+  NAV_ITEMS.deals,
   NAV_ITEMS.showcase,
   NAV_ITEMS.chats,
   NAV_ITEMS.news,

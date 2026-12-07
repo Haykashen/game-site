@@ -1,4 +1,4 @@
-import { statusWrite, statusCode, marketStatus } from '../lib/statusSource.js';
+import { statusWrite, statusCode, marketStatus, statusWhere } from '../lib/statusSource.js';
 import { recordStatus, recordModeration } from '../lib/statusDirectories.js';
 import type { Prisma } from '@prisma/client';
 import { badRequest, conflict, notFound } from '../errors.js';
@@ -39,9 +39,10 @@ export async function validateRecord(tx: Prisma.TransactionClient, name: string,
       requireRule(!next.startsAt && !next.endsAt && !next.bidStepMinor, 'Даты торгов и шаг ставки доступны только аукционам.');
     }
     if (old) {
-      const deal = await tx.deal.findUnique({include:{statusReference:{select:{code:true}}}, where: {marketEntryId: String(old.id)}});
+      const deal = await tx.deal.findFirst({include:{statusReference:{select:{code:true}}}, where: {marketEntryId: String(old.id), ...statusWhere({not: 'cancelled'})}});
       if (deal && statusCode(deal) !== 'cancelled') {
-        requireRule(recordStatus(next) === 'sold' && !changed(old, next, ['authorId', 'gameId', 'editionId', 'kind', 'listingType', 'priceMinor']), 'Лот связан со сделкой: сначала отмените или удалите сделку.');
+        const expectedStatus = statusCode(deal) === 'completed' || kind === 'auction' ? 'sold' : 'closed';
+        requireRule(recordStatus(next) === expectedStatus && !changed(old, next, ['authorId', 'gameId', 'editionId', 'kind', 'listingType', 'priceMinor', 'title', 'condition']), 'Условия лота зафиксированы сделкой. Управляйте ею в разделе «Сделки».');
       }
       if (Number(old.bidCount) > 0) requireRule(!changed(old, next, ['authorId', 'gameId', 'editionId', 'kind', 'itemType', 'priceMinor', 'bidStepMinor', 'startsAt']), 'После ставок нельзя менять предмет, автора и условия торгов.');
       if (recordStatus(next) === 'sold') requireRule(deal && statusCode(deal) !== 'cancelled', 'Продажа оформляется через таблицу сделок.');
@@ -53,8 +54,8 @@ export async function validateRecord(tx: Prisma.TransactionClient, name: string,
   }
   if (name === 'Bid') {
     for (const id of new Set([next.marketEntryId, old?.marketEntryId].filter(Boolean))) {
-      const entry = await tx.marketEntry.findUnique({where: {id: String(id)}, include: { statusReference: { select: { code: true } },deal: {include: {statusReference: {select: {code: true}}}}}});
-      requireRule(entry && entry.kind === 'auction' && marketStatus(entry) === 'active' && !entry.deal, 'Ставки можно корректировать только у активного аукциона без сделки.');
+      const entry = await tx.marketEntry.findUnique({where: {id: String(id)}, include: { statusReference: { select: { code: true } },deals: {where: statusWhere({not: 'cancelled'}), include: {statusReference: {select: {code: true}}}}}});
+      requireRule(entry && entry.kind === 'auction' && marketStatus(entry) === 'active' && !entry.deals.length, 'Ставки можно корректировать только у активного аукциона без сделки.');
       if (id === next.marketEntryId) {
         requireRule(next.bidderId !== entry.authorId, 'Автор не может делать ставки на свой лот.');
         requireRule(Number(next.amountMinor) >= entry.priceMinor, 'Ставка не может быть ниже стартовой цены.');
@@ -117,8 +118,8 @@ export async function reconcileRecords(tx: Prisma.TransactionClient, name: strin
   }
   if (name === 'Bid') {
     for (const marketEntryId of new Set([old?.marketEntryId, next?.marketEntryId].filter(Boolean).map(String))) {
-      const entry = await tx.marketEntry.findUniqueOrThrow({where: {id: marketEntryId}, include: { statusReference: { select: { code: true } },deal: {include: {statusReference: {select: {code: true}}}}}});
-      if (marketStatus(entry) !== 'active' || entry.deal) throw conflict('AUCTION_CLOSED', 'Сначала отмените сделку и откройте аукцион для корректировки ставок.');
+      const entry = await tx.marketEntry.findUniqueOrThrow({where: {id: marketEntryId}, include: { statusReference: { select: { code: true } },deals: {where: statusWhere({not: 'cancelled'}), include: {statusReference: {select: {code: true}}}}}});
+      if (marketStatus(entry) !== 'active' || entry.deals.length) throw conflict('AUCTION_CLOSED', 'Сначала отмените сделку и откройте аукцион для корректировки ставок.');
       const top = await tx.bid.findFirst({where: {marketEntryId}, orderBy: [{amountMinor: 'desc'}, {createdAt: 'asc'}, {id: 'asc'}]});
       const count = await tx.bid.count({where: {marketEntryId}});
       await tx.marketEntry.update({ include: {statusReference: {select: {code: true}}},where: {id: marketEntryId}, data: {bidCount: count, currentPriceMinor: top?.amountMinor ?? null, version: {increment: 1}}});
@@ -128,7 +129,7 @@ export async function reconcileRecords(tx: Prisma.TransactionClient, name: strin
     const ids = new Set([old?.marketEntryId, next?.marketEntryId].filter(Boolean).map(String));
     for (const id of ids) {
       const entry = await tx.marketEntry.findUniqueOrThrow({ include: {statusReference: {select: {code: true}}},where: {id}});
-      const deal = await tx.deal.findUnique({ include: {statusReference: {select: {code: true}}},where: {marketEntryId: id}});
+      const deal = await tx.deal.findFirst({ include: {statusReference: {select: {code: true}}},where: {marketEntryId: id, ...statusWhere({not: 'cancelled'})}});
       const sold = deal && statusCode(deal) !== 'cancelled';
       await tx.marketEntry.update({ include: {statusReference: {select: {code: true}}},where: {id}, data: {
         ...await statusWrite(tx, 'MarketEntry', {status: sold ? 'sold' : entry.kind === 'auction' ? 'closed' : 'active'}, id),

@@ -1,28 +1,20 @@
-import { LoadingState } from '../components/LoadingState';
 import {
-  CheckCircle2,
   LogIn,
   LogOut,
   RefreshCw,
   Star,
   UserRound,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ProfileLink } from '../components/ProfileLink';
-import type { DealDto } from '@discvault/shared';
 import {
-  createReview,
   errorMessage,
-  listDeals,
-  updateDealStatus,
 } from '../api';
 import { PageHeading } from '../components/PageHeading';
 import { FormField } from '../components/ui/FormField';
 import { SpecRow } from '../components/ui/SpecRow';
 import { useAuth } from '../context/AuthContext';
-import { formatPrice } from '../lib/formatPrice';
 
 type AuthMode = 'login' | 'register';
 
@@ -35,157 +27,6 @@ function formatMemberSince(iso: string): string {
     month: 'long',
     year: 'numeric',
   }).format(date);
-}
-
-function dealStatusLabel(status: DealDto['status']): string {
-  if (status === 'completed') return 'Завершена';
-  if (status === 'cancelled') return 'Отменена';
-  return 'В процессе';
-}
-
-interface DealRowProps {
-  deal: DealDto;
-  currentUserId: string;
-  onRefresh: () => Promise<void>;
-}
-
-function DealRow({ deal, currentUserId, onRefresh }: DealRowProps) {
-  const [isReviewing, setIsReviewing] = useState(false);
-  const [rating, setRating] = useState('5');
-  const [text, setText] = useState('');
-  const [error, setError] = useState('');
-  const [isBusy, setIsBusy] = useState(false);
-
-  const isBuyer = deal.buyer.id === currentUserId;
-
-  const handleComplete = async () => {
-    setIsBusy(true);
-    setError('');
-
-    try {
-      await updateDealStatus(deal.id, 'completed');
-      await onRefresh();
-    } catch (actionError) {
-      setError(errorMessage(actionError));
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  const handleReview = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsBusy(true);
-    setError('');
-
-    try {
-      await createReview(deal.id, {
-        rating: Number(rating),
-        text: text.trim(),
-      });
-      setIsReviewing(false);
-      setText('');
-      await onRefresh();
-    } catch (actionError) {
-      setError(errorMessage(actionError));
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  return (
-    <article className="deal-row">
-      <div className="deal-row__head">
-        <div>
-          <p className="deal-row__title">{deal.entry.title}</p>
-          <p className="deal-row__meta">
-            {isBuyer ? 'Покупка' : 'Продажа'} · {formatPrice(deal.amount)} ·{' '}
-            <ProfileLink name={isBuyer ? deal.seller.displayName : deal.buyer.displayName} userId={isBuyer ? deal.seller.id : deal.buyer.id} />
-          </p>
-        </div>
-        <span
-          className={`meta-chip deal-row__status deal-row__status--${deal.status}`}
-        >
-          {dealStatusLabel(deal.status)}
-        </span>
-      </div>
-
-      {deal.reviews.length > 0 && (
-        <div className="deal-row__reviews">
-          {deal.reviews.map((review) => (
-            <p className="deal-review" key={review.id}>
-              <Star size={12} aria-hidden="true" /> {review.rating}/5 ·{' '}
-              {review.text || 'Без комментария'}
-            </p>
-          ))}
-        </div>
-      )}
-
-      {(deal.canComplete || deal.canReview) && (
-        <div className="deal-row__actions">
-          {deal.canComplete && (
-            <button
-              type="button"
-              className="market-form__submit"
-              disabled={isBusy}
-              onClick={() => void handleComplete()}
-            >
-              <CheckCircle2 size={15} aria-hidden="true" />
-              Завершить сделку
-            </button>
-          )}
-          {deal.canReview && (
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={isBusy}
-              onClick={() => setIsReviewing((value) => !value)}
-            >
-              <Star size={15} aria-hidden="true" />
-              {isReviewing ? 'Скрыть отзыв' : 'Оставить отзыв'}
-            </button>
-          )}
-        </div>
-      )}
-
-      {isReviewing && (
-        <form className="deal-row__review-form" onSubmit={handleReview}>
-          <FormField id={`dealRating-${deal.id}`} label="Оценка">
-            <select
-              id={`dealRating-${deal.id}`}
-              className="form-control"
-              value={rating}
-              onChange={(event) => setRating(event.target.value)}
-            >
-              <option value="5">5 — отлично</option>
-              <option value="4">4 — хорошо</option>
-              <option value="3">3 — нормально</option>
-              <option value="2">2 — плохо</option>
-              <option value="1">1 — очень плохо</option>
-            </select>
-          </FormField>
-          <FormField id={`dealText-${deal.id}`} label="Комментарий">
-            <textarea
-              id={`dealText-${deal.id}`}
-              className="form-control"
-              rows={3}
-              maxLength={1000}
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-            />
-          </FormField>
-          <button type="submit" className="market-form__submit" disabled={isBusy}>
-            Отправить отзыв
-          </button>
-        </form>
-      )}
-
-      {error && (
-        <p className="market-form__error" role="alert">
-          {error}
-        </p>
-      )}
-    </article>
-  );
 }
 
 /** Account, API session and deal history. */
@@ -213,13 +54,10 @@ export function AccountPage() {
   const [profileMessage, setProfileMessage] = useState('');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  const [deals, setDeals] = useState<DealDto[]>([]);
-  const [dealsError, setDealsError] = useState('');
-  const [isLoadingDeals, setIsLoadingDeals] = useState(false);
 
   useEffect(() => {
     if (!user) {
-      setDeals([]);
+
       return;
     }
 
@@ -227,29 +65,6 @@ export function AccountPage() {
     setProfilePhone(user.phone ?? '');
     setProfileCity(user.city ?? '');
   }, [user]);
-
-  const loadDeals = useCallback(async () => {
-    if (!user) {
-      setDeals([]);
-      return;
-    }
-
-    setIsLoadingDeals(true);
-    setDealsError('');
-
-    try {
-      const page = await listDeals({ role: 'all', status: 'all', pageSize: 50 });
-      setDeals(page.items);
-    } catch (loadError) {
-      setDealsError(errorMessage(loadError));
-    } finally {
-      setIsLoadingDeals(false);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    void loadDeals();
-  }, [loadDeals]);
 
   const handleAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -551,46 +366,7 @@ export function AccountPage() {
             </form>
           </div>
 
-          <div className="panel account-deals-panel">
-            <div className="account-deals-panel__head">
-              <div>
-                <h3 className="panel-title">Сделки</h3>
-                <p className="panel-hint">
-                  Завершайте сделки и оставляйте отзывы контрагентам.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn-secondary"
-                disabled={isLoadingDeals}
-                onClick={() => void loadDeals()}
-              >
-                <RefreshCw size={15} aria-hidden="true" />
-                {isLoadingDeals ? 'Загружаем…' : 'Обновить'}
-              </button>
-            </div>
-
-            {dealsError && (
-              <p className="market-form__error" role="alert">
-                {dealsError}
-              </p>
-            )}
-
-            {deals.length === 0 ? (
-              isLoadingDeals ? <LoadingState variant="inline" message="Загружаем сделки…" /> : <p className="panel-hint">Сделок пока нет.</p>
-            ) : (
-              <div className="account-deals">
-                {deals.map((deal) => (
-                  <DealRow
-                    key={deal.id}
-                    deal={deal}
-                    currentUserId={user.id}
-                    onRefresh={loadDeals}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+          <div className="panel account-deals-panel"><h3 className="panel-title">Сделки</h3><p className="panel-hint">Переписка, подтверждение получения и отзывы доступны в отдельном разделе.</p><Link className="btn-primary" to="/deals">Перейти к сделкам</Link></div>
         </>
       )}
     </>

@@ -3,6 +3,14 @@ import { fromMinorUnits } from '@discvault/shared';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
+export async function notifyDealResult(db: Db, params: {dealId: string; entry: {id: string; title: string; gameId: string}; actorId: string; counterpartyId: string; status: 'completed' | 'cancelled'; reason?: string | undefined}) {
+  await createNotifications(db, [{userId: params.counterpartyId, actorId: params.actorId,
+    type: params.status === 'completed' ? 'deal_completed' : 'deal_cancelled',
+    title: params.status === 'completed' ? 'Покупатель подтвердил получение' : 'Сделка отменена',
+    message: params.status === 'completed' ? `Сделка «${params.entry.title}» завершена. Можно оставить отзыв.` : `Сделка «${params.entry.title}» отменена. Причина: ${params.reason ?? 'Не указана'}`,
+    marketEntryId: params.entry.id, gameId: params.entry.gameId, dedupeKey: `deal-${params.status}:${params.dealId}:${params.counterpartyId}`}]);
+}
+
 interface EntryNotificationTarget {
   id: string;
   title: string;

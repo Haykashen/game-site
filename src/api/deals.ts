@@ -12,10 +12,14 @@ export interface DealListParams {
   status?: 'all' | DealStatus;
   page?: number;
   pageSize?: number;
+  entryId?: string;
+  statusId?: string;
+  q?: string;
 }
 
 export function listDeals(
   params: DealListParams = {},
+  signal?: AbortSignal,
 ): Promise<Paginated<DealDto>> {
   const query = new URLSearchParams();
 
@@ -23,20 +27,24 @@ export function listDeals(
   if (params.status) query.set('status', params.status);
   if (params.page) query.set('page', String(params.page));
   if (params.pageSize) query.set('pageSize', String(params.pageSize));
+  if (params.entryId) query.set('entryId', params.entryId);
+  if (params.statusId) query.set('statusId', params.statusId);
+  if (params.q) query.set('q', params.q);
 
   const suffix = query.toString();
   return apiRequest<Paginated<DealDto>>(
-    `/api/v1/deals${suffix ? `?${suffix}` : ''}`,
+    `/api/v1/deals${suffix ? `?${suffix}` : ''}`, {...(signal ? {signal} : {})},
   );
 }
 
 export function updateDealStatus(
   id: string,
   status: 'completed' | 'cancelled',
+  reason?: string,
 ): Promise<DealDto> {
   return apiRequest<DealDto>(`/api/v1/deals/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
-    body: { status },
+    body: { status, ...(reason ? {reason} : {}) },
   });
 }
 

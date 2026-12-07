@@ -18,6 +18,8 @@ export const notificationTypeSchema = z.enum([
   'entry_approved',
   'entry_rejected',
   'deal_created',
+  'deal_completed',
+  'deal_cancelled',
 ]);
 
 export type NotificationType = z.infer<typeof notificationTypeSchema>;

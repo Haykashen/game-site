@@ -6,11 +6,17 @@ import { paginationSchema } from './common.js';
 export const dealStatusSchema = z.enum(['pending', 'completed', 'cancelled']);
 export const dealStatusUpdateSchema = z.object({
   status: z.enum(['completed', 'cancelled']),
+  reason: z.string().trim().min(3, 'Укажите причину отмены.').max(500).optional(),
+}).superRefine((value, ctx) => {
+  if (value.status === 'cancelled' && !value.reason) ctx.addIssue({code: z.ZodIssueCode.custom, path: ['reason'], message: 'Укажите причину отмены.'});
 });
 
 export const dealsQuerySchema = paginationSchema.extend({
   role: z.enum(['all', 'buyer', 'seller']).default('all'),
   status: z.enum(['all', 'pending', 'completed', 'cancelled']).default('all'),
+  entryId: z.string().max(200).optional(),
+  statusId: z.string().uuid().optional(),
+  q: z.string().trim().max(200).default(''),
 });
 
 export const reviewCreateSchema = z.object({
@@ -26,6 +32,7 @@ export type ReviewCreateInput = z.infer<typeof reviewCreateSchema>;
 export interface DealEntrySummary {
   id: string;
   kind: MarketKind;
+  listingType: 'sale' | 'purchase' | 'exchange' | null;
   title: string;
   gameId: string;
   editionId: string | null;
@@ -54,10 +61,14 @@ export interface DealDto {
   status: DealStatus;
   createdAt: string;
   completedAt: string | null;
+  cancelledAt: string | null;
+  cancelledById: string | null;
+  cancellationReason: string | null;
+  canCancel: boolean;
   reviews: ReviewDto[];
   /** The current user still has to review the counterparty. */
   canReview: boolean;
-  /** The current user can mark a pending deal as completed. */
+  /** Only the buyer may confirm receipt and complete a pending deal. */
   canComplete: boolean;
 }
 

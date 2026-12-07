@@ -13,6 +13,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AccountPage } from './pages/AccountPage';
 import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage';
 import { AdminServerPage } from './pages/AdminServerPage';
+import { DealsPage } from './pages/DealsPage';
 import { ServerAlertsProvider } from './hooks/useServerAlertCount';
 import { AdminMarketPage } from './pages/AdminMarketPage';
 import { AdminReportsPage } from './pages/AdminReportsPage';
@@ -60,6 +61,7 @@ export default function App() {
                     element={<ListingsPage listingType="exchange" />}
                   />
                   <Route path="/chats" element={<ChatsPage />} />
+                  <Route path="/deals" element={<DealsPage />} />
                   <Route path="/discussions" element={<DiscussionsPage />} />
                   <Route path="/news" element={<NewsPage />} />
                   <Route path="/community/showcase" element={<ShowcasePage />} />

@@ -78,7 +78,7 @@ export function getTable(name: string): AdminTable {
     };
   });
   if (name === 'User') fields.push({name: 'password', label: 'Пароль', type: 'password', required: true, nullable: false, generated: false, primary: false, readOnly: false, options: [], reference: null, multiline: false, dateOnly: false});
-  return {name, label: TABLE_LABELS[name] ?? name, fields, primaryKey, canCreate: name !== 'Session' && !name.endsWith('Status'), canEdit: name !== 'Session', canDelete: !name.endsWith('Status')};
+  return {name, label: TABLE_LABELS[name] ?? name, fields, primaryKey, canCreate: !['Session', 'Deal'].includes(name) && !name.endsWith('Status'), canEdit: !['Session', 'Deal'].includes(name), canDelete: name !== 'Deal' && !name.endsWith('Status')};
 }
 
 export function recordSelect(table: AdminTable): Record<string, unknown> {

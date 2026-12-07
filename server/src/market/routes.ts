@@ -1,4 +1,4 @@
-import { moderationStatus, statusCode, marketStatus, statusWrite } from '../lib/statusSource.js';
+import { moderationStatus, statusCode, marketStatus, statusWrite, statusWhere } from '../lib/statusSource.js';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { resolveEditionId } from '../lib/editionIdentity.js';
 import {
@@ -254,6 +254,7 @@ export function registerMarketRoutes(app: FastifyInstance): void {
       if (existing.authorId !== user.id) throw forbidden('Это не ваше объявление.');
 
       if (existing.kind === 'auction' && statusCode(existing) === 'active') throw conflict('ACTIVE_AUCTION_LOCKED', 'Активный лот нельзя редактировать. Создайте новый на основе текущего, а этот закройте или удалите.');
+      if (await app.prisma.deal.count({where: {marketEntryId: id, ...statusWhere({not: 'cancelled'})}})) throw conflict('ENTRY_HAS_DEAL', 'Предмет уже связан со сделкой. Обсудите изменения в чате или сначала отмените сделку.');
 
       const merged = {
         submissionStatus: input.submissionStatus,
@@ -439,7 +440,7 @@ export function registerMarketRoutes(app: FastifyInstance): void {
           kind: true,
           endsAt: true,
           version: true,
-          deal: { select: { statusReference: { select: { code: true } }, id: true } },
+          deals: { select: { statusReference: { select: { code: true } }, id: true } },
         },
       });
 
@@ -454,10 +455,11 @@ export function registerMarketRoutes(app: FastifyInstance): void {
       }
 
       let shouldNotifyStatusChange = true;
+      if (input.status === 'sold' && existing.deals.some(deal => statusCode(deal) === 'pending')) throw conflict('BUYER_CONFIRMATION_REQUIRED', 'Сделка завершится после подтверждения получения покупателем.');
 
       if (input.status === 'active') {
         if (await app.prisma.marketPhoto.count({where:{entryId:id}}) === 0) throw conflict('PHOTO_REQUIRED', 'Перед возвратом в публикацию добавьте хотя бы одну фотографию предмета.');
-        if (existing.deal) {
+        if (existing.deals.some(deal => statusCode(deal) !== 'cancelled')) {
           throw conflict('ENTRY_HAS_DEAL', 'По лоту уже создана сделка — вернуть его в продажу нельзя.');
         }
 
@@ -536,7 +538,7 @@ export function registerMarketRoutes(app: FastifyInstance): void {
           id: true,
           authorId: true,
           bidCount: true,
-          deal: { select: { statusReference: { select: { code: true } }, id: true } },
+          deals: { select: { statusReference: { select: { code: true } }, id: true } },
           _count: { select: { bids: true } },
         },
       });
@@ -545,7 +547,7 @@ export function registerMarketRoutes(app: FastifyInstance): void {
       if (existing.authorId !== user.id) throw forbidden('Это не ваше объявление.');
 
       const mustBeSoftDeleted =
-        existing.deal !== null ||
+        existing.deals.length > 0 ||
         existing.bidCount > 0 ||
         existing._count.bids > 0;
 

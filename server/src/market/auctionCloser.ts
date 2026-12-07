@@ -66,16 +66,15 @@ export async function closeAuctionById(
 
     if (updated.count === 0) return;
 
-    await tx.deal.upsert({ include: {statusReference: {select: {code: true}}},
-      where: { marketEntryId: id },
-      create: {
+    await tx.deal.create({ include: {statusReference: {select: {code: true}}},
+      data: {
         marketEntryId: id,
+        entryTitle: entry.title,
         buyerId: topBid.bidderId,
         sellerId: entry.authorId,
         amountMinor: topBid.amountMinor,
         ...await statusWrite(tx, 'Deal', {status: 'pending'}),
       },
-      update: {},
     });
 
     await notifyAuctionClosed(tx, {

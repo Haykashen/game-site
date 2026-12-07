@@ -415,6 +415,7 @@ function dealEntrySummary(entry: MarketEntry & StatusRecord): DealEntrySummary {
   return {
     id: entry.id,
     kind: entry.kind,
+    listingType: entry.listingType,
     title: entry.title,
     gameId: entry.gameId,
     editionId: entry.editionId,
@@ -430,16 +431,20 @@ export function serializeDeal(deal: DealWithRelations, currentUserId: string): D
   return {
     id: deal.id,
     marketEntryId: deal.marketEntryId,
-    entry: dealEntrySummary(deal.marketEntry),
+    entry: {...dealEntrySummary(deal.marketEntry), title: deal.entryTitle || deal.marketEntry.title},
     buyer: serializePublicUser(deal.buyer),
     seller: serializePublicUser(deal.seller),
     amount: fromMinorUnits(deal.amountMinor),
     status: statusCode(deal) as DealDto['status'],
     createdAt: deal.createdAt.toISOString(),
     completedAt: deal.completedAt?.toISOString() ?? null,
+    cancelledAt: deal.cancelledAt?.toISOString() ?? null,
+    cancelledById: deal.cancelledById,
+    cancellationReason: deal.cancellationReason,
+    canCancel: isParticipant && statusCode(deal) === 'pending',
     reviews: deal.reviews.map(serializeReview),
     canReview: isParticipant && statusCode(deal) === 'completed' && !hasReviewed,
-    canComplete: isParticipant && statusCode(deal) === 'pending',
+    canComplete: deal.buyerId === currentUserId && statusCode(deal) === 'pending',
   };
 }
 

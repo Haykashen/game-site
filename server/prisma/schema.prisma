@@ -79,6 +79,8 @@ enum NotificationType {
   entry_approved
   entry_rejected
   deal_created
+  deal_completed
+  deal_cancelled
 }
 
 enum NewsCategory {
@@ -349,7 +351,7 @@ model MarketEntry {
   edition   Edition?      @relation(fields: [editionId], references: [id], onDelete: SetNull)
   photos        MarketPhoto[]
   bids          Bid[]
-  deal          Deal?
+  deals         Deal[]
   reports       Report[]
   notifications Notification[]
   subscriptions MarketEntrySubscription[]
@@ -394,7 +396,11 @@ model Deal {
   statusReference Status @relation(fields: [statusId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   @@index([statusId])
   id            String     @id @default(uuid()) @db.Uuid
-  marketEntryId String     @unique @map("market_entry_id")
+  marketEntryId String     @map("market_entry_id")
+  entryTitle    String     @default("") @map("entry_title")
+  cancelledAt   DateTime?  @map("cancelled_at")
+  cancelledById String?    @map("cancelled_by_id") @db.Uuid
+  cancellationReason String? @map("cancellation_reason")
   buyerId       String     @map("buyer_id") @db.Uuid
   sellerId      String     @map("seller_id") @db.Uuid
   amountMinor   Int        @map("amount_minor")
@@ -402,12 +408,13 @@ model Deal {
   createdAt     DateTime   @default(now()) @map("created_at")
   updatedAt     DateTime   @updatedAt @map("updated_at")
 
-  marketEntry MarketEntry @relation(fields: [marketEntryId], references: [id], onDelete: Cascade)
+  marketEntry MarketEntry @relation(fields: [marketEntryId], references: [id], onDelete: Restrict)
   buyer       User        @relation("DealBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
   seller      User        @relation("DealSeller", fields: [sellerId], references: [id], onDelete: Restrict)
   reviews     Review[]
 
   @@index([buyerId])
+  @@index([marketEntryId])
   @@index([sellerId])
   @@map("deals")
 }

@@ -15,6 +15,7 @@ import { dealStatusUpdateSchema } from '@discvault/shared';
 import {
   notifyDealCreated,
   notifyEntryStatusChange,
+  notifyDealResult,
 } from '../notifications/events.js';
 
 async function getDealForUser(app: FastifyInstance, id: string, userId: string) {
@@ -54,7 +55,7 @@ export function registerDealRoutes(app: FastifyInstance): void {
           priceMinor: true,
           version: true,
           author: { select: { statusReference: { select: { code: true } }, } },
-          deal: { select: { statusReference: { select: { code: true } }, id: true } },
+          deals: {where: statusWhere({not: 'cancelled'}), select: {id: true}},
         },
       });
 
@@ -78,7 +79,7 @@ export function registerDealRoutes(app: FastifyInstance): void {
         throw forbidden('Нельзя заключить сделку с самим собой.');
       }
 
-      if (marketStatus(entry) !== 'active' || entry.deal) {
+      if (marketStatus(entry) !== 'active' || entry.deals.length) {
         throw conflict('ENTRY_NOT_AVAILABLE', 'Лот уже недоступен для сделки.');
       }
 
@@ -94,11 +95,11 @@ export function registerDealRoutes(app: FastifyInstance): void {
               ...marketStatusWhere({status: 'active',moderationStatus: 'visible'}),
               deletedAt: null,
               author: { ...statusWhere('active') },
-              deal: { is: null },
+              deals: { none: statusWhere({not: 'cancelled'}) },
             },
             data: {
-              ...await statusWrite(tx, 'MarketEntry', {status: 'sold'}, id),
-              soldAt: new Date(),
+              ...await statusWrite(tx, 'MarketEntry', {status: 'closed'}, id),
+              soldAt: null,
               version: { increment: 1 },
             },
           });
@@ -110,6 +111,7 @@ export function registerDealRoutes(app: FastifyInstance): void {
           const deal = await tx.deal.create({
             data: {
               marketEntryId: id,
+              entryTitle: entry.title,
               buyerId,
               sellerId,
               amountMinor: entry.priceMinor,
@@ -135,7 +137,7 @@ export function registerDealRoutes(app: FastifyInstance): void {
               version: entry.version + 1,
             },
             previousStatus: 'active',
-            status: 'sold',
+            status: 'closed',
             excludedUserIds: [buyerId, sellerId],
           });
 
@@ -163,6 +165,9 @@ export function registerDealRoutes(app: FastifyInstance): void {
       const query = parse(dealsQuerySchema, request.query);
 
       const where: Prisma.DealWhereInput = {
+        ...(query.entryId ? {marketEntryId: query.entryId} : {}),
+        ...(query.statusId ? {statusId: query.statusId} : {}),
+        ...(query.q ? {AND: [{OR: [{entryTitle: {contains: query.q, mode: 'insensitive' as const}}, {buyer: {displayName: {contains: query.q, mode: 'insensitive' as const}}}, {seller: {displayName: {contains: query.q, mode: 'insensitive' as const}}}]}]} : {}),
         ...(query.role === 'buyer'
           ? { buyerId: user.id }
           : query.role === 'seller'
@@ -207,6 +212,20 @@ export function registerDealRoutes(app: FastifyInstance): void {
     },
   );
 
+  app.post('/api/v1/deals/:id/chat', {preHandler: app.authenticate}, async request => {
+    const user = request.user;
+    if (!user) throw unauthorized();
+    const deal = await getDealForUser(app, (request.params as {id: string}).id, user.id);
+    const key = `deal:${deal.id}`;
+    try {
+      const chat = await app.prisma.chat.upsert({where: {key}, update: {}, create: {key, title: deal.entryTitle || deal.marketEntry.title, entryId: deal.marketEntryId, members: {create: [{userId: deal.buyerId}, {userId: deal.sellerId}]}}});
+      return {id: chat.id};
+    } catch (error) {
+      if (!isPrismaError(error, 'P2002')) throw error;
+      return {id: (await app.prisma.chat.findUniqueOrThrow({where: {key}})).id};
+    }
+  });
+
   app.patch(
     '/api/v1/deals/:id/status',
     { preHandler: app.authenticate },
@@ -234,6 +253,10 @@ export function registerDealRoutes(app: FastifyInstance): void {
         throw forbidden('Эта сделка относится к другим пользователям.');
       }
 
+      if (input.status === 'completed' && existing.buyerId !== user.id) {
+        throw forbidden('Подтвердить получение и завершить сделку может только покупатель.');
+      }
+
       if (statusCode(existing) !== 'pending') {
         throw conflict('DEAL_ALREADY_CLOSED', 'Сделка уже завершена или отменена.');
       }
@@ -244,6 +267,7 @@ export function registerDealRoutes(app: FastifyInstance): void {
           data: {
             ...await statusWrite(tx, 'Deal', {status: input.status}),
             completedAt: input.status === 'completed' ? new Date() : null,
+            ...(input.status === 'cancelled' ? {cancelledAt: new Date(), cancelledById: user.id, cancellationReason: input.reason!} : {}),
           },
         });
 
@@ -254,30 +278,13 @@ export function registerDealRoutes(app: FastifyInstance): void {
           );
         }
 
-        const updated = await tx.deal.findUniqueOrThrow({
-          where: { id },
-          include: dealInclude,
-        });
-
-        if (
-          input.status === 'cancelled' &&
-          existing.marketEntry.kind === 'listing' &&
-          existing.marketEntry.deletedAt === null
-        ) {
-          await tx.marketEntry.update({ include: {statusReference: {select: {code: true}}},
-            where: { id: existing.marketEntryId },
-            data: {
-              ...await statusWrite(tx, 'MarketEntry', {status: 'active'}, existing.marketEntryId),
-              soldAt: null,
-              version: { increment: 1 },
-            },
-          });
-
-          // `marketEntryId` is unique. A cancelled negotiation must not block
-          // the listing from being sold again, so remove the pending deal.
-          await tx.deal.delete({ include: {statusReference: {select: {code: true}}}, where: { id } });
-        }
-
+        await tx.marketEntry.update({where: {id: existing.marketEntryId}, data: {
+          ...await statusWrite(tx, 'MarketEntry', {status: input.status === 'completed' ? 'sold' : 'closed'}, existing.marketEntryId),
+          soldAt: input.status === 'completed' ? new Date() : null, version: {increment: 1},
+        }});
+        const updated = await tx.deal.findUniqueOrThrow({where: {id}, include: dealInclude});
+        await notifyDealResult(tx, {dealId: id, entry: updated.marketEntry, actorId: user.id,
+          counterpartyId: user.id === existing.buyerId ? existing.sellerId : existing.buyerId, status: input.status, reason: input.reason});
         return updated;
       });
 

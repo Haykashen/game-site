@@ -49,6 +49,8 @@ const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
   entry_approved: BadgeCheck,
   entry_rejected: CircleX,
   deal_created: Handshake,
+  deal_completed: BadgeCheck,
+  deal_cancelled: CircleX,
 };
 
 type NotificationFilter = 'all' | 'unread';
@@ -136,6 +138,10 @@ export function NotificationsPage() {
       }
     }
 
+    if (current.type.startsWith('deal_')) {
+      navigate(`/deals${current.marketEntryId ? `?entry=${encodeURIComponent(current.marketEntryId)}` : ''}`);
+      return;
+    }
     if (current.marketEntryId) {
       const section = current.marketEntryKind === 'auction' ? 'auctions' : 'listings';
       navigate(`/${section}?item=${encodeURIComponent(current.marketEntryId)}`);
