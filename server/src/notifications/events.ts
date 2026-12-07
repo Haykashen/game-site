@@ -1,5 +1,4 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
-import { fromMinorUnits } from '@discvault/shared';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -22,7 +21,7 @@ interface EntryNotificationTarget {
 interface NotificationRow extends Prisma.NotificationCreateManyInput {}
 
 function formatMoney(minor: number): string {
-  return `${new Intl.NumberFormat('ru-RU').format(fromMinorUnits(minor))} ₽`;
+  return `${new Intl.NumberFormat('ru-RU').format(minor / 100)} ₽`;
 }
 
 async function entryFollowerIds(

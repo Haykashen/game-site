@@ -277,7 +277,8 @@ export function MarketEntryDetail({
           </div>
 
           <div className="market-owner__actions">
-            {isActiveAuction(entry) && <><p className="market-owner__hint">Активный лот нельзя редактировать. Создайте новый на основе текущего, а этот закройте или удалите. Данные будут скопированы в новую форму.</p><button type="button" className="btn-secondary market-owner__btn" onClick={onDuplicate}>Создать новый на основе этого</button></>}
+            {isActiveAuction(entry) && <p className="market-owner__hint">Активный лот нельзя редактировать. Создайте новый на основе текущего, а этот закройте или удалите. Данные будут скопированы в новую форму.</p>}
+            {isAuction && <button type="button" className="btn-secondary market-owner__btn" onClick={onDuplicate}>Создать новый на основе этого</button>}
             {!isActiveAuction(entry) &&
             <button type="button" className="btn-secondary market-owner__btn" onClick={onEdit}>
               <Pencil size={15} aria-hidden="true" />
@@ -404,6 +405,8 @@ export function MarketEntryDetail({
 
       </div>
 
+      {tradeMessage && <p className="market-form__hint" role="status">{tradeMessage}</p>}
+      {isAuthenticated && (tradeMessage || entry.status !== 'active') && <Link className="btn-secondary" to={`/deals?entry=${encodeURIComponent(entry.id)}`}>Мои сделки по этому лоту</Link>}
       {!isOwn && isPubliclyVisible && (isAuction || canBuy) && (
         <section className="market-trade" aria-label="Сделка">
           <div className="market-trade__head">
@@ -472,8 +475,6 @@ export function MarketEntryDetail({
               {tradeError}
             </p>
           )}
-          {tradeMessage && <p className="market-form__hint">{tradeMessage}</p>}
-          {isAuthenticated && (tradeMessage || entry.status !== 'active') && <Link className="btn-secondary" to={`/deals?entry=${encodeURIComponent(entry.id)}`}>Мои сделки по этому лоту</Link>}
           <p className="market-trade__disclaimer">
             DiscVault не принимает оплату и не организует доставку: условия
             обсуждаются напрямую между продавцом и покупателем.

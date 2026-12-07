@@ -419,7 +419,7 @@ function dealEntrySummary(entry: MarketEntry & StatusRecord): DealEntrySummary {
     title: entry.title,
     gameId: entry.gameId,
     editionId: entry.editionId,
-    price: fromMinorUnits(entry.priceMinor),
+    price: entry.priceMinor / 100,
     status: marketStatus(entry),
   };
 }
@@ -434,7 +434,7 @@ export function serializeDeal(deal: DealWithRelations, currentUserId: string): D
     entry: {...dealEntrySummary(deal.marketEntry), title: deal.entryTitle || deal.marketEntry.title},
     buyer: serializePublicUser(deal.buyer),
     seller: serializePublicUser(deal.seller),
-    amount: fromMinorUnits(deal.amountMinor),
+    amount: deal.amountMinor / 100,
     status: statusCode(deal) as DealDto['status'],
     createdAt: deal.createdAt.toISOString(),
     completedAt: deal.completedAt?.toISOString() ?? null,
