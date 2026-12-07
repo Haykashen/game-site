@@ -23,7 +23,7 @@ test('unified feed paginates equal timestamps without loss, respects visibility 
     for (const id of [owner,banned,reader]) await db.user.create({data:{id,email:`${id}@private.invalid`,displayName:'Feed author'}});
     await db.user.update({where:{id:banned},data:{statusId:await codeId('User','suspended')}});
     await db.game.create({data:{id:gameId,title:'Feed game',publisher:'',description:''}});
-    await db.edition.create({data:{id:editionId,gameId,name:'Standard',platform:'PS5'}});
+    await db.edition.create({data:{id:editionId,gameId,name:'Standard',platform:'PS5',media:'Disc',contents:[],coverImages:[]}});
     for (let i=0;i<25;i++) {
       const news = await db.newsPost.create({data:{authorId:owner,gameId,title:`Public news ${i}`,excerpt:'Public excerpt',body:'PRIVATE FULL BODY',category:'community',tags:[],statusId:await codeId('NewsPost','visible'),publishedAt:time}});
       createdNews.push(news.id);
