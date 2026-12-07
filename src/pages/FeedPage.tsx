@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Newspaper, Plus, RefreshCw, Rss } from 'lucide-react';
+import { RefreshCw, Rss } from 'lucide-react';
 import type { CommunityFeedType, CopyShareDto, NewsPostDto, ShowcaseSocialDto } from '@discvault/shared';
 import { apiRequest, errorMessage } from '../api/client';
 import { mapNewsPost } from '../api/mappers';
@@ -13,7 +13,7 @@ import { FeedNewsCard } from '../components/feed/FeedNewsCard';
 import { ShowcasePostCard } from '../components/community/ShowcasePostCard';
 import { ShowcasePostDrawer } from '../components/community/ShowcasePostDrawer';
 import { NewsDrawer } from '../components/news/NewsDrawer';
-import { IconButton } from '../components/ui/IconButton';
+import { FeedCreateMenu } from '../components/feed/FeedCreateMenu';
 import { ModalShell } from '../components/ui/ModalShell';
 import { updateCommunityFeedSocial, removeCommunityFeedPost } from '../lib/communityFeedPager';
 import '../styles/communityFeed.css';
@@ -58,8 +58,7 @@ function FeedWorkspace() {
   const selectedNews = detail.data?.kind === 'news' ? mapNewsPost(detail.data.post) : null;
   const loading = status === 'checking' || (enabled && !state.initialized && !state.error) || state.loading;
   return <div className="showcase-feed-page unified-feed"><PageHeading eyebrow="COMMUNITY / FEED" title="Лента" description="Новости и находки коллекционеров — в одном потоке." />
-    <div className="panel unified-feed__toolbar"><div role="group" aria-label="Что показывать в ленте">{([['all','Всё'],['news','Новости'],['showcase','Коллекции']] as const).map(([value,label]) => <button key={value} type="button" className={value === type ? 'btn-primary' : 'btn-secondary'} aria-pressed={value === type} onClick={() => {const next = new URLSearchParams(); if (value !== 'all') next.set('type', value); setParams(next);}}>{label}</button>)}</div><IconButton label="Обновить ленту" disabled={loading || busy} onClick={() => void refresh()}><RefreshCw size={18} /></IconButton><p>Новые сверху. Обновите ленту, чтобы увидеть свежие публикации.</p></div>
-    <div className="showcase-create-bar unified-feed__create">{user ? <><Link className="btn-primary" to="/community/showcase?compose=1"><Plus size={16} />Поделиться коллекцией</Link><Link className="btn-secondary" to="/news?compose=1"><Newspaper size={16} />Написать новость</Link></> : <><span>Есть находка или новость для сообщества?</span><Link className="btn-secondary" to="/account">Войти и опубликовать</Link></>}</div>
+    <div className="panel unified-feed__toolbar"><div role="group" aria-label="Что показывать в ленте">{([['all','Всё'],['news','Новости'],['showcase','Коллекции']] as const).map(([value,label]) => <button key={value} type="button" className={value === type ? 'btn-primary' : 'btn-secondary'} aria-pressed={value === type} onClick={() => {const next = new URLSearchParams(); if (value !== 'all') next.set('type', value); setParams(next);}}>{label}</button>)}</div><div className="unified-feed__actions">{user ? <FeedCreateMenu /> : <Link className="btn-primary" to="/account">Войти и опубликовать</Link>}<button type="button" className="btn-secondary" aria-label="Обновить ленту" disabled={loading || busy} onClick={() => void refresh()}><RefreshCw size={18} />Обновить</button></div></div>
     <ApiState loading={loading && !state.items.length} error={offline ? 'Сервер недоступен. Повторите загрузку.' : state.error} onRetry={() => pager.loadNext(true)} />
     {!loading && !state.error && enabled && !state.items.length && <div className="panel unified-feed__empty"><Rss size={36} /><h2>Публикаций пока нет</h2><p>Здесь появятся проверенные новости и публичные посты коллекционеров.</p></div>}
     <section className="showcase-feed" aria-label="Общая лента публикаций" aria-busy={state.loading}>{state.items.map(item => item.kind === 'news' ? <FeedNewsCard key={`news:${item.id}`} post={item.post} onOpen={() => open('news', item.id)} /> : <ShowcasePostCard key={`showcase:${item.id}`} post={item.post} sharePath="/feed" onOpen={() => open('showcase', item.id)} onSocialChange={social => updateSocial(item.id, social)} />)}</section>
