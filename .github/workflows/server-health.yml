@@ -1,0 +1,26 @@
+name: Check public server health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: discvault-public-health
+  cancel-in-progress: false
+jobs:
+  health:
+    # External notifications will be chosen separately. Scheduled checks are opt-in.
+    if: github.event_name == 'workflow_dispatch' || vars.SERVER_MONITORING_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check website and API outside the application server
+        env:
+          SITE_URL: https://89.125.42.120.sslip.io
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 2 --retry-delay 10 --max-time 15 "$SITE_URL/games" -o /dev/null
+          curl --fail --silent --show-error --retry 2 --retry-delay 10 --max-time 15 "$SITE_URL/api/v1/health" -o health.json
+          node -e 'const fs=require("node:fs");const h=JSON.parse(fs.readFileSync("health.json","utf8"));if(h.status!=="ok"||h.database!=="up")process.exit(1);'

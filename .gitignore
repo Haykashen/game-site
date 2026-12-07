@@ -22,6 +22,7 @@ pnpm-debug.log*
 
 # Local API uploads (used when MinIO/S3 is unavailable)
 server/uploads/
+server/monitoring/
 
 # Test coverage
 coverage/

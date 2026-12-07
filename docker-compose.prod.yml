@@ -40,8 +40,10 @@ services:
       SITE_URL: ${SITE_URL:-}
       PUBLIC_API_URL: ${PUBLIC_API_URL:?Set PUBLIC_API_URL in .env}
       UPLOAD_DIR: /data/uploads
+      MONITOR_DATA_DIR: /data/monitoring
     volumes:
       - uploads:/data/uploads
+      - server-monitoring:/data/monitoring
     expose:
       - "3001"
     healthcheck:
@@ -75,6 +77,7 @@ services:
       - caddy-config:/config
 
 volumes:
+  server-monitoring:
   postgres-data:
   uploads:
   caddy-data:

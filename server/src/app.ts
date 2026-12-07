@@ -37,6 +37,8 @@ import { registerUploadRoutes } from './uploads/routes.js';
 import { registerUserAdminRoutes } from './users/adminRoutes.js';
 import { registerUserRoutes } from './users/routes.js';
 import './types.js';
+import { ServerMonitor } from './monitoring/service.js';
+import { registerServerMonitoringRoutes } from './monitoring/routes.js';
 
 export async function buildApp() {
   const app = Fastify({
@@ -89,6 +91,16 @@ export async function buildApp() {
   app.decorateRequest('user', null);
   app.decorateRequest('sessionId', null);
 
+  const monitor = new ServerMonitor({enabled: env.monitoringEnabled, directory: env.monitorDataDir,
+    storagePath: env.uploadDir, revision: env.releaseRevision,
+    databaseProbe: () => prisma.$queryRaw`SELECT 1`, warn: message => app.log.warn(message)});
+  app.addHook('onResponse', async (request, reply) => {
+    const url = request.url.split('?', 1)[0]!;
+    if (env.monitoringEnabled && url.startsWith('/api/') && !url.startsWith('/api/v1/admin/server') && !['/api/health', '/api/v1/health'].includes(url)) {
+      monitor.requests.record(reply.statusCode, reply.elapsedTime);
+    }
+  });
+
   app.decorate('optionalAuth', async (request, reply) => {
     await resolveSession(app.prisma, request, reply);
   });
@@ -100,9 +112,11 @@ export async function buildApp() {
 
   app.addHook('onReady', async () => {
     await ensureStorageReady();
+    await monitor.start();
   });
 
   app.addHook('onClose', async () => {
+    await monitor.stop();
     await app.prisma.$disconnect();
   });
 
@@ -246,6 +260,7 @@ export async function buildApp() {
   registerChatRoutes(app);
   registerAuthRoutes(app);
   registerAnalyticsRoutes(app);
+  registerServerMonitoringRoutes(app, monitor);
   registerUserRoutes(app);
   registerUserAdminRoutes(app);
   registerAdminDataRoutes(app);

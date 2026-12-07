@@ -19,6 +19,7 @@ import {
   Trophy,
   UserRound,
   Users,
+  Server,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -44,7 +45,9 @@ export type NavSectionId =
   | 'admin'
   | 'adminUsers'
   | 'adminReference'
-  | 'adminData';
+  | 'adminData'
+  | 'adminServer';
+// Server health is restricted to administrators on both client and API.
 
 export interface NavItem {
   readonly id: NavSectionId;
@@ -56,6 +59,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS = {
+  adminServer: {id: 'adminServer', label: 'Сервер', pageTitle: 'Сервер', shortLabel: 'Сервер', path: '/admin/server', icon: Server},
   showcase: {id: 'showcase', label: 'Витрина коллекций', pageTitle: 'Витрина коллекций', shortLabel: 'Витрина', path: '/community/showcase', icon: Library},
   games: {
     id: 'games',
@@ -270,5 +274,5 @@ export const MODERATION_NAV_GROUP: NavGroup = {
 };
 export const ADMINISTRATION_NAV_GROUP: NavGroup = {
   id: 'administration', label: 'Администрирование',
-  items: [NAV_ITEMS.adminUsers, NAV_ITEMS.adminReference, NAV_ITEMS.adminData],
+  items: [NAV_ITEMS.adminUsers, NAV_ITEMS.adminReference, NAV_ITEMS.adminData, NAV_ITEMS.adminServer],
 };

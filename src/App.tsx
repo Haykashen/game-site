@@ -12,6 +12,8 @@ import { NotificationsProvider } from './context/NotificationsContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AccountPage } from './pages/AccountPage';
 import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage';
+import { AdminServerPage } from './pages/AdminServerPage';
+import { ServerAlertsProvider } from './hooks/useServerAlertCount';
 import { AdminMarketPage } from './pages/AdminMarketPage';
 import { AdminReportsPage } from './pages/AdminReportsPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
@@ -35,6 +37,7 @@ export default function App() {
       <PageMetadata />
       <ThemeProvider>
         <AuthProvider>
+          <ServerAlertsProvider>
           <NotificationsProvider>
             <ChatsProvider>
             <CollectionProvider>
@@ -69,6 +72,7 @@ export default function App() {
                   <Route path="/account" element={<AccountPage />} />
                   <Route path="/users/:id" element={<UserProfilePage />} />
                   <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+                  <Route path="/admin/server" element={<AdminServerPage />} />
                   <Route path="/admin/market" element={<AdminMarketPage />} />
                   <Route path="/admin/reports" element={<AdminReportsPage />} />
                   <Route path="/admin/users" element={<AdminUsersPage />} />
@@ -81,6 +85,7 @@ export default function App() {
             </CollectionProvider>
           </ChatsProvider>
           </NotificationsProvider>
+          </ServerAlertsProvider>
         </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>

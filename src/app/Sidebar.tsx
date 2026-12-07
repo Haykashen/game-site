@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCollection } from '../context/CollectionContext';
 import { useNotifications } from '../context/NotificationsContext';
 import { useModerationCount } from '../hooks/useModerationCount';
+import { useServerAlertCount } from '../hooks/useServerAlertCount';
 import { cx } from '../lib/cx';
 import { NAV_GROUPS, MODERATION_NAV_GROUP, ADMINISTRATION_NAV_GROUP } from './navigation';
 import type { NavItem, NavSectionId } from './navigation';
@@ -53,6 +54,7 @@ export function Sidebar() {
   const { unreadCount } = useNotifications();
   const unreadChats = useUnreadChatCount();
   const moderationCount = useModerationCount();
+  const serverAlertCount = useServerAlertCount();
   const badges: Partial<Record<NavSectionId, number>> = {
     collection: ownedCount,
   };
@@ -90,8 +92,8 @@ export function Sidebar() {
           <div className="nav-group" key={group.id}>
             <p className="nav-group__label">{group.label}</p>
             {group.items.map(item => <NavRow key={item.id} item={item} count={undefined}
-              iconCount={item.id === 'marketReview' ? moderationCount : undefined}
-              iconCountLabel={item.id === 'marketReview' ? 'на проверке' : undefined} />)}
+              iconCount={item.id === 'marketReview' ? moderationCount : item.id === 'adminServer' ? serverAlertCount : undefined}
+              iconCountLabel={item.id === 'marketReview' ? 'на проверке' : item.id === 'adminServer' ? 'предупреждений' : undefined} />)}
           </div>
         ))}
       </div>

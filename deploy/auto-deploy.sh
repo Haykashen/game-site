@@ -30,6 +30,8 @@ web_id=$("${base[@]}" ps -q web)
 [[ "$(docker inspect -f '{{.State.Health.Status}}' "$db_id")" == healthy ]] || exit 1
 old_api=$(docker inspect -f '{{.Image}}' "$api_id")
 old_web=$(docker inspect -f '{{.Image}}' "$web_id")
+old_revision=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$old_api")
+[[ "$old_revision" =~ ^[a-f0-9]{40}$ ]] || old_revision=''
 
 # Keep space for images, uncompressed DB/files backups and operating headroom.
 db_bytes=$(docker exec "$db_id" sh -ec 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atqc "SELECT pg_database_size(current_database())"')
@@ -56,8 +58,15 @@ services:
   api:
     image: discvault-api:rollback-$stamp
     command: ["node", "dist/server.js"]
+    environment:
+      MONITOR_DATA_DIR: /data/monitoring
+      RELEASE_REVISION: "$old_revision"
+    volumes:
+      - server-monitoring:/data/monitoring
   web:
     image: discvault-web:rollback-$stamp
+volumes:
+  server-monitoring:
 EOF
 rollback=("${base[@]}" -f "$backup/rollback.yml")
 cat >"$release_dir/images.yml" <<EOF
@@ -65,8 +74,15 @@ services:
   api:
     image: discvault-api:$revision
     command: ["node", "dist/server.js"]
+    environment:
+      MONITOR_DATA_DIR: /data/monitoring
+      RELEASE_REVISION: "$revision"
+    volumes:
+      - server-monitoring:/data/monitoring
   web:
     image: discvault-web:$revision
+volumes:
+  server-monitoring:
 EOF
 next=("${base[@]}" -f "$release_dir/images.yml")
 "${next[@]}" config --quiet
@@ -140,6 +156,9 @@ docker run --rm --network none --volumes-from "$api_id:ro" --entrypoint tar "$ol
 gzip -t "$backup/uploads.tar.gz.tmp"
 mv "$backup/uploads.tar.gz.tmp" "$backup/uploads.tar.gz"
 printf '%s\n' "$revision" >"$backup/target-revision"
+backup_completed_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+backup_database_bytes=$(stat -c %s "$backup/database.dump")
+backup_uploads_bytes=$(stat -c %s "$backup/uploads.tar.gz")
 
 # Recheck after writes stopped; external/manual migrations must not race deploys.
 migration_status=0
@@ -162,6 +181,18 @@ fi
 switched=true
 "${next[@]}" up -d --no-deps --no-build --pull never --wait --wait-timeout 180 api web
 next_api=$("${next[@]}" ps -q api)
+docker exec "$next_api" node -e '
+const fs=require("node:fs"), path=require("node:path");
+const [completedAt,databaseBytes,uploadsBytes,requiredFreeBytes]=process.argv.slice(1);
+const directory=process.env.MONITOR_DATA_DIR;
+if (!directory || !Number.isFinite(Date.parse(completedAt))) process.exit(1);
+const values=[databaseBytes,uploadsBytes,requiredFreeBytes].map(Number);
+if (values.some(value=>!Number.isFinite(value)||value<0)) process.exit(1);
+fs.mkdirSync(directory,{recursive:true,mode:0o700});
+const target=path.join(directory,"backup.json");
+fs.writeFileSync(target+".tmp",JSON.stringify({completedAt,databaseBytes:values[0],uploadsBytes:values[1],requiredFreeBytes:values[2]}),{mode:0o600});
+fs.renameSync(target+".tmp",target);
+' "$backup_completed_at" "$backup_database_bytes" "$backup_uploads_bytes" "$required_bytes"
 public_url=$(docker exec "$next_api" node -p 'process.env.PUBLIC_API_URL')
 [[ "$public_url" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$ ]] || { echo 'Expected a public HTTPS origin.' >&2; false; }
 curl --fail --silent --show-error --max-time 20 --retry 4 --retry-delay 3 "${public_url%/}/api/health" >"$backup/health.json"
