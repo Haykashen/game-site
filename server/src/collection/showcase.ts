@@ -5,6 +5,7 @@ import {shareCopySchema, paginationSchema, paginated, type CopyShareDto} from '@
 import { notFound, unauthorized} from '../errors.js';
 import {parse} from '../lib/validation.js';
 const include = {_count: {select: {likes: true, comments: true}}, copy: {include: {user: {select: {id: true, displayName: true, ratingSum: true, ratingCount: true}}, edition: {include: {game: {select: {id: true, title: true}}}}}}} satisfies Prisma.CopyShareInclude;
+export {include as showcaseInclude};
 type Share = Prisma.CopyShareGetPayload<{include: typeof include}>;
 /** Whitelist public fields: never spread the private copy or user record into the feed. */
 export function publicCopyShare(share: Share, likedByMe = false): CopyShareDto {
@@ -12,6 +13,11 @@ export function publicCopyShare(share: Share, likedByMe = false): CopyShareDto {
   return {likesCount: share._count?.likes ?? 0, commentsCount: share._count?.comments ?? 0, likedByMe, id: share.id, topic: share.topic, caption: share.caption, photos: share.photos, condition: share.condition, completeness: share.completeness, region: share.region, createdAt: share.createdAt.toISOString(), author: {id: copy.user.id, displayName: copy.user.displayName, rating: ratingFrom(copy.user.ratingSum, copy.user.ratingCount)}, game: {id: copy.edition.game.id, title: copy.edition.game.title}, edition: {id: copy.edition.id, name: copy.edition.name, platform: copy.edition.platform}};
 }
 export function registerShowcaseRoutes(app: FastifyInstance) {
+  app.get('/api/v1/community/showcase/:id', {preHandler: app.optionalAuth}, async request => {
+    const row = await app.prisma.copyShare.findFirst({where: {id: (request.params as {id: string}).id, copy: {user: {statusReference: {code: 'active'}}}}, include: {...include, likes: {where: {userId: request.user?.id ?? '00000000-0000-0000-0000-000000000000'}, select: {userId: true}}}});
+    if (!row) throw notFound('Публикация недоступна.');
+    return publicCopyShare(row, row.likes.length > 0);
+  });
   app.get('/api/v1/community/showcase', {preHandler: app.optionalAuth}, async request => {
     const {page, pageSize} = parse(paginationSchema, request.query);
     const where = {copy: {user: {statusReference: {code: 'active'}}}};

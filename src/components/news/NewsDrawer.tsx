@@ -83,13 +83,13 @@ export function NewsDrawer({ post, game, onClose }: NewsDrawerProps) {
             </span>
 
             <div className="news-detail__links">
-              {game && (
+              {(game || post.gameId) && (
                 <Link
-                  to={`/games?game=${encodeURIComponent(game.id)}`}
+                  to={`/games?game=${encodeURIComponent(game?.id ?? post.gameId!)}`}
                   className="btn-secondary"
                   onClick={onClose}
                 >
-                  К игре: {game.title}
+                  {game ? `К игре: ${game.title}` : 'К игре'}
                 </Link>
               )}
               <Link

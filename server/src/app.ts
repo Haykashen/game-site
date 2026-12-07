@@ -39,6 +39,7 @@ import { registerUserRoutes } from './users/routes.js';
 import './types.js';
 import { ServerMonitor } from './monitoring/service.js';
 import { registerServerMonitoringRoutes } from './monitoring/routes.js';
+import { registerFeedRoutes } from './feed/routes.js';
 
 export async function buildApp() {
   const app = Fastify({
@@ -269,6 +270,7 @@ export async function buildApp() {
   registerGameRatingRoutes(app);
   registerCollectionRoutes(app);
   registerShowcaseRoutes(app);
+  registerFeedRoutes(app);
   registerShowcaseReactions(app);
   registerMarketRoutes(app);
   registerMarketAdminRoutes(app);

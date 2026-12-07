@@ -33,7 +33,7 @@ export function renderMetadata(html:string, meta:PageMetadata):string {
 }
 export async function pageMetadata(app:FastifyInstance, raw:string, siteUrl:string):Promise<PageMetadata> {
   const input=new URL(raw,siteUrl);const pathname=input.pathname.replace(/\/$/,'') || '/';
-  const titles:Record<string,string>={'/':'DiscVault','/games':'Игры','/auctions':'Аукционы','/listings':'Объявления','/listings/sales':'Продажи','/listings/purchases':'Покупки','/listings/exchange':'Обмен','/community/showcase':'Витрина коллекций','/news':'Новости','/discussions':'Обсуждения'};
+  const titles:Record<string,string>={'/':'DiscVault','/feed':'Лента','/games':'Игры','/auctions':'Аукционы','/listings':'Объявления','/listings/sales':'Продажи','/listings/purchases':'Покупки','/listings/exchange':'Обмен','/community/showcase':'Витрина коллекций','/news':'Новости','/discussions':'Обсуждения'};
   const publicPage=Object.hasOwn(titles,pathname);
   const meta:PageMetadata={title:(titles[pathname]??'DiscVault')+(pathname==='/'?'':' — DiscVault'),description:SITE_DESCRIPTION,url:siteUrl+pathname,image:siteUrl+'/og-default.png',type:'website',robots:publicPage?'index,follow':'noindex,nofollow',jsonLd:{'@context':'https://schema.org','@type':'WebSite',name:'DiscVault',url:siteUrl+'/'},status:200};
   if (!publicPage) return meta;

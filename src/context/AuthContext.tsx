@@ -23,6 +23,7 @@ import {
 } from '../api';
 import { apiRequest, ApiError } from '../api/client';
 import { apiReadCache } from '../api/readCache';
+import { clearCommunityFeeds } from '../lib/communityFeedPager';
 
 export type ApiStatus = 'checking' | 'api' | 'offline';
 
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     apiReadCache.clear();
+    clearCommunityFeeds();
     setStatus('checking');
 
     const controller = new AbortController();
@@ -92,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         await apiRequest<void>('/api/v1/auth/heartbeat', {method: 'POST', signal: controller.signal});
       } catch (cause) {
-        if (!controller.signal.aborted && cause instanceof ApiError && cause.status === 401) {apiReadCache.clear(); setUser(null);}
+        if (!controller.signal.aborted && cause instanceof ApiError && cause.status === 401) {apiReadCache.clear(); clearCommunityFeeds(); setUser(null);}
       } finally {pending = false;}
     };
     const onVisibility = () => {void heartbeat();};
@@ -108,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (input: LoginInput) => {
     apiReadCache.clear();
     const response = await loginRequest(input);
+    clearCommunityFeeds();
     setStatus('api');
     setUser(response.user);
   }, []);
@@ -115,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(async (input: RegisterInput) => {
     apiReadCache.clear();
     const response = await registerRequest(input);
+    clearCommunityFeeds();
     setStatus('api');
     setUser(response.user);
   }, []);
@@ -124,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await logoutRequest();
     } finally {
       apiReadCache.clear();
+      clearCommunityFeeds();
       setUser(null);
     }
   }, []);

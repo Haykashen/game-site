@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const section = findNavItem(pathname);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (pathname !== '/feed') window.scrollTo(0, 0);
   }, [pathname]);
 
   useEffect(() => {

@@ -14,3 +14,4 @@ export * from './users.js';
 export * from './adminData.js';
 export * from './showcase.js';
 export * from './serverMonitoring.js';
+export * from './feed.js';

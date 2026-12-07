@@ -21,11 +21,13 @@ import {
   Users,
   Server,
   Handshake,
+  Rss,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export type NavSectionId =
   | 'games'
+  | 'feed'
   | 'auctions'
   | 'listings'
   | 'sales'
@@ -61,6 +63,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS = {
+  feed: {id: 'feed', label: 'Лента', pageTitle: 'Лента', shortLabel: 'Лента', path: '/feed', icon: Rss},
   deals: {id: 'deals', label: 'Сделки', pageTitle: 'Сделки', shortLabel: 'Сделки', path: '/deals', icon: Handshake},
   adminServer: {id: 'adminServer', label: 'Сервер', pageTitle: 'Сервер', shortLabel: 'Сервер', path: '/admin/server', icon: Server},
   showcase: {id: 'showcase', label: 'Витрина коллекций', pageTitle: 'Витрина коллекций', shortLabel: 'Витрина', path: '/community/showcase', icon: Library},
@@ -223,7 +226,7 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
   {
     id: 'community',
     label: 'Сообщество',
-    items: [NAV_ITEMS.games, NAV_ITEMS.news, NAV_ITEMS.discussions, NAV_ITEMS.showcase],
+    items: [NAV_ITEMS.feed, NAV_ITEMS.games, NAV_ITEMS.news, NAV_ITEMS.discussions, NAV_ITEMS.showcase],
   },
   {
     id: 'market',
@@ -255,6 +258,7 @@ export const MOBILE_MORE_ITEMS: ReadonlyArray<NavItem> = [
 ];
 
 export const MOBILE_ITEMS: ReadonlyArray<NavItem> = [
+  NAV_ITEMS.feed,
   NAV_ITEMS.games,
   NAV_ITEMS.auctions,
   NAV_ITEMS.listings,

@@ -15,6 +15,7 @@ import { NEWS_CATEGORY_OPTIONS } from '../../lib/news';
 import { GameCombobox } from '../ui/GameCombobox';
 import { ModalShell } from '../ui/ModalShell';
 import './community.css';
+import { clearCommunityFeeds } from '../../lib/communityFeedPager';
 
 type Submission = { id: string; updatedAt: string; gameId: string | null; category?: NewsCategory; tags: string[]; title: string; body: string; author: { displayName: string }; moderationStatus: string; moderationNote: string | null };
 const STATUS: Record<string, string> = { draft: 'Черновик', pending: 'На проверке', visible: 'Проверено', hidden: 'Отклонено', removed: 'Снято с публикации' };
@@ -23,7 +24,7 @@ type Mode = 'create' | 'mine' | 'pending';
 export function CommunityActions({ kind, onPublished }: { kind: 'news' | 'discussions'; onPublished: () => void }) {
   const { user, isModerator } = useAuth();
   // Remount on account changes so drafts and private submission lists never cross accounts.
-  return <CommunityActionsInner key={user?.id ?? 'guest'} kind={kind} onPublished={onPublished} isModerator={isModerator} authenticated={Boolean(user)} />;
+  return <CommunityActionsInner key={user?.id ?? 'guest'} kind={kind} onPublished={() => {clearCommunityFeeds(); onPublished();}} isModerator={isModerator} authenticated={Boolean(user)} />;
 }
 
 function CommunityActionsInner({ kind, onPublished, isModerator, authenticated }: { kind: 'news' | 'discussions'; onPublished: () => void; isModerator: boolean; authenticated: boolean }) {
@@ -31,8 +32,8 @@ function CommunityActionsInner({ kind, onPublished, isModerator, authenticated }
   const [ownActionTarget, setOwnActionTarget] = useState<HTMLElement | null>(null);
   useEffect(() => {setOwnActionTarget(document.getElementById('community-own-action'));}, []);
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [mode, setMode] = useState<Mode | null>(authenticated && searchParams.get('compose') === '1' ? 'create' : null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [game, setGame] = useState('');
@@ -51,7 +52,7 @@ function CommunityActionsInner({ kind, onPublished, isModerator, authenticated }
   const [submissionStatus, setSubmissionStatus] = useState<'draft' | 'pending'>('pending');
   const [sent, setSent] = useState(false);
   const news = kind === 'news';
-  const close = () => { if (!busy) { setMode(null); window.dispatchEvent(new CustomEvent('community-own-change', { detail: false })); setError(''); setSent(false); } };
+  const close = () => { if (!busy) { setMode(null); if (searchParams.has('compose')) {const next = new URLSearchParams(searchParams); next.delete('compose'); setSearchParams(next, {replace: true});} window.dispatchEvent(new CustomEvent('community-own-change', { detail: false })); setError(''); setSent(false); } };
   const open = (next: Mode) => {
     if (!authenticated) { navigate('/account'); return; }
     if (next === 'pending' && !isModerator) return;

@@ -14,6 +14,7 @@ import { AccountPage } from './pages/AccountPage';
 import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage';
 import { AdminServerPage } from './pages/AdminServerPage';
 import { DealsPage } from './pages/DealsPage';
+import { FeedPage } from './pages/FeedPage';
 import { ServerAlertsProvider } from './hooks/useServerAlertCount';
 import { AdminMarketPage } from './pages/AdminMarketPage';
 import { AdminReportsPage } from './pages/AdminReportsPage';
@@ -46,6 +47,7 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<Navigate to="/games" replace />} />
                   <Route path="/games" element={<GamesPage />} />
+                  <Route path="/feed" element={<FeedPage />} />
                   <Route path="/auctions" element={<AuctionsPage />} />
                   <Route path="/listings" element={<ListingsPage />} />
                   <Route
