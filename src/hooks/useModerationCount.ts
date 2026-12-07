@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { API_MUTATION_EVENT, ApiError, apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 export function useModerationCount() {
   const {user,isModerator,status} = useAuth();
-  const {pathname} = useLocation();
   const identity = `${user?.id}:${user?.role}`;
   const enabled = isModerator && status === 'api';
   const [result,setResult] = useState({identity:'',count:0});
@@ -35,6 +33,6 @@ export function useModerationCount() {
     window.addEventListener(API_MUTATION_EVENT,update);
     document.addEventListener('visibilitychange',update);
     return ()=>{controller.abort();window.clearInterval(interval);window.removeEventListener('focus',update);window.removeEventListener('online',update);window.removeEventListener(API_MUTATION_EVENT,update);document.removeEventListener('visibilitychange',update);};
-  },[identity,enabled,pathname]);
+  },[identity,enabled]);
   return enabled && result.identity===identity ? result.count : 0;
 }

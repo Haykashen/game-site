@@ -1,4 +1,5 @@
 import type { GameWithStatsDto, Paginated } from '@discvault/shared';
+import { requestFreshReads } from '../api/readCache';
 
 export interface CatalogPageState {
   items: GameWithStatsDto[];
@@ -16,6 +17,7 @@ export class CatalogPager {
   private listeners = new Set<() => void>();
   private controller: AbortController | null = null;
   private generation = 0;
+  private fresh = false;
   constructor(private load: PageLoader) {}
   getSnapshot = () => this.state;
   subscribe = (listener: () => void) => {this.listeners.add(listener); return () => {this.listeners.delete(listener);};};
@@ -26,6 +28,7 @@ export class CatalogPager {
   loadNext = async () => {
     if (this.state.loading || !this.state.hasMore) return;
     const controller = new AbortController();
+    if (this.fresh) requestFreshReads(controller.signal);
     this.controller = controller;
     const generation = ++this.generation;
     const page = this.state.page + 1;
@@ -54,6 +57,7 @@ export class CatalogPager {
     if (this.state.loading) this.publish({...this.state, loading: false});
   };
   refresh = async () => {
+    this.fresh = true;
     this.dispose();
     this.publish({items: [], total: 0, page: 0, hasMore: true, loading: false, error: null});
     await this.loadNext();

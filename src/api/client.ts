@@ -1,4 +1,5 @@
 import type { ApiErrorBody } from '@discvault/shared';
+import { apiReadCache, needsFreshRead, readCacheTtl } from './readCache';
 export const API_MUTATION_EVENT = 'discvault:api-mutation';
 
 export class ApiError extends Error {
@@ -53,6 +54,18 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
+  const ttl = typeof window !== 'undefined' && (!options.method || options.method.toUpperCase() === 'GET') ? readCacheTtl(path) : 0;
+  if (ttl) return apiReadCache.read(path, ttl, signal => performRequest<T>(path, {...options, signal}), options.signal, needsFreshRead(options.signal));
+  return performRequest<T>(path, options);
+}
+
+function didMutate(path: string, options: ApiRequestOptions) {
+  if (!options.method || ['GET', 'HEAD'].includes(options.method.toUpperCase())) return;
+  if (path !== '/api/v1/auth/heartbeat') apiReadCache.invalidate();
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(API_MUTATION_EVENT));
+}
+
+async function performRequest<T>(path: string, options: ApiRequestOptions): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' });
   let body: BodyInit | undefined;
 
@@ -72,7 +85,7 @@ export async function apiRequest<T>(
   });
 
   if (response.status === 204) {
-    if (options.method && !['GET','HEAD'].includes(options.method.toUpperCase()) && typeof window !== 'undefined') window.dispatchEvent(new Event(API_MUTATION_EVENT));
+    didMutate(path, options);
     return undefined as T;
   }
 
@@ -89,7 +102,7 @@ export async function apiRequest<T>(
     );
   }
 
-  if (options.method && !['GET','HEAD'].includes(options.method.toUpperCase()) && typeof window !== 'undefined') window.dispatchEvent(new Event(API_MUTATION_EVENT));
+  didMutate(path, options);
   return data as T;
 }
 

@@ -6,6 +6,7 @@ import type { Copy, CopyDetails, CopyUpdateDetails, Edition, Game } from '../typ
 import { MAX_COLLECTION_QUANTITY } from '../lib/constants';
 import { useApiResource } from './useApiResource';
 import { useLocation } from 'react-router-dom';
+import { routeNeedsFullCatalog } from '../lib/catalogRoutes';
 
 export interface GameCollection {
   games: Game[]; editions: Edition[]; copies: Copy[];
@@ -34,7 +35,6 @@ export function useGameCollection(): GameCollection {
   // Other tools still need the full catalogue for edition selectors.
   const catalogPath = pathname.replace(/\/+$/, '').toLowerCase();
   const isCollectionRoute = !catalogPath.startsWith('/collection/') && (catalogPath === '/community/showcase' || catalogPath === '/collection' || catalogPath.startsWith('/collection/'));
-  const routeNeedsFullCatalog = !isCollectionRoute && !['', '/games'].includes(catalogPath);
   const { status, user } = useAuth();
   const userId = user?.id;
   const owner = useRef(userId);
@@ -42,7 +42,7 @@ export function useGameCollection(): GameCollection {
   const isRemote = status === 'api' && Boolean(userId);
   // Cancel the full catalogue load when leaving routes that need it.
   const scope = userId ?? 'guest';
-  const needsFullCatalog = routeNeedsFullCatalog;
+  const needsFullCatalog = routeNeedsFullCatalog(catalogPath);
   const loadCatalog = useCallback((signal: AbortSignal) => needsFullCatalog ? fetchCatalog(signal) : Promise.resolve(EMPTY_CATALOG), [needsFullCatalog]);
   const fullCatalog = useApiResource('catalog:' + scope, loadCatalog, EMPTY_CATALOG);
   const loadCopies = useCallback(async (signal: AbortSignal) =>
