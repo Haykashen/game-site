@@ -5,6 +5,7 @@ import Fastify from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { registerDealRoutes } from '../server/src/deals/routes.ts';
 import { AppError } from '../server/src/errors.ts';
+import { recordFingerprintQuery } from '../deploy/migration-state.mjs';
 
 const isolated = process.env.CI === 'true' && (process.env.DATABASE_URL ?? '').includes('/discvault_ci');
 test('deals retain cancelled attempts, serialize buyer confirmation and allow one review per participant', {skip: !isolated ? 'Requires isolated discvault_ci database.' : false}, async () => {
@@ -29,6 +30,16 @@ test('deals retain cancelled attempts, serialize buyer confirmation and allow on
     const first = created.json();
     assert.equal(first.amount, 123.45); assert.equal(first.canComplete, true);
     assert.equal((await db.marketEntry.findUniqueOrThrow({where: {id: entryId}, include: {statusReference: true}})).statusReference.code, 'closed');
+    // Rehearsal must allow the reviewed legacy pending listing transition, not arbitrary status changes.
+    await db.marketEntry.update({where: {id: entryId}, data: {statusId: await statusId('Listing', 'sold')}});
+    const expected = await db.$queryRawUnsafe(recordFingerprintQuery('market_entries', true));
+    const unchanged = await db.$queryRawUnsafe(recordFingerprintQuery('market_entries'));
+    await db.marketEntry.update({where: {id: entryId}, data: {statusId: await statusId('Listing', 'closed')}});
+    assert.deepEqual(await db.$queryRawUnsafe(recordFingerprintQuery('market_entries')), expected);
+    assert.notDeepEqual(expected, unchanged);
+    await db.marketEntry.update({where: {id: entryId}, data: {statusId: await statusId('Listing', 'active')}});
+    assert.notDeepEqual(await db.$queryRawUnsafe(recordFingerprintQuery('market_entries')), expected);
+    await db.marketEntry.update({where: {id: entryId}, data: {statusId: await statusId('Listing', 'closed')}});
     assert.equal((await call(other, 'POST', base)).statusCode, 409);
     assert.equal((await call(seller, 'PATCH', `/api/v1/deals/${first.id}/status`, {status: 'completed'})).statusCode, 403);
     assert.equal((await call(buyer, 'POST', `/api/v1/deals/${first.id}/reviews`, {rating: 5})).statusCode, 409);

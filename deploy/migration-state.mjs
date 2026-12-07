@@ -16,3 +16,15 @@ export function migrationState(files, rows) {
   }
   return pending;
 }
+
+/** Predict only the explicitly reviewed sold→closed transition while that migration is pending. */
+export function recordFingerprintQuery(table, pendingDealCompletion = false) {
+  if (!['games','market_entries','news_posts','discussions','users','deals','reports'].includes(table)) throw new Error('Unsupported fingerprint table');
+  const status = table === 'market_entries' && pendingDealCompletion
+    ? `CASE WHEN source.kind = 'listing' AND source.status_id = md5('Listing:sold')::uuid
+        AND EXISTS (SELECT 1 FROM deals AS deal JOIN statuses AS state ON state.id = deal.status_id
+          WHERE deal.market_entry_id = source.id AND state.entity = 'Deal' AND state.code = 'pending')
+        THEN md5('Listing:closed')::uuid ELSE source.status_id END`
+    : 'source.status_id';
+  return `SELECT count(*)::text AS count, md5(coalesce(string_agg(source.id::text || ':' || (${status})::text, ',' ORDER BY source.id), '')) AS fingerprint FROM ${table} AS source`;
+}
