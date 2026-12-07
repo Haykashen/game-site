@@ -3929,6 +3929,7 @@
         }
 
         /* ---------- admin analytics ---------- */
+        .analytics-page { padding-bottom: 2rem; }
         .analytics-toolbar {
             display: flex;
             align-items: flex-end;

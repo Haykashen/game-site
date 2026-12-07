@@ -350,7 +350,7 @@ export function AdminAnalyticsPage() {
   }
 
   return (
-    <>
+    <div className="analytics-page">
       <PageHeading
         eyebrow="ADMIN / ANALYTICS"
         title="Аналитика"
@@ -654,6 +654,6 @@ export function AdminAnalyticsPage() {
           </section>
         </>
       )}
-    </>
+    </div>
   );
 }
