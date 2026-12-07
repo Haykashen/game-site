@@ -9,6 +9,7 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
+import { navigationRateLimits } from './lib/rateLimits.js';
 import staticPlugin from '@fastify/static';
 import Fastify from 'fastify';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
@@ -66,10 +67,7 @@ export async function buildApp() {
     contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   });
-  await app.register(rateLimit, {
-    max: 300,
-    timeWindow: '1 minute',
-  });
+  await app.register(rateLimit, navigationRateLimits);
   await app.register(multipart, {
     limits: {
       fileSize: env.maxUploadBytes,
