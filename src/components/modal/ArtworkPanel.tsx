@@ -34,7 +34,7 @@ export function ArtworkPanel({ game, editions, selectedEdition }: ArtworkPanelPr
       <span className="gallery-caption">
         {selectedEdition ? `${selectedEdition.name} • ${selectedEdition.platform}` : editionsCountLabel(editions.length)}
       </span>
-      {cover && !hasCover && <span className="gallery-caption" role="status">Не удалось загрузить изображение</span>}
+      {cover && !hasCover && <span className="artwork-load-error" role="status">Не удалось загрузить изображение</span>}
       {images.length > 1 && <div className="artwork-controls" aria-label="Изображения издания">
         <button type="button" className="btn-secondary" aria-label="Предыдущее изображение" onClick={() => setIndex(previous => (previous - 1 + images.length) % images.length)}><ChevronLeft size={18} /></button>
         <span aria-live="polite">{index + 1} / {images.length}</span>

@@ -493,7 +493,8 @@
         .artwork-scanlines { position: absolute; inset: 0; pointer-events: none; opacity: .2; background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255,255,255,.1) 4px); }
         .gallery-kicker { color:var(--brand-ink); font: 600 .65rem/1.4 'IBM Plex Mono', monospace; letter-spacing: .16em; }
         .carousel-container strong { font-size: clamp(1.4rem, 4vw, 2.2rem); line-height: 1.1; letter-spacing: -.06em; color: #f5f5e8; }
-        .gallery-caption { color: rgba(255,255,255,.65); font: 500 .7rem/1.4 'IBM Plex Mono', monospace; letter-spacing: .08em; }
+        .gallery-caption, .artwork-load-error { color: rgba(255,255,255,.65); font: 500 .7rem/1.4 'IBM Plex Mono', monospace; letter-spacing: .08em; }
+        .artwork-load-error { margin-top: .75rem; max-width: calc(100% - 2rem); }
         .analytics-box, .spec-box { border-radius: 12px; }
         .metric-card { border-radius: 8px; }
         .metric-value { letter-spacing: -.04em; }
@@ -4510,7 +4511,7 @@ html:not(.dark) .game-detail__editions button:active,
 html:not(.dark) .game-detail__actions button:active { box-shadow:0 1px 0 #839c6d; }
 html:not(.dark) .game-detail__actions button:disabled { box-shadow:none; }
 
-html:not(.dark) .game-detail__overview .gallery-caption { color:#28351f; }
+html:not(.dark) .game-detail__overview .gallery-caption, html:not(.dark) .game-detail__overview .artwork-load-error { color:#28351f; }
 
 .api-state p { margin:0; }
 
