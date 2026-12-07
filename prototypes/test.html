@@ -1,0 +1,156 @@
+<style>
+    /* Стили для премиум-плашек оценок */
+    .rating-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .score-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.95rem;
+        width: 2.2rem;
+        height: 1.6rem;
+        border-radius: 0.35rem;
+        color: #0a0f0d;
+    }
+    /* Цвет Metacritic для высоких оценок (90+) */
+    .score-metacritic {
+        background-color: #66cc33; 
+        color: #fff;
+        box-shadow: 0 0 10px rgba(102, 204, 51, 0.2);
+    }
+    /* Стиль для вашей внутренней оценки DiscVault */
+    .score-vault {
+        background-color: #76b900; /* Ваш фирменный салатовый */
+        color: #0a0f0d;
+    }
+    /* Интерактивное поле ввода вашей оценки */
+    .score-user-input {
+        background: #16221c;
+        border: 1px dashed #1f3329;
+        color: #76b900;
+        font-weight: 700;
+        width: 2.2rem;
+        height: 1.6rem;
+        text-align: center;
+        border-radius: 0.35rem;
+        outline: none;
+        transition: all 0.2s;
+    }
+    .score-user-input:focus {
+        border-color: #76b900;
+        border-style: solid;
+        box-shadow: 0 0 8px rgba(118, 185, 0, 0.3);
+    }
+</style>
+
+<!-- Пример интеграции строк в вашу существующую структуру таблицы -->
+<div class="spec-row">
+    <span class="spec-label">Metacritic</span>
+    <div class="rating-container">
+        <div class="score-badge score-metacritic">96</div>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">/ 100</span>
+    </div>
+</div>
+
+<div class="spec-row">
+    <span class="spec-label">DiscVault</span>
+    <div class="rating-container">
+        <div class="score-badge score-vault">9.2</div>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">/ 10</span>
+    </div>
+</div>
+
+<div class="spec-row">
+    <span class="spec-label">Ваша оценка</span>
+    <div class="rating-container">
+        <input type="text" class="score-user-input" placeholder="—" maxlength="2">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">/ 10</span>
+    </div>
+</div>
+<style>
+    /* Контейнер кнопок действий */
+    .actions-row-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr; /* Кнопка коллекции шире, так как она главная */
+        gap: 1rem;
+        width: 100%;
+        margin: 1.5rem 0;
+    }
+    @media (max-width: 640px) {
+        .actions-row-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+    }
+
+    /* Базовый класс для кнопок */
+    .btn-action-premium {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.85rem 1.25rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        border-radius: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        font-family: inherit;
+    }
+
+    /* Кнопка "В коллекцию" — Главное залитое действие */
+    .btn-action-primary {
+        background-color: #76b900;
+        color: #0a0f0d;
+        border: 1px solid #76b900;
+        box-shadow: 0 4px 14px rgba(118, 185, 0, 0.25);
+    }
+    .btn-action-primary:hover {
+        background-color: #87ce00;
+        border-color: #87ce00;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(118, 185, 0, 0.35);
+    }
+    
+    /* Состояние, когда игра УЖЕ в коллекции */
+    .btn-action-primary.in-collection {
+        background-color: #ef4444;
+        border-color: #ef4444;
+        color: white;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.2);
+    }
+
+    /* Контурные торговые кнопки (Объявление / Аукцион) */
+    .btn-action-outline {
+        background-color: transparent;
+        color: #f3f4f6;
+        border: 1px solid #1f3329;
+    }
+    .btn-action-outline:hover {
+        border-color: #76b900;
+        background-color: rgba(118, 185, 0, 0.05);
+        color: #76b900;
+        transform: translateY(-1px);
+    }
+</style>
+
+<!-- Новая разметка блока кнопок под описанием/селектором -->
+<div class="actions-row-grid">
+    <!-- Кнопка коллекции (Primary) -->
+    <button class="btn-action-premium btn-action-primary">
+        <i data-lucide="archive" style="width: 16px; height: 16px;"></i>
+        <span>В коллекцию</span>
+    </button>
+    
+    <!-- Торговые кнопки (Outline) -->
+    <button class="btn-action-premium btn-action-outline">
+        <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i>
+        <span>Объявление</span>
+    </button>
+    
+    <button class="btn-action-premium btn-action-outline">
+        <i data-lucide="gavel" style="width: 16px; height: 16px;"></i>
+        <span>Аукцион</span>
+    </button>
+</div>

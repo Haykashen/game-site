@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiscVault — Витрина коллекций</title>
+  <style>
+    :root {
+      --bg-main: #0d100e;
+      --bg-sidebar: #111512;
+      --bg-card: #161a17;
+      --bg-card-hover: #1b201c;
+      --bg-elevated: #202622;
+      --border-color: #262d28;
+      --accent: #d4f852;
+      --accent-hover: #c3eb38;
+      --accent-dim: rgba(212, 248, 82, 0.12);
+      --text-main: #f3f5f4;
+      --text-muted: #8b948e;
+      --text-dark: #0d100e;
+      --badge-ps4: #006fcd;
+      --badge-ps3: #2a2e33;
+      --danger: #ff5c5c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      /* Фирменная фоновая сетка DiscVault */
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Левое меню (Сайдбар) */
+    .sidebar {
+      width: 240px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      padding: 0 10px 24px;
+      color: var(--text-main);
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dark);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .nav-group {
+      margin-bottom: 20px;
+    }
+
+    .nav-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 12px 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(212, 248, 82, 0.25);
+    }
+    /* Основная рабочая область */
+    .main-wrapper {
+      flex: 1;
+      margin-left: 240px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 64px;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(13, 16, 14, 0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 9;
+    }
+
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .topbar-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .search-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 14px;
+      color: var(--text-main);
+      font-size: 13px;
+      width: 280px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    /* Центральная колонка ленты */
+    .feed-container {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .page-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Плашка быстрого создания поста */
+    .create-post-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .create-placeholder {
+      color: var(--text-muted);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--text-dark);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Панель фильтров */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .filter-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .filter-tab.active {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    .filter-selects {
+      display: flex;
+      gap: 8px;
+    }
+
+    .select-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Карточка поста в ленте */
+    .post-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .post-card:hover {
+      border-color: #364039;
+    }
+
+    .post-header {
+      padding: 16px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .author-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .author-name {
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .author-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .post-time {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .post-body {
+      padding: 0 20px 14px;
+      cursor: pointer;
+    }
+
+    .post-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .post-text {
+      font-size: 14px;
+      color: #cfd6d1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .post-media {
+      width: 100%;
+      background: #090b0a;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      max-height: 460px;
+      overflow: hidden;
+    }
+
+    .post-media img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .post-media:hover img {
+      transform: scale(1.015);
+    }
+
+    .platform-tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--badge-ps4);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Паспорт экземпляра под фото */
+    .item-passport {
+      margin: 14px 20px 0;
+      padding: 10px 14px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .passport-game {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .passport-specs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .spec-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .spec-chip.condition {
+      color: var(--accent);
+    }
+
+    /* Подвал карточки (Лайк и комментарии) */
+    .post-footer {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .actions-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      border-color: #455249;
+    }
+
+    .action-btn.liked {
+      background: rgba(255, 92, 92, 0.14);
+      border-color: rgba(255, 92, 92, 0.4);
+      color: var(--danger);
+    }
+    /* Модальное окно детального просмотра поста */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-window {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 1120px;
+      height: 86vh;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Левая колонка модалки: Фото + Характеристики */
+    .modal-left {
+      background: #0b0d0c;
+      border-right: 1px solid var(--border-color);
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-image-box {
+      background: #050605;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-image-box img {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    .specs-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .specs-table-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+    }
+
+    .spec-row:last-child {
+      border-bottom: none;
+    }
+
+    .spec-key {
+      color: var(--text-muted);
+    }
+
+    .spec-val {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    /* Правая колонка модалки: Пост + Чат комментариев */
+    .modal-right {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg-card);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .close-modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .modal-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-post-content {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 16px;
+    }
+
+    .modal-post-content h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .modal-post-content p {
+      font-size: 14px;
+      color: #cfd6d1;
+      margin-bottom: 14px;
+    }
+
+    /* Комментарии в стиле Telegram */
+    .comments-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .comment-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .comment-bubble {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 4px 12px 12px 12px;
+      padding: 10px 14px;
+      flex: 1;
+    }
+
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .comment-time {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .comment-text {
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    /* Поле ввода комментария */
+    .comment-form {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-sidebar);
+      display: flex;
+      gap: 10px;
+    }
+
+    .comment-input {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .comment-input:focus {
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { display: none; }
+      .main-wrapper { margin-left: 0; }
+      .modal-window {
+        grid-template-columns: 1fr;
+        height: 92vh;
+        overflow-y: auto;
+      }
+      .modal-left { border-right: none; border-bottom: 1px solid var(--border-color); }
+    }
+  
+:root{--accent:#b8f34a;--accent-hover:#c0fa58;--accent-dim:#b8f34a18}
+body.light{--bg-main:#f2efe5;--bg-sidebar:#fffdf6;--bg-card:#fffdf6;--bg-card-hover:#f1efe5;--bg-elevated:#efeddf;--border-color:#d9d2be;--text-main:#25301f;--text-muted:#737b69;--ink:#4d7818}
+body{--ink:var(--accent)}.author-name,.passport-game,.spec-chip.condition{color:var(--ink)}
+.feed-container{max-width:800px}.topbar{gap:16px}.topbar-controls{display:flex;gap:10px;align-items:center}.theme-button{width:38px;height:38px;border-radius:50%;background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border-color);cursor:pointer}
+.post-media img{width:100%;max-height:470px;object-fit:contain}.post-media{background:var(--bg-main)}.post-text{color:var(--text-muted)}.post-card{border-radius:18px}.btn-primary{font-size:14px;font-weight:700}.action-btn{min-height:38px}.action-btn.liked{background:var(--accent-dim);border-color:var(--ink);color:var(--ink)}
+.prototype-note{padding:10px 14px;border:1px dashed var(--border-color);border-radius:8px;color:var(--text-muted);font-size:12px;margin-bottom:22px}.modal-left{background:var(--bg-main)}.modal-post-content p{color:var(--text-muted)}.modal-image-box{background:var(--bg-main)}.create-post-bar{flex-wrap:wrap;gap:16px}.filters-bar{flex-wrap:wrap;gap:12px}.search-box{max-width:100%}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:3px}dialog{background:var(--bg-card);color:var(--text-main);border:1px solid var(--border-color);border-radius:16px;padding:26px;margin:auto;max-width:480px;width:calc(100% - 32px)}dialog::backdrop{background:#000a}dialog p{color:var(--text-muted);margin:16px 0}.demo-empty{color:var(--text-muted);padding:24px;display:none}
+@media(max-width:760px){.sidebar{display:none}.main-wrapper{margin-left:0}.topbar{padding:12px 16px;height:auto;flex-wrap:wrap}.topbar-controls{width:100%}.search-box{flex:1;width:auto}.feed-container{padding:24px 12px 60px}.page-title{font-size:30px}.modal-overlay{padding:8px}.modal-window{display:block;height:94dvh;overflow:auto}.modal-left{padding:16px}.modal-right{height:auto;min-height:450px}.create-placeholder{font-size:13px}.create-post-bar .btn-primary{width:100%}.post-footer{gap:8px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.actions-left .action-btn{min-width:66px;height:44px;padding:0 16px;gap:7px;border-radius:9px;background:transparent;border:1px solid var(--border-color);color:var(--text-main);font:600 14px/1.25 Arial,sans-serif;justify-content:center;transition:background .2s,border-color .2s,transform .2s}.actions-left .action-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.actions-left .action-btn.liked{color:var(--ink);border-color:var(--ink);background:transparent}.actions-left .action-btn.liked svg{fill:currentColor}.actions-left .action-btn:hover{border-color:var(--ink);background:var(--accent-dim)}.actions-left .action-btn:active{transform:translateY(1px)}</style>
+</head>
+<body>
+
+  <!-- Левый сайдбар -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">DV</div>
+      <span>DiscVault.</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Сообщество</div>
+      <a href="#" class="nav-item">🎮 Игры</a>
+      <a href="#" class="nav-item">📰 Новости</a>
+      <a href="#" class="nav-item">💬 Обсуждения</a>
+      <a href="#" class="nav-item active">✨ Витрина коллекций</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Маркет</div>
+      <a href="#" class="nav-item">🔨 Аукционы</a>
+      <a href="#" class="nav-item">🏷️ Продажи</a>
+      <a href="#" class="nav-item">🔄 Обмен</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Моя полка</div>
+      <a href="#" class="nav-item">💿 Коллекция</a>
+      <a href="#" class="nav-item">🏆 Достижения</a>
+    </div>
+  </aside>
+
+  <!-- Основной контент -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div>
+        <div class="topbar-sub">Community / Collection Showcase</div>
+        <div class="topbar-title">Витрина коллекций</div>
+      </div>
+      <div class="topbar-controls"><input type="search" aria-label="Поиск публикаций" class="search-box" placeholder="Игра, издание или автор…"><button class="theme-button" title="Переключить тему" aria-label="Переключить тему">◐</button></div>
+    </header>
+
+    <main class="feed-container"><div class="prototype-note">ПРОТОТИП · Данные и обложки демонстрационные. Действия не изменяют сайт.</div>
+      <div class="page-header">
+        <div class="page-kicker">● Community / Collection Showcase</div>
+        <h1 class="page-title">Витрина коллекций</h1>
+        <p class="page-desc">Экземпляры с историей: делитесь находками, показывайте редкие издания и обсуждайте лут.</p>
+      </div>
+
+      <!-- Быстрый постинг -->
+      <div class="create-post-bar">
+        <div class="create-placeholder">
+          <div class="avatar" style="width:32px;height:32px;font-size:12px;">ВЫ</div>
+          <span>Поделитесь редким диском или лутом из вашей коллекции...</span>
+        </div>
+        <button class="btn-primary">+ Поделиться экземпляром</button>
+      </div>
+
+      <!-- Фильтры -->
+      <div class="filters-bar">
+        <div class="filter-tabs">
+          <button class="filter-tab active">Свежее</button>
+          <button class="filter-tab">Популярное</button>
+          <button class="filter-tab">Редкие издания</button>
+        </div>
+        <div class="filter-selects">
+          <select class="select-pill">
+            <option>Все платформы</option>
+            <option>PlayStation 4</option>
+            <option>PlayStation 3</option>
+            <option>Xbox</option>
+          </select>
+          <select class="select-pill">
+            <option>Весь лут</option>
+            <option>Диски / Издания</option>
+            <option>Стилбуки</option>
+            <option>Коллекционки</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Пост 1 -->
+      <article class="post-card" data-post-id="0">
+        <div class="post-header">
+          <div class="author-info">
+            <div class="avatar">DC</div>
+            <div>
+              <div class="author-name">Demo Collector <span class="author-badge">PRO</span></div>
+              <div class="post-time">Сегодня в 08:45</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="post-body" onclick="openPostModal(0)">
+          <h2 class="post-title">Наконец-то закрыл гештальт — Bloodborne GOTY в идеале!</h2>
+          <p class="post-text">Долго охотился за европейкой с русскими субтитрами именно в первом тираже без красной плашки PlayStation Hits. Коробка без единой потертости, мануал на месте, диск как зеркало.</p>
+        </div>
+
+        <div class="post-media" onclick="openPostModal(0)">
+          <span class="platform-tag">PS4</span>
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221000%22%20height%3D%22650%22%20viewBox%3D%220%200%201000%20650%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%23686d83%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2309100e%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221000%22%20height%3D%22650%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22320%22%20r%3D%22230%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff18%22%2F%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22320%22%20r%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff12%22%2F%3E%3Crect%20x%3D%22335%22%20y%3D%2270%22%20width%3D%22330%22%20height%3D%22500%22%20rx%3D%2212%22%20fill%3D%22%23101b20%22%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M350%2085h300v45H350%22%20fill%3D%22%23174c88%22%2F%3E%3Ctext%20x%3D%22375%22%20y%3D%22115%22%20fill%3D%22white%22%20font-family%3D%22Arial%22%20font-size%3D%2218%22%3EPLAYSTATION%204%3C%2Ftext%3E%3Cpath%20d%3D%22M375%20450%20460%20190%20530%20390%20590%20240%20630%20450%22%20fill%3D%22none%22%20stroke%3D%22%23686d83%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%22500%22%20y%3D%22490%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%3EBLOODBORNE%3C%2Ftext%3E%3Ctext%20x%3D%22500%22%20y%3D%22530%22%20fill%3D%22%23b8c7c0%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2212%22%3ECOLLECTION%20EDITION%20%C2%B7%20DEMO%20ARTWORK%3C%2Ftext%3E%3Ctext%20x%3D%2230%22%20y%3D%22620%22%20fill%3D%22%23b8c7c0%22%20font-family%3D%22Arial%22%20font-size%3D%2213%22%3E%D0%A3%D1%81%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0%D1%8F%20%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D0%B1%D1%81%D1%83%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D0%B0%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Bloodborne GOTY">
+        </div>
+
+        <div class="item-passport" onclick="openPostModal(0)">
+          <span class="passport-game">💿 Bloodborne — Game of the Year Edition</span>
+          <div class="passport-specs">
+            <span class="spec-chip">EUR</span>
+            <span class="spec-chip">CIB (Полный комплект)</span>
+            <span class="spec-chip condition">9/10</span>
+          </div>
+        </div>
+
+        <div class="post-footer">
+          <div class="actions-left">
+            <button class="action-btn like-btn" aria-label="Поставить лайк" aria-pressed="false" onclick="toggleLike(this)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> <span class="like-count">24</span>
+            </button>
+            <button class="action-btn" onclick="openPostModal(0)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg> <span class="comment-count-0">2</span>
+            </button>
+          </div>
+          <button class="action-btn" onclick="alert('Ссылка на пост скопирована!')">↗ Поделиться</button>
+        </div>
+      </article>
+
+      <!-- Пост 2 -->
+      <article class="post-card" data-post-id="1">
+        <div class="post-header">
+          <div class="author-info">
+            <div class="avatar">RV</div>
+            <div>
+              <div class="author-name">RetroVault <span class="author-badge">ХРАНИТЕЛЬ</span></div>
+              <div class="post-time">Вчера в 21:10</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="post-body" onclick="openPostModal(1)">
+          <h2 class="post-title">Редкий корейский релиз Aquanaut's Holiday для PS3</h2>
+          <p class="post-text">Нашел на закрытом аукционе в Сеуле. Внутри сохранился оригинальный рекламный буклет и карта глубин. Настоящий медитативный шедевр эпохи PlayStation 3.</p>
+        </div>
+
+        <div class="post-media" onclick="openPostModal(1)">
+          <span class="platform-tag" style="background: var(--badge-ps3);">PS3</span>
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221000%22%20height%3D%22650%22%20viewBox%3D%220%200%201000%20650%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%232a7985%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2309100e%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221000%22%20height%3D%22650%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22320%22%20r%3D%22230%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff18%22%2F%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22320%22%20r%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff12%22%2F%3E%3Crect%20x%3D%22335%22%20y%3D%2270%22%20width%3D%22330%22%20height%3D%22500%22%20rx%3D%2212%22%20fill%3D%22%23101b20%22%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M350%2085h300v45H350%22%20fill%3D%22%23174c88%22%2F%3E%3Ctext%20x%3D%22375%22%20y%3D%22115%22%20fill%3D%22white%22%20font-family%3D%22Arial%22%20font-size%3D%2218%22%3EPLAYSTATION%203%3C%2Ftext%3E%3Cpath%20d%3D%22M375%20450%20460%20190%20530%20390%20590%20240%20630%20450%22%20fill%3D%22none%22%20stroke%3D%22%232a7985%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%22500%22%20y%3D%22490%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%3EAQUANAUT%E2%80%99S%20HOLIDAY%3C%2Ftext%3E%3Ctext%20x%3D%22500%22%20y%3D%22530%22%20fill%3D%22%23b8c7c0%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2212%22%3ECOLLECTION%20EDITION%20%C2%B7%20DEMO%20ARTWORK%3C%2Ftext%3E%3Ctext%20x%3D%2230%22%20y%3D%22620%22%20fill%3D%22%23b8c7c0%22%20font-family%3D%22Arial%22%20font-size%3D%2213%22%3E%D0%A3%D1%81%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0%D1%8F%20%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D0%B1%D1%81%D1%83%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D0%B0%3C%2Ftext%3E%3C%2Fsvg%3E" alt="PS3 Collection">
+        </div>
+
+        <div class="item-passport" onclick="openPostModal(1)">
+          <span class="passport-game">💿 Aquanaut's Holiday: Hidden Memories</span>
+          <div class="passport-specs">
+            <span class="spec-chip">KOR</span>
+            <span class="spec-chip">CIB + Буклет</span>
+            <span class="spec-chip condition">9.5/10</span>
+          </div>
+        </div>
+
+        <div class="post-footer">
+          <div class="actions-left">
+            <button class="action-btn like-btn" aria-label="Поставить лайк" aria-pressed="false" onclick="toggleLike(this)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> <span class="like-count">18</span>
+            </button>
+            <button class="action-btn" onclick="openPostModal(1)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg> <span class="comment-count-1">1</span>
+            </button>
+          </div>
+          <button class="action-btn" onclick="alert('Ссылка на пост скопирована!')">↗ Поделиться</button>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Модальное окно просмотра поста и комментариев -->
+  <div class="modal-overlay" id="postModal" onclick="closeModalOnBg(event)">
+    <div class="modal-window">
+      <!-- Левая часть: Крупное фото + Характеристики из базы -->
+      <div class="modal-left">
+        <div class="modal-image-box">
+          <img id="modalImg" src="" alt="Издание">
+        </div>
+
+        <div class="specs-table">
+          <div class="specs-table-title">Паспорт экземпляра в DiscVault</div>
+          <div class="spec-row"><span class="spec-key">Платформа</span><span class="spec-val" id="mPlatform"></span></div>
+          <div class="spec-row"><span class="spec-key">Игра</span><span class="spec-val" id="mGame"></span></div>
+          <div class="spec-row"><span class="spec-key">Издание</span><span class="spec-val" id="mEdition"></span></div>
+          <div class="spec-row"><span class="spec-key">Регион</span><span class="spec-val" id="mRegion"></span></div>
+          <div class="spec-row"><span class="spec-key">Состояние</span><span class="spec-val" style="color:var(--accent);" id="mCondition"></span></div>
+          <div class="spec-row"><span class="spec-key">Комплектность</span><span class="spec-val" id="mComplete"></span></div>
+        </div>
+      </div>
+
+      <!-- Правая часть: История автора + Чат комментариев -->
+      <div class="modal-right">
+        <div class="modal-header">
+          <div class="author-info">
+            <div class="avatar" id="mAvatar">DC</div>
+            <div>
+              <div class="author-name" id="mAuthor">Demo Collector</div>
+              <div class="post-time" id="mTime">Сегодня в 08:45</div>
+            </div>
+          </div>
+          <button class="close-modal" onclick="closePostModal()">✕</button>
+        </div>
+
+        <div class="modal-scroll-area">
+          <div class="modal-post-content">
+            <h2 id="mTitle"></h2>
+            <p id="mText"></p>
+          </div>
+
+          <div class="comments-label">Комментарии (<span id="mCommentsCount">0</span>)</div>
+          <div id="commentsList"></div>
+        </div>
+
+        <form class="comment-form" onsubmit="addComment(event)">
+          <input type="text" class="comment-input" id="commentInput" placeholder="Написать комментарий..." required>
+          <button type="submit" class="btn-primary">Отправить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const postsData = [
+      {
+        author: "Demo Collector",
+        avatar: "DC",
+        time: "Сегодня в 08:45",
+        title: "Наконец-то закрыл гештальт — Bloodborne GOTY в идеале!",
+        text: "Долго охотился за европейкой с русскими субтитрами именно в первом тираже без красной плашки PlayStation Hits. Коробка без единой потертости, мануал на месте, диск как зеркало.",
+        img: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221000%22%20height%3D%22650%22%20viewBox%3D%220%200%201000%20650%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%23686d83%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2309100e%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221000%22%20height%3D%22650%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22320%22%20r%3D%22230%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff18%22%2F%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22320%22%20r%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff12%22%2F%3E%3Crect%20x%3D%22335%22%20y%3D%2270%22%20width%3D%22330%22%20height%3D%22500%22%20rx%3D%2212%22%20fill%3D%22%23101b20%22%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M350%2085h300v45H350%22%20fill%3D%22%23174c88%22%2F%3E%3Ctext%20x%3D%22375%22%20y%3D%22115%22%20fill%3D%22white%22%20font-family%3D%22Arial%22%20font-size%3D%2218%22%3EPLAYSTATION%204%3C%2Ftext%3E%3Cpath%20d%3D%22M375%20450%20460%20190%20530%20390%20590%20240%20630%20450%22%20fill%3D%22none%22%20stroke%3D%22%23686d83%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%22500%22%20y%3D%22490%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%3EBLOODBORNE%3C%2Ftext%3E%3Ctext%20x%3D%22500%22%20y%3D%22530%22%20fill%3D%22%23b8c7c0%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2212%22%3ECOLLECTION%20EDITION%20%C2%B7%20DEMO%20ARTWORK%3C%2Ftext%3E%3Ctext%20x%3D%2230%22%20y%3D%22620%22%20fill%3D%22%23b8c7c0%22%20font-family%3D%22Arial%22%20font-size%3D%2213%22%3E%D0%A3%D1%81%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0%D1%8F%20%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D0%B1%D1%81%D1%83%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D0%B0%3C%2Ftext%3E%3C%2Fsvg%3E",
+        platform: "PlayStation 4",
+        game: "Bloodborne",
+        edition: "Game of the Year Edition",
+        region: "EUR",
+        condition: "9/10",
+        complete: "CIB (Полный комплект)",
+        comments: [
+          { author: "Hunter_99", avatar: "H9", time: "09:02", text: "Поздравляю! Синяя коробка без красной полосы Hits сейчас реально редкость." },
+          { author: "SoulCollector", avatar: "SC", time: "09:15", text: "Тоже ищу себе такой экземпляр на полку, состояние пушка!" }
+        ]
+      },
+      {
+        author: "RetroVault",
+        avatar: "RV",
+        time: "Вчера в 21:10",
+        title: "Редкий корейский релиз Aquanaut's Holiday для PS3",
+        text: "Нашел на закрытом аукционе в Сеуле. Внутри сохранился оригинальный рекламный буклет и карта глубин. Настоящий медитативный шедевр эпохи PlayStation 3.",
+        img: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221000%22%20height%3D%22650%22%20viewBox%3D%220%200%201000%20650%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%232a7985%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2309100e%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221000%22%20height%3D%22650%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22320%22%20r%3D%22230%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff18%22%2F%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%22320%22%20r%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff12%22%2F%3E%3Crect%20x%3D%22335%22%20y%3D%2270%22%20width%3D%22330%22%20height%3D%22500%22%20rx%3D%2212%22%20fill%3D%22%23101b20%22%20stroke%3D%22%23ffffff66%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M350%2085h300v45H350%22%20fill%3D%22%23174c88%22%2F%3E%3Ctext%20x%3D%22375%22%20y%3D%22115%22%20fill%3D%22white%22%20font-family%3D%22Arial%22%20font-size%3D%2218%22%3EPLAYSTATION%203%3C%2Ftext%3E%3Cpath%20d%3D%22M375%20450%20460%20190%20530%20390%20590%20240%20630%20450%22%20fill%3D%22none%22%20stroke%3D%22%232a7985%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%22500%22%20y%3D%22490%22%20fill%3D%22white%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%3EAQUANAUT%E2%80%99S%20HOLIDAY%3C%2Ftext%3E%3Ctext%20x%3D%22500%22%20y%3D%22530%22%20fill%3D%22%23b8c7c0%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2212%22%3ECOLLECTION%20EDITION%20%C2%B7%20DEMO%20ARTWORK%3C%2Ftext%3E%3Ctext%20x%3D%2230%22%20y%3D%22620%22%20fill%3D%22%23b8c7c0%22%20font-family%3D%22Arial%22%20font-size%3D%2213%22%3E%D0%A3%D1%81%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0%D1%8F%20%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D0%B1%D1%81%D1%83%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D0%B0%3C%2Ftext%3E%3C%2Fsvg%3E",
+        platform: "PlayStation 3",
+        game: "Aquanaut's Holiday: Hidden Memories",
+        edition: "Standard Edition",
+        region: "KOR",
+        condition: "9.5/10",
+        complete: "CIB + Оригинальный буклет",
+        comments: [
+          { author: "PS3_Fan", avatar: "PF", time: "22:04", text: "Ого, с картой глубин в комплекте! Отличное пополнение." }
+        ]
+      }
+    ];
+
+    let activePostIndex = 0;
+
+    function toggleLike(btn) {
+      btn.classList.toggle('liked');
+      btn.setAttribute('aria-pressed',String(btn.classList.contains('liked')));
+      const countSpan = btn.querySelector('.like-count');
+      let count = parseInt(countSpan.textContent, 10);
+      countSpan.textContent = btn.classList.contains('liked') ? count + 1 : count - 1;
+    }
+
+    function openPostModal(index) {
+      activePostIndex = index;
+      const post = postsData[index];
+
+      document.getElementById('modalImg').src = post.img;
+      document.getElementById('mPlatform').textContent = post.platform;
+      document.getElementById('mGame').textContent = post.game;
+      document.getElementById('mEdition').textContent = post.edition;
+      document.getElementById('mRegion').textContent = post.region;
+      document.getElementById('mCondition').textContent = post.condition;
+      document.getElementById('mComplete').textContent = post.complete;
+
+      document.getElementById('mAvatar').textContent = post.avatar;
+      document.getElementById('mAuthor').textContent = post.author;
+      document.getElementById('mTime').textContent = post.time;
+      document.getElementById('mTitle').textContent = post.title;
+      document.getElementById('mText').textContent = post.text;
+
+      renderComments();
+      document.getElementById('postModal').classList.add('open');
+    }
+
+    function closePostModal() {
+      document.getElementById('postModal').classList.remove('open');
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'postModal') closePostModal();
+    }
+
+    function escapeHtml(text){return text.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function renderComments() {
+      const post = postsData[activePostIndex];
+      const list = document.getElementById('commentsList');
+      document.getElementById('mCommentsCount').textContent = post.comments.length;
+
+      list.innerHTML = post.comments.map(c => `
+        <div class="comment-item">
+          <div class="comment-avatar">${c.avatar}</div>
+          <div class="comment-bubble">
+            <div class="comment-meta">
+              <span class="comment-author">${c.author}</span>
+              <span class="comment-time">${c.time}</span>
+            </div>
+            <div class="comment-text">${escapeHtml(c.text)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+      postsData[activePostIndex].comments.push({
+        author: "Вы",
+        avatar: "ВЫ",
+        time: timeStr,
+        text: text
+      });
+
+      input.value = '';
+      renderComments();
+
+      const feedCounter = document.querySelector(`.comment-count-${activePostIndex}`);
+      if (feedCounter) feedCounter.textContent = postsData[activePostIndex].comments.length;
+    }
+  </script>
+<dialog id="composeDemo"><h2>Поделиться экземпляром</h2><p>Здесь будет выбор экземпляра из вашей коллекции, фотографии и история находки. В этом прототипе публикация отключена.</p><button class="btn-primary" onclick="this.closest('dialog').close()">Понятно</button></dialog><script>
+document.querySelector('.theme-button').onclick=()=>document.body.classList.toggle('light');
+document.querySelector('.create-post-bar .btn-primary').onclick=()=>document.querySelector('#composeDemo').showModal();
+const search=document.querySelector('.search-box');const selects=[...document.querySelectorAll('.select-pill')];let sort='Свежее';
+function filterFeed(){const cards=[...document.querySelectorAll('.post-card')];cards.forEach(card=>{const p=postsData[Number(card.dataset.postId)];const text=[p.title,p.game,p.edition,p.author,p.text].join(' ').toLowerCase();const platform=selects[0].selectedIndex===0||p.platform===selects[0].value;card.hidden=!(text.includes(search.value.toLowerCase())&&platform);});if(sort==='Популярное')cards.sort((a,b)=>Number(b.querySelector('.like-count').textContent)-Number(a.querySelector('.like-count').textContent));else cards.sort((a,b)=>Number(a.dataset.postId)-Number(b.dataset.postId));cards.forEach(c=>document.querySelector('.feed-container').append(c));}
+search.oninput=filterFeed;selects.forEach(x=>x.onchange=filterFeed);document.querySelectorAll('.filter-tab').forEach(x=>x.onclick=()=>{document.querySelectorAll('.filter-tab').forEach(t=>t.classList.toggle('active',t===x));sort=x.textContent;filterFeed();});
+// The sample does not have item categories: offer only a working platform filter.
+selects[1].remove();document.querySelectorAll('.filter-tab')[2].remove();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePostModal();});document.querySelector('.modal-overlay').setAttribute('role','dialog');document.querySelector('.modal-overlay').setAttribute('aria-label','Публикация и комментарии');
+const originalOpen=openPostModal;openPostModal=function(i){originalOpen(i);document.body.style.overflow='hidden';document.querySelector('.close-modal').focus();};const originalClose=closePostModal;closePostModal=function(){originalClose();document.body.style.overflow='';};
+document.querySelectorAll('[onclick*="alert"]').forEach((button,i)=>{button.onclick=()=>{button.textContent='Ссылка на демопост №'+(i+1);};});
+</script></body>
+</html>

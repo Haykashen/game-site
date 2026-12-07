@@ -1,0 +1,1846 @@
+<!doctype html>
+<html lang="ru" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DiscVault — прототип карточки игры</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg-main: #101411;
+        --bg-card: #191f1a;
+        --bg-input: #101511;
+        --border: #303a30;
+        --text: #f1f3e9;
+        --muted: #a1ad9d;
+        --brand: #c0fa58;
+        --brand-hover: #a9e73c;
+        --brand-light: rgba(192, 250, 88, 0.14);
+        --purple: #7864d8;
+        --pink: #f071a5;
+        --emerald: #80d6a0;
+        --amber: #ffd17c;
+        --retro-ink: #0b100c;
+        --mono: 'IBM Plex Mono', monospace;
+        --sans: 'Space Grotesk', sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background: #0b100c;
+        color: var(--text);
+        font-family: var(--sans);
+        letter-spacing: -0.015em;
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(132, 160, 118, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(132, 160, 118, 0.045) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+      button { font: inherit; cursor: pointer; }
+      button:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+      img { max-width: 100%; }
+      [hidden] { display: none !important; }
+
+      .proto-shell {
+        position: relative;
+        z-index: 1;
+        width: min(1280px, 100%);
+        margin: 0 auto;
+        padding: 20px clamp(14px, 3vw, 30px) 48px;
+      }
+
+      .proto-bar {
+        position: sticky;
+        top: 12px;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px 18px;
+        padding: 12px 14px;
+        background: rgba(19, 25, 20, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.32);
+      }
+      .proto-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.06em;
+        white-space: nowrap;
+      }
+      .proto-logo::before {
+        content: '';
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        background: var(--brand);
+        box-shadow: 0 0 0 4px var(--brand-light);
+      }
+      .proto-logo span { color: var(--brand); }
+      .proto-badge {
+        padding: 5px 7px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        color: var(--muted);
+        font: 600 9.5px/1.2 var(--mono);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .proto-switch {
+        margin-left: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        padding: 3px;
+        background: var(--bg-main);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .proto-switch button {
+        position: relative;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .proto-switch button:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+      .proto-switch button.active {
+        color: #172013;
+        background: var(--brand);
+        box-shadow: 3px 3px 0 rgba(120, 100, 216, 0.3);
+      }
+      .recommend-dot {
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        margin-left: 5px;
+        border-radius: 50%;
+        background: var(--pink);
+        vertical-align: 2px;
+      }
+
+      .proto-caption {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 24px 2px 12px;
+      }
+      .proto-caption h1 {
+        margin: 0;
+        font-size: clamp(19px, 2.4vw, 27px);
+        line-height: 1.08;
+        letter-spacing: -0.05em;
+      }
+      .proto-caption p {
+        max-width: 760px;
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .proto-metric {
+        flex: none;
+        min-width: 118px;
+        color: var(--muted);
+        font: 600 9px/1.35 var(--mono);
+        letter-spacing: 0.08em;
+        text-align: right;
+        text-transform: uppercase;
+      }
+      .proto-metric strong {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--brand);
+        font-size: 17px;
+        letter-spacing: -0.04em;
+        text-transform: none;
+      }
+
+      .proto-stage {
+        position: relative;
+        height: min(900px, calc(100vh - 190px));
+        min-height: 620px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background:
+          radial-gradient(ellipse at 76% 18%, rgba(192, 250, 88, 0.08), transparent 42%),
+          radial-gradient(ellipse at 18% 84%, rgba(120, 100, 216, 0.09), transparent 42%),
+          #0d120e;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      }
+      .proto-stage::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(132, 160, 118, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(132, 160, 118, 0.04) 1px, transparent 1px);
+        background-size: 28px 28px;
+        pointer-events: none;
+      }
+      .proto-stage::after {
+        content: 'DISСVAULT / CATALOGUE';
+        position: absolute;
+        left: 30px;
+        bottom: 22px;
+        color: rgba(241, 243, 233, 0.08);
+        font: 700 clamp(22px, 4vw, 44px)/0.9 var(--mono);
+        letter-spacing: 0.04em;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .drawer-frame {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        justify-content: flex-end;
+        align-items: stretch;
+      }
+      .drawer-frame::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(3, 8, 4, 0.32);
+        backdrop-filter: blur(1.5px);
+        pointer-events: none;
+      }
+      .drawer {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        width: min(832px, 100%);
+        height: 100%;
+        background: var(--bg-card);
+        border-left: 1px solid var(--border);
+        box-shadow: -30px 0 80px rgba(0, 0, 0, 0.55);
+        transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .drawer.wide { width: min(1040px, 100%); }
+      .drawer-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        padding: 32px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(192, 250, 88, 0.22) transparent;
+      }
+      .drawer-scroll::-webkit-scrollbar { width: 8px; }
+      .drawer-scroll::-webkit-scrollbar-track { background: transparent; }
+      .drawer-scroll::-webkit-scrollbar-thumb {
+        background: rgba(192, 250, 88, 0.18);
+        border-radius: 99px;
+      }
+      .drawer-scroll::-webkit-scrollbar-thumb:hover { background: rgba(192, 250, 88, 0.32); }
+
+      .modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+      .modal-header__main { min-width: 0; }
+      .modal-header-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .modal-title {
+        margin: 0;
+        font-size: 26px;
+        line-height: 1.05;
+        letter-spacing: -0.055em;
+      }
+      .year { color: var(--muted); font-size: 12px; }
+      .meta-chip {
+        padding: 3px 7px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--bg-main);
+        color: var(--muted);
+        font: 600 9.5px/1.3 var(--mono);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+      .icon-btn {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--bg-main);
+        color: var(--muted);
+        font-size: 22px;
+        line-height: 1;
+        transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      }
+      .icon-btn:hover { color: var(--text); border-color: var(--brand); transform: translateY(-1px); }
+
+      .badge-platform {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font: 700 9px/1.3 var(--mono);
+        letter-spacing: 0.04em;
+      }
+      .badge-platform[data-platform='PS4'] { background: #2f6db5; color: #fff; }
+      .badge-platform[data-platform='PS5'] { background: #e8edf5; color: #1c2a44; }
+      .badge-platform[data-platform='Xbox'] { background: #107c10; color: #fff; }
+      .badge-platform[data-platform='Switch'] { background: #e60012; color: #fff; }
+
+      .artwork {
+        position: relative;
+        height: var(--art-height, 220px);
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        overflow: hidden;
+        isolation: isolate;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background:
+          radial-gradient(ellipse at 50% 25%, rgba(255, 210, 115, 0.24), transparent 28%),
+          linear-gradient(140deg, #695535, #151512 76%);
+        text-align: center;
+      }
+      .artwork img {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        opacity: 0.72;
+      }
+      .artwork::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(180deg, rgba(9, 15, 12, 0.12), rgba(9, 15, 12, 0.84));
+        pointer-events: none;
+      }
+      .artwork__content {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 16px;
+      }
+      .artwork__content strong {
+        color: #f5f5e8;
+        font-size: clamp(22px, 4vw, 34px);
+        line-height: 1;
+        letter-spacing: -0.06em;
+      }
+      .kicker {
+        color: var(--brand);
+        font: 600 10px/1.4 var(--mono);
+        letter-spacing: 0.16em;
+      }
+      .artwork__caption {
+        color: rgba(255, 255, 255, 0.65);
+        font: 500 11px/1.4 var(--mono);
+        letter-spacing: 0.08em;
+      }
+      .artwork__scanlines {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        opacity: 0.2;
+        background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255, 255, 255, 0.1) 4px);
+        pointer-events: none;
+      }
+
+      .ratings {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .rating-box {
+        min-width: 0;
+        padding: 11px 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--bg-card);
+      }
+      .rating-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .rating-head h4 { margin: 0; font-size: 13px; }
+      .rating-value { display: inline-flex; align-items: baseline; gap: 3px; }
+      .rating-value strong { font-size: 23px; letter-spacing: -0.04em; }
+      .rating-value span { color: var(--muted); font-size: 11px; }
+      .rating-foot { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+      .rating-bar {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 3px;
+        margin: 9px 0 5px;
+      }
+      .rating-bar i {
+        height: 6px;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        background: var(--bg-main);
+      }
+      .rating-bar i.on { border-color: var(--brand); background: var(--brand); }
+
+      .section-label {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font: 700 11px/1.3 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .desc-grid {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 24px;
+      }
+      .desc-text p {
+        margin: 0;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .spec-box {
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg-main);
+        font-size: 13px;
+      }
+      .spec-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      }
+      .spec-row:first-child { padding-top: 0; }
+      .spec-row:last-child { padding-bottom: 0; border-bottom: 0; }
+      .spec-label { color: var(--muted); }
+      .spec-value { font-weight: 600; text-align: right; }
+
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .section-head h3 {
+        margin: 0;
+        color: var(--muted);
+        font: 700 11px/1.3 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .section-head p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .count-chip {
+        flex: none;
+        padding: 4px 8px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--bg-main);
+        color: var(--muted);
+        font: 600 10px/1.3 var(--mono);
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+      }
+
+      .editions-section { display: flex; flex-direction: column; gap: 12px; }
+      .editions-groups { display: flex; flex-direction: column; gap: 14px; }
+      .editions-group { display: flex; flex-direction: column; gap: 8px; }
+      .group-head { display: flex; align-items: center; gap: 6px; }
+      .group-count { color: var(--muted); font: 500 10px/1.3 var(--mono); }
+      .editions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+        gap: 12px;
+      }
+      .edition-card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--bg-main);
+        cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .edition-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--brand);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+      }
+      .edition-card.is-selected {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px var(--brand-light);
+      }
+      .edition-cover {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        background: linear-gradient(135deg, #26372a, #111713 72%);
+      }
+      .edition-cover img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .edition-cover .badge-platform { position: absolute; top: 8px; left: 8px; }
+      .owned-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px 6px;
+        border-radius: 5px;
+        background: var(--purple);
+        color: #fff;
+        font: 700 9px/1 var(--mono);
+      }
+      .edition-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 7px;
+        padding: 12px 13px 13px;
+      }
+      .edition-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
+      .edition-sub { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+      .edition-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+      .edition-chip {
+        padding: 3px 6px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--bg-card);
+        color: var(--muted);
+        font: 500 9px/1.3 var(--mono);
+        white-space: nowrap;
+      }
+      .edition-desc {
+        margin: 0;
+        display: -webkit-box;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+      }
+      .edition-contents {
+        display: flex;
+        align-items: flex-start;
+        gap: 5px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.45;
+      }
+      .edition-contents svg { flex: none; margin-top: 2px; color: var(--brand); }
+      .edition-actions {
+        display: flex;
+        gap: 5px;
+        margin-top: auto;
+        padding-top: 9px;
+        border-top: 1px dashed var(--border);
+      }
+      .edition-card .btn { min-height: 30px; padding: 5px 7px; font-size: 10px; }
+      .edition-card .btn svg { width: 12px; height: 12px; }
+
+      .edition-shelf-h {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 2px 2px 6px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(192, 250, 88, 0.18) transparent;
+      }
+      .edition-mini {
+        flex: 0 0 158px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg-main);
+        cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .edition-mini:hover { transform: translateY(-2px); border-color: var(--brand); }
+      .edition-mini.is-selected {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px var(--brand-light);
+      }
+      .edition-mini__cover {
+        position: relative;
+        height: 94px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #26372a, #111713 72%);
+      }
+      .edition-mini__cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .edition-mini__cover .badge-platform { position: absolute; top: 6px; left: 6px; }
+      .edition-mini__body { display: flex; flex-direction: column; gap: 4px; padding: 8px 9px 9px; }
+      .edition-mini__body strong {
+        overflow: hidden;
+        font-size: 11.5px;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .edition-mini__body > span { color: var(--muted); font-size: 9.5px; }
+      .edition-mini__bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .owned-dot { color: var(--brand); font: 700 9px/1 var(--mono); }
+
+      .edition-rows { display: flex; flex-direction: column; gap: 8px; }
+      .edition-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--bg-main);
+        cursor: pointer;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+      }
+      .edition-row:hover { transform: translateY(-1px); border-color: var(--brand); }
+      .edition-row.is-selected { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-light); }
+      .edition-row__cover {
+        position: relative;
+        flex: none;
+        width: 56px;
+        height: 72px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: linear-gradient(135deg, #26372a, #111713 72%);
+      }
+      .edition-row__cover img { width: 100%; height: 100%; object-fit: cover; }
+      .edition-row__cover .badge-platform { position: absolute; top: 4px; left: 4px; }
+      .edition-row__main { flex: 1; min-width: 0; }
+      .edition-row__main strong {
+        display: block;
+        overflow: hidden;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .edition-row__main > span { display: block; color: var(--muted); font-size: 10px; }
+      .edition-row__meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+      .edition-row__contents {
+        display: flex;
+        align-items: flex-start;
+        gap: 4px;
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 9.5px;
+        line-height: 1.4;
+      }
+      .edition-row__contents svg { flex: none; margin-top: 1px; color: var(--brand); }
+      .edition-row__side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+      .edition-row__side .btn { min-height: 28px; padding: 4px 7px; font-size: 9.5px; }
+      .edition-row__side .btn svg { width: 11px; height: 11px; }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 8px 12px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      }
+      .btn svg { width: 14px; height: 14px; flex: none; }
+      .btn:hover { transform: translateY(-1px); }
+      .btn-primary {
+        border-color: var(--brand);
+        background: var(--brand);
+        color: #172013;
+        box-shadow: 3px 3px 0 rgba(120, 100, 216, 0.3);
+      }
+      .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+      .btn-ghost {
+        border-color: var(--border);
+        background: var(--bg-card);
+        color: var(--text);
+      }
+      .btn-ghost:hover { border-color: var(--brand); background: var(--brand-light); }
+      .btn-soft {
+        border-color: color-mix(in srgb, var(--brand) 30%, var(--border));
+        background: var(--brand-light);
+        color: var(--text);
+      }
+      .btn-soft:hover { border-color: var(--brand); }
+      .btn-sm { min-height: 30px; padding: 5px 9px; font-size: 10.5px; }
+      .btn-sm svg { width: 12px; height: 12px; }
+      .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .actions--vertical { display: flex; flex-direction: column; }
+      .actions--vertical .btn { width: 100%; }
+
+      .subscribe-row { display: flex; justify-content: flex-end; }
+      .subscribe-row .btn { min-height: 34px; }
+
+      .market-section { display: flex; flex-direction: column; gap: 12px; }
+      .market-tabs {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--border);
+        scrollbar-width: none;
+      }
+      .market-tabs::-webkit-scrollbar { display: none; }
+      .market-tab {
+        padding: 0 0 10px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: none;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .market-tab:hover { color: var(--text); }
+      .market-tab.active { color: var(--text); border-color: var(--brand); }
+      .market-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+        margin-top: 2px;
+      }
+      .market-card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg-card);
+        cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .market-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(120, 100, 216, 0.55);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.1);
+      }
+      .market-card--auction:hover { border-color: var(--amber); }
+      .market-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .market-kind {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--muted);
+        font: 600 9px/1.2 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .market-kind svg { width: 12px; height: 12px; color: var(--brand); }
+      .market-card--auction .market-kind { color: var(--amber); }
+      .market-card--auction .market-kind svg { color: var(--amber); }
+      .market-card__title {
+        margin: 0;
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: -0.025em;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .market-card__sub { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+      .market-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+      .market-chip {
+        padding: 3px 6px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--bg-main);
+        color: var(--muted);
+        font: 500 9px/1.3 var(--mono);
+      }
+      .market-card__bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 9px;
+        border-top: 1px dashed var(--border);
+      }
+      .price-label {
+        color: var(--muted);
+        font: 500 8px/1.3 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .price { font-size: 18px; font-weight: 800; letter-spacing: -0.045em; }
+      .market-timing { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+      .market-end { color: var(--amber); font-size: 10px; font-weight: 600; white-space: nowrap; }
+      .market-fixed { color: var(--muted); font: 500 9px/1.3 var(--mono); white-space: nowrap; }
+
+      .empty-state {
+        padding: 22px;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .drawer-dock {
+        position: relative;
+        z-index: 5;
+        flex: none;
+        padding: 12px 24px 14px;
+        border-top: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(25, 31, 26, 0.96), var(--bg-card));
+        box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.25);
+      }
+      .dock-main { display: flex; align-items: center; gap: 12px; }
+      .dock-thumb {
+        flex: none;
+        width: 44px;
+        height: 56px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg-main);
+      }
+      .dock-thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .dock-info { flex: 1; min-width: 0; }
+      .dock-info strong {
+        display: block;
+        overflow: hidden;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .dock-info span { color: var(--muted); font-size: 10px; }
+      .dock-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      .dock-actions .btn { min-height: 34px; padding: 7px 10px; font-size: 11px; }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .summary {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .summary-cover {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: linear-gradient(135deg, #26372a, #111713 72%);
+      }
+      .summary-cover img { width: 100%; height: 100%; object-fit: cover; opacity: 0.82; }
+      .summary-cover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 20%, rgba(9, 15, 12, 0.9));
+      }
+      .summary-cover__label {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 10px;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .summary-cover__label strong { font-size: 20px; line-height: 1; letter-spacing: -0.05em; }
+      .summary-cover__label span { color: rgba(255, 255, 255, 0.62); font: 500 9px/1.4 var(--mono); }
+      .summary-block {
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg-main);
+      }
+      .summary-block__label {
+        margin: 0 0 7px;
+        color: var(--muted);
+        font: 600 9px/1.3 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .summary-rating { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .summary-rating strong { font-size: 22px; letter-spacing: -0.04em; }
+      .summary-rating span { color: var(--muted); font-size: 10px; text-align: right; }
+      .summary-selected { display: flex; align-items: center; gap: 9px; }
+      .summary-selected__cover {
+        flex: none;
+        width: 38px;
+        height: 48px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--bg-card);
+      }
+      .summary-selected__cover img { width: 100%; height: 100%; object-fit: cover; }
+      .summary-selected strong {
+        display: block;
+        overflow: hidden;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .summary-selected span { display: block; color: var(--muted); font-size: 9.5px; }
+      .summary-price { margin-top: 8px; }
+      .summary-price__bar {
+        height: 6px;
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--emerald), var(--brand), var(--pink));
+      }
+      .summary-price__labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 4px;
+        color: var(--muted);
+        font: 500 8.5px/1.3 var(--mono);
+      }
+      .summary-actions { display: flex; flex-direction: column; gap: 6px; }
+      .summary-actions .btn { width: 100%; }
+
+      .content-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+      .content-tabs {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+        padding-top: 2px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-card);
+        scrollbar-width: none;
+      }
+      .content-tabs::-webkit-scrollbar { display: none; }
+      .content-tab {
+        padding: 0 0 10px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: none;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .content-tab:hover { color: var(--text); }
+      .content-tab.active { color: var(--text); border-color: var(--brand); }
+      .tab-panel { display: flex; flex-direction: column; gap: 16px; }
+
+      .compact-head { display: flex; align-items: flex-start; gap: 14px; }
+      .compact-cover {
+        position: relative;
+        flex: none;
+        width: 92px;
+        height: 122px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: linear-gradient(135deg, #26372a, #111713 72%);
+      }
+      .compact-cover img { width: 100%; height: 100%; object-fit: cover; opacity: 0.82; }
+      .compact-cover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 30%, rgba(9, 15, 12, 0.7));
+      }
+      .compact-cover .badge-platform { position: absolute; top: 6px; left: 6px; z-index: 2; }
+      .compact-head__main { flex: 1; min-width: 0; }
+      .compact-head .modal-title { font-size: 25px; }
+      .compact-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .compact-actions .btn { min-height: 32px; padding: 6px 9px; font-size: 10.5px; }
+      .compact-actions .btn svg { width: 12px; height: 12px; }
+
+      .panel-stack { display: flex; flex-direction: column; gap: 16px; }
+      .note-strip {
+        padding: 10px 12px;
+        border: 1px dashed var(--border);
+        border-radius: 9px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      .note-strip strong { color: var(--text); }
+
+      @media (max-width: 980px) {
+        .proto-switch { margin-left: 0; }
+        .proto-caption { align-items: flex-start; flex-direction: column; }
+        .proto-metric { text-align: left; }
+        .two-col { grid-template-columns: 240px minmax(0, 1fr); gap: 18px; }
+        .summary-cover__label strong { font-size: 17px; }
+      }
+      @media (max-width: 760px) {
+        .proto-stage { height: 760px; min-height: 560px; }
+        .drawer-scroll { padding: 22px; gap: 18px; }
+        .desk { display: none !important; }
+        .desk-mobile { display: block; }
+        .two-col { grid-template-columns: 1fr; }
+        .summary { position: static; }
+        .summary-cover { aspect-ratio: 16 / 8; }
+        .summary-cover__label strong { font-size: 22px; }
+        .actions { grid-template-columns: 1fr; }
+        .drawer-dock { padding: 10px 16px 12px; }
+        .dock-main { flex-wrap: wrap; }
+        .dock-actions { width: 100%; }
+        .dock-actions .btn { flex: 1; }
+        .desc-grid { grid-template-columns: 1fr; }
+        .ratings { grid-template-columns: 1fr; }
+        .compact-head { gap: 10px; }
+        .compact-cover { width: 74px; height: 100px; }
+        .compact-head .modal-title { font-size: 21px; }
+        .proto-stage::after { display: none; }
+      }
+      @media (max-width: 520px) {
+        .proto-shell { padding-inline: 10px; }
+        .proto-bar { padding: 10px; }
+        .proto-logo { font-size: 16px; }
+        .proto-switch { width: 100%; }
+        .proto-switch button { flex: 1; padding-inline: 6px; font-size: 11px; }
+        .proto-stage { height: 720px; }
+        .drawer-scroll { padding: 16px; }
+        .drawer-dock { padding-inline: 12px; }
+        .editions-grid { grid-template-columns: 1fr; }
+        .market-grid { grid-template-columns: 1fr; }
+        .compact-actions .btn span { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="proto-shell">
+      <header class="proto-bar">
+        <div class="proto-logo">Disc<span>Vault</span></div>
+        <span class="proto-badge">prototype</span>
+        <nav class="proto-switch" id="switch" aria-label="Варианты карточки">
+          <button type="button" data-view="current">Сейчас</button>
+          <button type="button" data-view="a">A · Быстрые действия</button>
+          <button type="button" data-view="b">B · Две колонки<span class="recommend-dot"></span></button>
+          <button type="button" data-view="c">C · Вкладки</button>
+        </nav>
+      </header>
+
+      <div class="proto-caption">
+        <div>
+          <h1 id="caption-title">B — две колонки</h1>
+          <p id="caption-desc">
+            Слева закреплена сводка и действия, справа — издания, маркет и информация.
+            Рекомендую для desktop.
+          </p>
+        </div>
+        <div class="proto-metric">
+          <strong id="caption-metric">0 px</strong>
+          <span id="caption-metric-label">скролл для действий</span>
+        </div>
+      </div>
+
+      <main class="proto-stage" aria-label="Прототип карточки игры">
+        <div class="drawer-frame">
+          <div class="drawer" id="drawer" aria-label="Карточка игры Elden Ring"></div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const game = {
+        title: 'Elden Ring',
+        year: 2022,
+        platforms: ['PS4', 'PS5'],
+        genres: ['Action RPG', 'Открытый мир'],
+        publisher: 'FromSoftware',
+        developer: 'FromSoftware',
+        series: 'Souls',
+        description:
+          'Ролевой экшен с открытым миром от авторов Dark Souls и Джорджа Мартина. Исследуйте Междуземье и станьте Владыкой Элден.',
+        cover:
+          'https://c.dns-shop.ru/thumb/st4/fit/500/500/67bdb7146c1985609428770835f702e4/37cc0b233ceead117992d77d8324700e48f36bcc0467d9df5142de8436d25d1a.png.webp',
+      };
+
+      const editions = [
+        {
+          id: 'elden-ring-ps4-launch-pal',
+          name: 'Launch Edition',
+          platform: 'PS4',
+          region: 'PAL',
+          lang: 'Русский',
+          media: 'Blu-ray',
+          date: '25.02.2022',
+          cover:
+            'https://c.dns-shop.ru/thumb/st1/fit/500/500/7c6fe4e27786cd68f3d424be4cd9dd7a/f2d9ab356189745221f0724adda382dc87d746af50074afa6076ea5598806bf8.jpg.webp',
+          description: 'Запусковое издание для PS4 с постером, наклейками и открыткой.',
+          contents: 'Коробка, диск, постер, наклейки, открытка',
+          owned: 0,
+        },
+        {
+          id: 'elden-ring-ps4-standard-pal',
+          name: 'Standard',
+          platform: 'PS4',
+          region: 'PAL',
+          lang: 'Русский',
+          media: 'Blu-ray',
+          date: '25.02.2022',
+          cover:
+            'https://c.dns-shop.ru/thumb/st1/fit/500/500/129fd87e3366576f89f809bc14c84cc7/ca5c6044688e461a05b6bda8dc4b2edf9cb6839f3f5569ea0f183d2b02047a05.jpg.webp',
+          description: 'Стандартное издание для PS4. Запускается на PS5 по обратной совместимости.',
+          contents: 'Коробка, диск',
+          owned: 1,
+        },
+        {
+          id: 'elden-ring-ps5-collectors-pal',
+          name: "Collector's Edition",
+          platform: 'PS5',
+          region: 'PAL',
+          lang: 'Русский',
+          media: 'Blu-ray',
+          date: '25.02.2022',
+          cover:
+            'https://c.dns-shop.ru/thumb/st4/fit/500/500/67bdb7146c1985609428770835f702e4/37cc0b233ceead117992d77d8324700e48f36bcc0467d9df5142de8436d25d1a.png.webp',
+          description: 'Коллекционное издание в большой коробке: статуя, стилбук, артбук, саундтрек и карта.',
+          contents: 'Статуя, стилбук, артбук, саундтрек, карта, коробка',
+          owned: 0,
+        },
+        {
+          id: 'elden-ring-ps5-launch-pal',
+          name: 'Launch Edition',
+          platform: 'PS5',
+          region: 'PAL',
+          lang: 'Русский',
+          media: 'Blu-ray',
+          date: '25.02.2022',
+          cover:
+            'https://c.dns-shop.ru/thumb/st4/fit/500/500/6a1fbab47d1b3613da974de2acac00b0/b1c5a034ba230fa18e621bfbc3eeecd936ad12aae51988686536be862d094023.jpg.webp',
+          description: 'Запусковое издание для PS5 с постером, наклейками и открыткой.',
+          contents: 'Коробка, диск, постер, наклейки, открытка',
+          owned: 0,
+        },
+        {
+          id: 'elden-ring-ps5-standard-pal',
+          name: 'Standard',
+          platform: 'PS5',
+          region: 'PAL',
+          lang: 'Русский',
+          media: 'Blu-ray',
+          date: '25.02.2022',
+          cover:
+            'https://c.dns-shop.ru/thumb/st4/fit/500/500/67bdb7146c1985609428770835f702e4/37cc0b233ceead117992d77d8324700e48f36bcc0467d9df5142de8436d25d1a.png.webp',
+          description: 'Стандартное издание для PS5. Диск и стандартная коробка.',
+          contents: 'Коробка, диск',
+          owned: 0,
+        },
+      ];
+
+      const entries = [
+        {
+          id: 'auction-elden-collector',
+          kind: 'auction',
+          title: "Elden Ring Collector's Edition, полный комплект",
+          price: 12500,
+          condition: '10/10, CIB',
+          bids: 3,
+          end: 'через 2 дня',
+          edition: "Collector's Edition",
+          platform: 'PS5',
+        },
+        {
+          id: 'listing-elden-sealed',
+          kind: 'listing',
+          title: 'Elden Ring Launch Edition, запечатано',
+          price: 8900,
+          condition: '10/10, sealed',
+          bids: 0,
+          end: '',
+          edition: 'Launch Edition',
+          platform: 'PS4',
+        },
+        {
+          id: 'listing-elden-ps5',
+          kind: 'listing',
+          title: 'Elden Ring Standard Edition, PS5',
+          price: 4200,
+          condition: '9/10, CIB',
+          bids: 0,
+          end: '',
+          edition: 'Standard',
+          platform: 'PS5',
+        },
+      ];
+
+      let selectedEditionId = 'elden-ring-ps4-launch-pal';
+      let currentView = 'b';
+
+      const icons = {
+        plus:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+        check:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+        tag:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-8-8V4h8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>',
+        gavel:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6M12 6l6 6M4 20l8-8"/><path d="M14 18l4-4"/></svg>',
+        package:
+          '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+        layers:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>',
+        arrow:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+        bell:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
+      };
+
+      const viewMeta = {
+        current: {
+          title: 'Сейчас — как в приложении',
+          desc:
+            'Длинное полотно: издания занимают около 928 px, а действия и маркет уходят ниже 2 000 px прокрутки.',
+          metric: '≈ 2 232 px',
+          metricLabel: 'высота прокрутки',
+        },
+        a: {
+          title: 'A — быстрые действия и компактные издания',
+          desc:
+            'Маркет и издания подняты наверх, действия закреплены внизу. Минимальные изменения привычной структуры.',
+          metric: '≈ 1 400 px',
+          metricLabel: 'высота прокрутки',
+        },
+        b: {
+          title: 'B — две колонки',
+          desc:
+            'Слева закреплена сводка и действия, справа — издания, маркет и информация. Рекомендую для desktop.',
+          metric: '0 px',
+          metricLabel: 'скролл для действий',
+        },
+        c: {
+          title: 'C — вкладки',
+          desc:
+            'Компактная шапка и разделы «Обзор / Издания / Маркет / Оценки». Удобно для мобильных и узких экранов.',
+          metric: '1 экран',
+          metricLabel: 'контента за раз',
+        },
+      };
+
+      const byId = (id) => editions.find((edition) => edition.id === id) || editions[0];
+      const formatPrice = (value) => value.toLocaleString('ru-RU') + ' ₽';
+      const editionsWord = (count) => {
+        if (count % 10 === 1 && count % 100 !== 11) return 'издание';
+        if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) return 'издания';
+        return 'изданий';
+      };
+
+      function badge(platform) {
+        return `<span class="badge-platform" data-platform="${platform}">${platform}</span>`;
+      }
+
+      function metaChips() {
+        return `<div class="modal-header-meta">
+          ${game.platforms.map(badge).join('')}
+          <span class="year">${game.year}</span>
+          <span class="meta-chip">${editions.length} ${editionsWord(editions.length)}</span>
+          ${game.genres.slice(0, 2).map((genre) => `<span class="meta-chip">${genre}</span>`).join('')}
+        </div>`;
+      }
+
+      function header() {
+        return `<header class="modal-header">
+          <div class="modal-header__main">
+            ${metaChips()}
+            <h2 class="modal-title">${game.title}</h2>
+          </div>
+          <button class="icon-btn" type="button" aria-label="Закрыть">×</button>
+        </header>`;
+      }
+
+      function artwork(edition, height = 220) {
+        return `<div class="artwork" style="--art-height:${height}px">
+          <img src="${edition.cover}" alt="Обложка ${game.title} — ${edition.name}, ${edition.platform}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+          <div class="artwork__scanlines"></div>
+          <div class="artwork__content">
+            <span class="kicker">COLLECTOR ARCHIVE</span>
+            <strong>${game.title}</strong>
+            <span class="artwork__caption">${edition.name} • ${edition.platform} • ${game.year}</span>
+          </div>
+        </div>`;
+      }
+
+      function ratings(compact = false) {
+        const discVaultBar = [1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+          .map((on) => `<i class="${on ? 'on' : ''}"></i>`)
+          .join('');
+        const metacriticBar = [1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+          .map((on) => `<i class="${on ? 'on' : ''}"></i>`)
+          .join('');
+        return `<div class="ratings ${compact ? 'ratings--compact' : ''}">
+          <div class="rating-box">
+            <div class="rating-head">
+              <h4>Оценка DiscVault</h4>
+              <span class="rating-value"><strong>8.7</strong><span>/ 10</span></span>
+            </div>
+            <div class="rating-bar">${discVaultBar}</div>
+            <div class="rating-foot">124 голоса · войдите, чтобы оценить</div>
+          </div>
+          <div class="rating-box">
+            <div class="rating-head">
+              <h4>Metacritic</h4>
+              <span class="rating-value"><strong>96</strong><span>/ 100</span></span>
+            </div>
+            <div class="rating-bar">${metacriticBar}</div>
+            <div class="rating-foot">PS5 — 98 · Xbox Series X — 95</div>
+          </div>
+        </div>`;
+      }
+
+      function descGrid() {
+        return `<div class="desc-grid">
+          <div class="desc-text">
+            <h4 class="section-label">Описание</h4>
+            <p>${game.description}</p>
+          </div>
+          <div class="spec-box">
+            <h4 class="section-label">Спецификация</h4>
+            <div class="spec-row"><span class="spec-label">Издатель</span><span class="spec-value">${game.publisher}</span></div>
+            <div class="spec-row"><span class="spec-label">Разработчик</span><span class="spec-value">${game.developer}</span></div>
+            <div class="spec-row"><span class="spec-label">Серия</span><span class="spec-value">${game.series}</span></div>
+            <div class="spec-row"><span class="spec-label">Платформы</span><span class="spec-value">${game.platforms.join(', ')}</span></div>
+            <div class="spec-row"><span class="spec-label">Жанры</span><span class="spec-value">${game.genres.join(', ')}</span></div>
+            <div class="spec-row"><span class="spec-label">Первый выпуск</span><span class="spec-value">${game.year}</span></div>
+            <div class="spec-row"><span class="spec-label">Изданий</span><span class="spec-value">${editions.length}</span></div>
+          </div>
+        </div>`;
+      }
+
+      function editionCard(edition, activeId = selectedEditionId, owned = edition.owned) {
+        const selected = edition.id === activeId;
+        return `<article class="edition-card ${selected ? 'is-selected' : ''}" data-select-edition="${edition.id}" tabindex="0" role="button" aria-pressed="${selected}">
+          <div class="edition-cover">
+            <img src="${edition.cover}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+            ${badge(edition.platform)}
+            ${owned ? `<span class="owned-badge">${icons.check} ×${owned}</span>` : ''}
+          </div>
+          <div class="edition-body">
+            <div>
+              <h5 class="edition-title">${edition.name}</h5>
+              <p class="edition-sub">${edition.region} • ${edition.lang}</p>
+            </div>
+            <div class="edition-meta">
+              <span class="edition-chip">${edition.date}</span>
+              <span class="edition-chip">${edition.media}</span>
+            </div>
+            <p class="edition-desc">${edition.description}</p>
+            <p class="edition-contents">${icons.package}<span>${edition.contents}</span></p>
+            <div class="edition-actions">
+              <button class="btn btn-ghost" type="button" data-no-select>${icons.layers}Объявления</button>
+              <button class="btn btn-primary" type="button" data-no-select>${owned ? icons.check + 'Добавлено' : icons.plus + 'В коллекцию'}</button>
+            </div>
+          </div>
+        </article>`;
+      }
+
+      function editionsGroups(activeId = selectedEditionId) {
+        return game.platforms
+          .map((platform) => {
+            const list = editions.filter((edition) => edition.platform === platform);
+            return `<section class="editions-group">
+              <div class="group-head">
+                ${badge(platform)}
+                <span class="group-count">${list.length} ${editionsWord(list.length)}</span>
+              </div>
+              <div class="editions-grid">${list.map((edition) => editionCard(edition, activeId)).join('')}</div>
+            </section>`;
+          })
+          .join('');
+      }
+
+      function editionsSection(activeId = selectedEditionId, withHeading = true) {
+        return `<section class="editions-section">
+          ${withHeading
+            ? `<div class="section-head">
+                <div>
+                  <h3>Издания</h3>
+                  <p>Платформа, регион, язык и комплектация каждой версии — выберите нужную.</p>
+                </div>
+                <span class="count-chip">${editions.length} ${editionsWord(editions.length)}</span>
+              </div>`
+            : ''}
+          <div class="editions-groups">${editionsGroups(activeId)}</div>
+        </section>`;
+      }
+
+      function editionMini(edition, activeId = selectedEditionId) {
+        const selected = edition.id === activeId;
+        return `<article class="edition-mini ${selected ? 'is-selected' : ''}" data-select-edition="${edition.id}" tabindex="0" role="button" aria-pressed="${selected}">
+          <div class="edition-mini__cover">
+            <img src="${edition.cover}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+            ${badge(edition.platform)}
+          </div>
+          <div class="edition-mini__body">
+            <strong>${edition.name}</strong>
+            <span>${edition.platform} • ${edition.region}</span>
+            <div class="edition-mini__bottom">
+              <span class="edition-chip">${edition.date}</span>
+              ${edition.owned ? `<span class="owned-dot">×${edition.owned}</span>` : ''}
+            </div>
+          </div>
+        </article>`;
+      }
+
+      function editionShelf(activeId = selectedEditionId) {
+        return `<section class="editions-section">
+          <div class="section-head">
+            <div>
+              <h3>Издания</h3>
+              <p>Компактная полка: выберите версию, не уходя из карточки.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" data-no-select>Все издания ${icons.arrow}</button>
+          </div>
+          <div class="edition-shelf-h">${editions.map((edition) => editionMini(edition, activeId)).join('')}</div>
+        </section>`;
+      }
+
+      function editionRow(edition, activeId = selectedEditionId) {
+        const selected = edition.id === activeId;
+        return `<article class="edition-row ${selected ? 'is-selected' : ''}" data-select-edition="${edition.id}" tabindex="0" role="button" aria-pressed="${selected}">
+          <div class="edition-row__cover">
+            <img src="${edition.cover}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+            ${badge(edition.platform)}
+          </div>
+          <div class="edition-row__main">
+            <strong>${edition.name}</strong>
+            <span>${edition.region} • ${edition.lang} • ${edition.media}</span>
+            <div class="edition-row__meta">
+              <span class="edition-chip">${edition.date}</span>
+              ${edition.owned ? `<span class="edition-chip">На полке ×${edition.owned}</span>` : ''}
+            </div>
+            <p class="edition-row__contents">${icons.package}<span>${edition.contents}</span></p>
+          </div>
+          <div class="edition-row__side">
+            <button class="btn btn-primary" type="button" data-no-select>${edition.owned ? icons.check + 'Добавлено' : icons.plus + 'В коллекцию'}</button>
+            <button class="btn btn-ghost" type="button" data-no-select>${icons.layers}Объявления</button>
+          </div>
+        </article>`;
+      }
+
+      function editionRowsSection(activeId = selectedEditionId) {
+        return `<section class="editions-section">
+          <div class="section-head">
+            <div>
+              <h3>Издания</h3>
+              <p>Компактные строки: видно комплектацию и кнопку действия без длинной прокрутки.</p>
+            </div>
+            <span class="count-chip">${editions.length} ${editionsWord(editions.length)}</span>
+          </div>
+          <div class="edition-rows">${editions.map((edition) => editionRow(edition, activeId)).join('')}</div>
+        </section>`;
+      }
+
+      function marketCard(entry) {
+        const auction = entry.kind === 'auction';
+        return `<article class="market-card ${auction ? 'market-card--auction' : ''}">
+          <div class="market-card__top">
+            <span class="market-kind">${auction ? icons.gavel + 'Аукцион' : icons.tag + 'Продажа'}</span>
+            <span class="market-chip">${entry.condition}</span>
+          </div>
+          <h5 class="market-card__title">${entry.title}</h5>
+          <p class="market-card__sub">${entry.edition} • ${entry.platform} • PAL</p>
+          <div class="market-chips">
+            <span class="market-chip">Русский</span>
+            <span class="market-chip">Полный комплект</span>
+          </div>
+          <div class="market-card__bottom">
+            <div>
+              <span class="price-label">${auction ? 'Текущая ставка' : 'Цена'}</span>
+              <div class="price">${formatPrice(entry.price)}</div>
+            </div>
+            <div class="market-timing">
+              <span class="${auction ? 'market-end' : 'market-fixed'}">${auction ? `${entry.bids} ставки · ${entry.end}` : 'Фикс. цена'}</span>
+            </div>
+          </div>
+        </article>`;
+      }
+
+      function marketGrid(items = entries) {
+        return `<div class="market-grid">${items.map(marketCard).join('')}</div>`;
+      }
+
+      function marketTabs(group, active = 'lots', className = 'market-tabs') {
+        const items = [
+          { id: 'lots', label: 'Лоты' },
+          { id: 'sale', label: 'Продажи и Покупки' },
+          { id: 'exchange', label: 'Обмен' },
+        ];
+        return `<div class="${className}" role="tablist" aria-label="Маркет">
+          ${items
+            .map(
+              (item) =>
+                `<button class="market-tab ${item.id === active ? 'active' : ''}" type="button" data-tab="${item.id}" data-group="${group}" role="tab" aria-selected="${item.id === active}">${item.label}</button>`,
+            )
+            .join('')}
+        </div>`;
+      }
+
+      function marketPanel(group, id, items, active = false) {
+        return `<div class="tab-panel" data-panel="${id}" data-group="${group}" ${active ? '' : 'hidden'}>
+          ${items.length ? marketGrid(items) : '<div class="empty-state">В этом разделе пока нет объявлений.</div>'}
+        </div>`;
+      }
+
+      function marketSection(group, preview = false) {
+        const lots = entries.filter((entry) => entry.kind === 'auction');
+        const sales = entries.filter((entry) => entry.kind === 'listing');
+        return `<section class="market-section">
+          <div class="section-head">
+            <div>
+              <h3>Маркет</h3>
+              <p>${preview ? 'Свежие предложения по игре — не нужно листать до конца.' : 'Объявления коллекционеров по этой игре.'}</p>
+            </div>
+            ${preview ? `<button class="btn btn-ghost btn-sm" type="button" data-no-select>Все лоты ${icons.arrow}</button>` : `<span class="count-chip">${entries.length} лота</span>`}
+          </div>
+          ${marketTabs(group)}
+          ${marketPanel(group, 'lots', lots, true)}
+          ${marketPanel(group, 'sale', sales, false)}
+          ${marketPanel(group, 'exchange', [], false)}
+        </section>`;
+      }
+
+      function actions(vertical = false) {
+        return `<div class="actions ${vertical ? 'actions--vertical' : ''}">
+          <button class="btn btn-primary" type="button" data-no-select>${icons.plus}В коллекцию</button>
+          <button class="btn btn-ghost" type="button" data-no-select>${icons.tag}Объявление</button>
+          <button class="btn btn-ghost" type="button" data-no-select>${icons.gavel}Аукцион</button>
+        </div>`;
+      }
+
+      function subscribeRow() {
+        return `<div class="subscribe-row">
+          <button class="btn btn-soft" type="button" data-no-select>${icons.bell}Следить за игрой</button>
+        </div>`;
+      }
+
+      function dock(edition) {
+        return `<footer class="drawer-dock">
+          <div class="dock-main">
+            <div class="dock-thumb"><img src="${edition.cover}" alt="" referrerpolicy="no-referrer" /></div>
+            <div class="dock-info">
+              <strong>${edition.name} · ${edition.platform}</strong>
+              <span>${edition.region} • ${edition.lang} • от 4 200 ₽</span>
+            </div>
+            <div class="dock-actions">
+              <button class="btn btn-primary" type="button" data-no-select>${icons.plus}В коллекцию</button>
+              <button class="btn btn-ghost" type="button" data-no-select>${icons.tag}Объявление</button>
+              <button class="btn btn-ghost" type="button" data-no-select>${icons.gavel}Аукцион</button>
+            </div>
+          </div>
+        </footer>`;
+      }
+
+      function summaryBlock() {
+        const edition = byId(selectedEditionId);
+        return `<aside class="summary">
+          <div class="summary-cover">
+            <img src="${game.cover}" alt="" referrerpolicy="no-referrer" />
+            <div class="summary-cover__label">
+              <strong>${game.title}</strong>
+              <span>${game.year} • ${game.platforms.join(' / ')} • ${editions.length} ${editionsWord(editions.length)}</span>
+            </div>
+          </div>
+          <div class="summary-block">
+            <p class="summary-block__label">Оценка</p>
+            <div class="summary-rating">
+              <strong>8.7<span style="font-size:11px;color:var(--muted)"> / 10</span></strong>
+              <span>124 голоса<br />Metacritic 96</span>
+            </div>
+          </div>
+          <div class="summary-block">
+            <p class="summary-block__label">Выбранное издание</p>
+            <div class="summary-selected">
+              <div class="summary-selected__cover"><img src="${edition.cover}" alt="" referrerpolicy="no-referrer" /></div>
+              <div style="min-width:0">
+                <strong>${edition.name}</strong>
+                <span>${edition.platform} • ${edition.region} • ${edition.lang}</span>
+              </div>
+            </div>
+          </div>
+          <div class="summary-actions">
+            ${actions(true)}
+          </div>
+          <div class="summary-block">
+            <p class="summary-block__label">Цены на маркете</p>
+            <div class="summary-price">
+              <div class="summary-price__bar"></div>
+              <div class="summary-price__labels"><span>4 200 ₽</span><span>18 500 ₽</span></div>
+            </div>
+          </div>
+          ${subscribeRow()}
+        </aside>`;
+      }
+
+      function contentTabs(group, active, items) {
+        return `<div class="content-tabs" role="tablist">
+          ${items
+            .map(
+              (item) =>
+                `<button class="content-tab ${item.id === active ? 'active' : ''}" type="button" data-tab="${item.id}" data-group="${group}" role="tab" aria-selected="${item.id === active}">${item.label}</button>`,
+            )
+            .join('')}
+        </div>`;
+      }
+
+      function contentPanel(group, id, html, active = false) {
+        return `<div class="tab-panel" data-panel="${id}" data-group="${group}" ${active ? '' : 'hidden'}>${html}</div>`;
+      }
+
+      function aboutPanel() {
+        return `<div class="panel-stack">
+          ${descGrid()}
+          ${ratings()}
+          ${subscribeRow()}
+        </div>`;
+      }
+
+      function overviewPanel() {
+        return `<div class="panel-stack">
+          ${descGrid()}
+          <div class="note-strip"><strong>Свежие лоты</strong> — два предложения, чтобы не уходить во вкладку «Маркет».</div>
+          ${marketGrid(entries.slice(0, 2))}
+        </div>`;
+      }
+
+      function compactHeader() {
+        const edition = byId(selectedEditionId);
+        return `<header class="compact-head">
+          <div class="compact-cover">
+            <img src="${game.cover}" alt="" referrerpolicy="no-referrer" />
+            ${badge(edition.platform)}
+          </div>
+          <div class="compact-head__main">
+            ${metaChips()}
+            <h2 class="modal-title">${game.title}</h2>
+            <div class="compact-actions">
+              <button class="btn btn-primary" type="button" data-no-select>${icons.plus}<span>В коллекцию</span></button>
+              <button class="btn btn-ghost" type="button" data-no-select>${icons.tag}<span>Объявление</span></button>
+              <button class="btn btn-ghost" type="button" data-no-select>${icons.gavel}<span>Аукцион</span></button>
+            </div>
+          </div>
+          <button class="icon-btn" type="button" aria-label="Закрыть">×</button>
+        </header>`;
+      }
+
+      function renderCurrent() {
+        const drawer = document.getElementById('drawer');
+        drawer.classList.remove('wide');
+        const edition = byId(selectedEditionId);
+        drawer.innerHTML = `<div class="drawer-scroll">
+          ${header()}
+          ${artwork(edition, 220)}
+          ${ratings()}
+          ${descGrid()}
+          ${editionsSection()}
+          <div class="note-strip">На полке: ${edition.name} (${edition.platform}) — ×1</div>
+          ${subscribeRow()}
+          ${actions()}
+          ${marketSection('current-market')}
+        </div>`;
+      }
+
+      function renderA() {
+        const drawer = document.getElementById('drawer');
+        drawer.classList.remove('wide');
+        const edition = byId(selectedEditionId);
+        drawer.innerHTML = `<div class="drawer-scroll">
+          ${header()}
+          ${artwork(edition, 180)}
+          ${ratings(true)}
+          ${marketSection('a-market', true)}
+          ${editionShelf()}
+          ${descGrid()}
+          ${subscribeRow()}
+        </div>
+        ${dock(edition)}`;
+      }
+
+      function renderB() {
+        const drawer = document.getElementById('drawer');
+        drawer.classList.add('wide');
+        drawer.innerHTML = `<div class="drawer-scroll">
+          ${header()}
+          <div class="two-col">
+            ${summaryBlock()}
+            <div class="content-col">
+              ${contentTabs('b-content', 'editions', [
+                { id: 'editions', label: `Издания (${editions.length})` },
+                { id: 'market', label: `Маркет (${entries.length})` },
+                { id: 'about', label: 'Об игре' },
+              ])}
+              ${contentPanel('b-content', 'editions', editionRowsSection(selectedEditionId), true)}
+              ${contentPanel('b-content', 'market', marketSection('b-market'), false)}
+              ${contentPanel('b-content', 'about', aboutPanel(), false)}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function renderC() {
+        const drawer = document.getElementById('drawer');
+        drawer.classList.remove('wide');
+        drawer.innerHTML = `<div class="drawer-scroll">
+          ${compactHeader()}
+          ${contentTabs('c-content', 'overview', [
+            { id: 'overview', label: 'Обзор' },
+            { id: 'editions', label: `Издания (${editions.length})` },
+            { id: 'market', label: `Маркет (${entries.length})` },
+            { id: 'ratings', label: 'Оценки' },
+          ])}
+          ${contentPanel('c-content', 'overview', overviewPanel(), true)}
+          ${contentPanel('c-content', 'editions', editionsSection(selectedEditionId, false), false)}
+          ${contentPanel('c-content', 'market', marketSection('c-market'), false)}
+          ${contentPanel('c-content', 'ratings', `<div class="panel-stack">${ratings()}<div class="note-strip">Оценки сообщества и Metacritic. Войдите, чтобы поставить свою.</div></div>`, false)}
+        </div>`;
+      }
+
+      const renderers = { current: renderCurrent, a: renderA, b: renderB, c: renderC };
+
+      function setView(view) {
+        currentView = view;
+        document.querySelectorAll('#switch [data-view]').forEach((button) => {
+          button.classList.toggle('active', button.dataset.view === view);
+        });
+        const meta = viewMeta[view];
+        document.getElementById('caption-title').textContent = meta.title;
+        document.getElementById('caption-desc').textContent = meta.desc;
+        document.getElementById('caption-metric').textContent = meta.metric;
+        document.getElementById('caption-metric-label').textContent = meta.metricLabel;
+        renderers[view]();
+        document.getElementById('drawer').querySelector('.drawer-scroll').scrollTop = 0;
+      }
+
+      function selectEdition(id) {
+        selectedEditionId = id;
+        const drawer = document.getElementById('drawer');
+        drawer.querySelectorAll('[data-select-edition]').forEach((node) => {
+          const selected = node.dataset.selectEdition === id;
+          node.classList.toggle('is-selected', selected);
+          node.setAttribute('aria-pressed', String(selected));
+        });
+        if (currentView === 'a') {
+          const edition = byId(id);
+          const dockNode = drawer.querySelector('.drawer-dock');
+          if (dockNode) {
+            dockNode.outerHTML = dock(edition);
+          }
+          const art = drawer.querySelector('.artwork__caption');
+          if (art) art.textContent = `${edition.name} • ${edition.platform} • ${game.year}`;
+        }
+      }
+
+      document.getElementById('switch').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-view]');
+        if (button) setView(button.dataset.view);
+      });
+
+      document.getElementById('drawer').addEventListener('click', (event) => {
+        if (event.target.closest('[data-no-select]')) return;
+        const tab = event.target.closest('[data-tab]');
+        if (tab) {
+          const group = tab.dataset.group;
+          const id = tab.dataset.tab;
+          const drawer = document.getElementById('drawer');
+          drawer.querySelectorAll(`[data-tab][data-group="${group}"]`).forEach((node) => {
+            const active = node === tab;
+            node.classList.toggle('active', active);
+            node.setAttribute('aria-selected', String(active));
+          });
+          drawer.querySelectorAll(`[data-panel][data-group="${group}"]`).forEach((node) => {
+            node.hidden = node.dataset.panel !== id;
+          });
+          return;
+        }
+        const editionNode = event.target.closest('[data-select-edition]');
+        if (editionNode) selectEdition(editionNode.dataset.selectEdition);
+      });
+
+      document.getElementById('drawer').addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const editionNode = event.target.closest('[data-select-edition]');
+        if (!editionNode) return;
+        event.preventDefault();
+        selectEdition(editionNode.dataset.selectEdition);
+      });
+
+      setView('b');
+    </script>
+  </body>
+</html>
