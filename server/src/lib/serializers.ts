@@ -92,6 +92,7 @@ export function serializeGame(game: Game & StatusRecord & {series?: {name: strin
     publisher: game.publisher,
     developer: game.developer,
     series: game.series?.name ?? '',
+    metacriticScore: game.metacriticScore,
     year: game.year,
     genres: game.genres?.map(genre => genre.name) ?? [],
     description: game.description,

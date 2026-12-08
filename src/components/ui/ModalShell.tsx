@@ -4,6 +4,7 @@ import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { cx } from '../../lib/cx';
+import { createPortal } from 'react-dom';
 
 interface ModalShellProps {
   isOpen: boolean;
@@ -89,7 +90,7 @@ export function ModalShell({
 
   if (!isMounted) return null;
 
-  return (
+  return createPortal(
     <div className={cx('modal-fixed', isActive && 'active')} style={{ display: 'block' }}>
       <div className="modal-backdrop" onClick={onClose} aria-hidden="true" />
       <div
@@ -102,6 +103,6 @@ export function ModalShell({
       >
         {children}
       </div>
-    </div>
+    </div>, document.body
   );
 }

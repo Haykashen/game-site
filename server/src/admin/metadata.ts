@@ -26,7 +26,7 @@ const FIELD_LABELS: Record<string, string> = {
   ratingCount: 'Количество отзывов', createdAt: 'Создано', updatedAt: 'Обновлено', lastSeenAt: 'Последнее посещение',
   userId: 'Пользователь', userAgent: 'Браузер', ip: 'IP', expiresAt: 'Истекает', lastUsedAt: 'Последняя активность',
   title: 'Название', publisher: 'Издатель', developer: 'Разработчик', series: 'Серия', seriesId: 'Серия',
-  year: 'Год', genres: 'Жанры', description: 'Описание', coverImage: 'Обложка', gameId: 'Игра',
+  metacriticScore: 'Metacritic (0–100)', year: 'Год', genres: 'Жанры', description: 'Описание', coverImage: 'Обложка', gameId: 'Игра',
   entity: 'Сущность', statusId: 'Статус', score: 'Оценка', name: 'Название', platform: 'Платформа', region: 'Регион', regionId: 'Регион', lang: 'Язык',
   media: 'Носитель', releaseDate: 'Дата выхода', contents: 'Комплектация', coverImages: 'Обложки',
   barcode: 'Штрихкод', dnsProductId: 'ID товара DNS', dnsProductCode: 'Код товара DNS',
@@ -114,6 +114,7 @@ export function parseData(table: AdminTable, body: unknown, creating: boolean): 
     }
     if (field.type === 'number' && (field.name.endsWith('Minor') || field.name === 'sortOrder')) schema = z.number().int().min(0).max(2147483647);
     if (table.name === 'Review' && field.name === 'rating') schema = z.number().int().min(1).max(5);
+    if (table.name === 'Game' && field.name === 'metacriticScore') schema = z.number().int().min(0).max(100);
     if (table.name === 'GameRating' && field.name === 'score') schema = z.number().int().min(0).max(10);
     if (table.name === 'Game' && field.name === 'genres') schema = z.array(z.string().uuid()).max(50);
     if (field.nullable) schema = schema.nullable();

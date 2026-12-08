@@ -98,7 +98,7 @@ export function GameBrowser({games, gameId, editionId = '', onOpenGame, onCloseG
       marketLoading={market.isLoading} marketError={market.error} onRetryMarket={market.refresh}
       onClose={onCloseGame} onOpenMarketEntry={openMarketEntry}
       {...(onEditGame ? {onEditGame: () => onEditGame(selectedGame.id)} : {})}
-      onOpenDiscussions={(id) => navigate(discussionRoutePath(id))}
+      onOpenDiscussions={(id) => navigate(discussionRoutePath(id), {state: {discussionGame: {id, title: (detail.data?.id === id ? detail.data.title : games.find(game => game.id === id)?.title)}}})}
       onSetEditionQuantity={setEditionQuantity} onRemoveEdition={removeEdition}
       onPlaceListing={(id) => placeEntry(marketListingPath('sale'), id)}
       onPlaceAuction={(id) => placeEntry('/auctions', id)}

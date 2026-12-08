@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useCallback, useState } from 'react';
+import { fetchGameDetail } from '../api/catalog';
+import { useApiResource } from '../hooks/useApiResource';
 import { useStatusFilter } from '../hooks/useStatusFilter';
 import { CommunityActions } from '../components/community/CommunityActions';
 import { MessagesSquare } from 'lucide-react';
@@ -36,11 +39,19 @@ export function DiscussionsPage() {
   const statusField = useStatusFilter('Discussion');
   const { games } = useCollection();
   const gameById = useMemo(() => new Map(games.map((game) => [game.id, game])), [games]);
+  const { values, setValue, reset } = useUrlFilters(DISCUSSION_FILTER_PARAMS);
+  const location = useLocation();
+  const passedGame = (location.state as {discussionGame?: {id?: unknown; title?: unknown}} | null)?.discussionGame;
+  const passedTitle = passedGame?.id === values.game && typeof passedGame.title === 'string' ? passedGame.title.trim() : '';
+  const knownTitle = gameById.get(values.game)?.title ?? (passedTitle || undefined);
+  const loadFilterGame = useCallback(async (signal: AbortSignal) => values.game && !knownTitle ? fetchGameDetail(values.game, signal) : null, [values.game, knownTitle]);
+  const filterGame = useApiResource('discussion-filter-game:' + values.game, loadFilterGame, null);
+  const filterTitle = knownTitle ?? filterGame.data?.title ?? (filterGame.error ? 'Игра недоступна' : 'Загрузка названия…');
   const fields: readonly SearchFilterField<DiscussionFilterKey>[] = useMemo(() => [{
     id: 'discussionGameFilter', key: 'game', label: 'Игра', placeholder: 'Все игры',
-    options: games.map((game) => ({ value: game.id, label: game.title })),
-  }], [games]);
-  const { values, setValue, reset } = useUrlFilters(DISCUSSION_FILTER_PARAMS);
+    options: [...games.map((game) => ({ value: game.id, label: game.title })), ...(!gameById.has(values.game) && values.game ? [{value: values.game, label: filterTitle}] : [])],
+  }], [games, values.game, knownTitle, filterTitle]);
+
   const { itemId, openItem, closeItem } = useItemPanelParam();
   const { user, isApiMode } = useAuth();
   const {

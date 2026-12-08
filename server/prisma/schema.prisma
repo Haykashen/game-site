@@ -173,6 +173,7 @@ model Game {
   developer   String   @default("")
   seriesId    String?  @map("series_id") @db.Uuid
   series      GameSeries? @relation(fields: [seriesId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  metacriticScore Int? @map("metacritic_score")
   year        Int?
   genres      GameGenre[] @relation("GameGenres")
   description String   @db.Text

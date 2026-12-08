@@ -70,7 +70,7 @@ export function GameModal({ marketLoading, marketError, onRetryMarket, onEditGam
         <ArtworkPanel key={selectedEdition?.id} game={game} editions={editions} selectedEdition={selectedEdition} />
         <div className="game-detail__specs">
           <dl className="game-detail__facts"><div><dt>Издатель</dt><dd>{game.publisher || '—'}</dd></div><div><dt>Разработчик</dt><dd>{game.developer || '—'}</dd></div><div><dt>Серия</dt><dd>{game.series || '—'}</dd></div><div><dt>Жанры</dt><dd>{game.genres.join(', ') || '—'}</dd></div></dl>
-          <GameRatings gameId={game.id} />
+          <GameRatings gameId={game.id} metacriticScore={game.metacriticScore} />
           <div className="game-detail__choice"><span>Платформа</span><div className="game-detail__platforms" role="group" aria-label="Выберите платформу">{platforms.map(platform => <button type="button" key={platform} className="badge-platform badge-platform--static" style={getPlatformBadgeStyle(platform)} aria-pressed={selectedEdition?.platform === platform} onClick={() => { if (selectedEdition?.platform !== platform) setSelectedEditionId(editions.find(edition => edition.platform === platform)!.id); }}>{platform}</button>)}</div></div>
           <div className="game-detail__choice"><span>Издание</span><div className="game-detail__editions" role="group" aria-label="Выберите издание">{editions.filter(edition => edition.platform === selectedEdition?.platform).map(edition => <button type="button" key={edition.id} aria-pressed={selectedEdition?.id === edition.id} onClick={() => setSelectedEditionId(edition.id)}>{edition.name}</button>)}{!editions.length && <span>Издания пока не добавлены</span>}</div></div>
         </div>

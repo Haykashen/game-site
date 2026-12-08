@@ -7,12 +7,12 @@ import { apiRequest, errorMessage } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { CRITIC_RATINGS } from '../data/criticRatings';
 
-export function GameRatings({ gameId }: { gameId: string }) {
+export function GameRatings({ gameId, metacriticScore }: { gameId: string; metacriticScore?: number | null | undefined }) {
   const { status, user } = useAuth();
-  return <RatingsContent key={`${gameId}:${status}:${user?.id ?? 'guest'}`} gameId={gameId} />;
+  return <RatingsContent key={`${gameId}:${status}:${user?.id ?? 'guest'}`} gameId={gameId} metacriticScore={metacriticScore} />;
 }
 
-function RatingsContent({ gameId }: { gameId: string }) {
+function RatingsContent({ gameId, metacriticScore }: { gameId: string; metacriticScore?: number | null | undefined }) {
   const { status, user } = useAuth();
   const [remote, setRemote] = useState<GameRatingSummary | null>(null);
   const [draft, setDraft] = useState('');
@@ -21,7 +21,7 @@ function RatingsContent({ gameId }: { gameId: string }) {
   const [error, setError] = useState('');
   const [headerTarget, setHeaderTarget] = useState<HTMLElement | null>(null);
   useEffect(() => { setHeaderTarget(document.getElementById('game-header-ratings')); }, []);
-  const critic = CRITIC_RATINGS[gameId];
+  const critic = metacriticScore == null ? CRITIC_RATINGS[gameId] : undefined;
   const path = `/api/v1/catalog/games/${encodeURIComponent(gameId)}/ratings`;
 
   useEffect(() => {
@@ -50,7 +50,7 @@ function RatingsContent({ gameId }: { gameId: string }) {
   return <div className="game-detail__ratings">
     <dl className="game-detail__facts">
       {headerTarget && createPortal(<>
-        <span className="meta-chip">Metacritic {critic ? <a href={critic.url} target="_blank" rel="noopener noreferrer">{critic.score}/100 <ExternalLink size={12} aria-hidden="true" /></a> : '—'}</span>
+        <span className="meta-chip">Metacritic {critic ? <a href={critic.url} target="_blank" rel="noopener noreferrer">{critic.score}/100 <ExternalLink size={12} aria-hidden="true" /></a> : metacriticScore != null ? String(metacriticScore) + '/100' : '—'}</span>
         <span className="meta-chip" title={remote ? `Голосов: ${remote.count}` : undefined}>DiscVault {loading ? '…' : remote?.average?.toFixed(1) ?? '—'} / 10</span>
       </>, headerTarget)}
       <div><dt><label htmlFor="game-user-score">Ваша оценка</label></dt><dd>{user && status === 'api' ? <><input id="game-user-score" className="game-detail__score" type="number" min={0} max={10} step={1} inputMode="numeric" placeholder="—" value={draft} disabled={loading || saving} aria-label="Ваша оценка от 0 до 10" onChange={event => setDraft(event.target.value)} onBlur={event => void save(event.currentTarget)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void save(event.currentTarget); } }} /> / 10</> : <Link className="spec-link" to="/account">Войдите, чтобы оценить</Link>}</dd></div>

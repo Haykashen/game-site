@@ -1,4 +1,5 @@
 .unified-feed {padding-bottom:2rem}
+.unified-feed__toolbar {margin-bottom:1.5rem}
 .unified-feed__toolbar {position:sticky;top:calc(var(--topbar-height,64px) + 10px);z-index:8;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:1rem}
 .unified-feed__toolbar>[role="group"] {display:flex;gap:.5rem;min-width:0}.unified-feed__toolbar p {flex-basis:100%;margin:0;color:var(--text-muted);font-size:.8rem}
 .unified-feed__actions {display:flex;align-items:center;gap:.75rem;margin-left:auto}.unified-feed__actions .btn-primary,.unified-feed__actions .btn-secondary {display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;text-decoration:none}.unified-feed__create-menu {position:relative}.unified-feed__create-options {left:auto;right:0;min-width:250px}.unified-feed__create-options a {display:flex;align-items:center;gap:.6rem;text-decoration:none}

@@ -50,6 +50,19 @@ test('administrator CRUD persists to PostgreSQL for every model and preserves bu
     await patch('Region', {id: regionRecord.id}, {description: 'Edited region'});
     const editionDraft = {name: 'Bundle edition', platform: 'PS5', regionId: regionRecord.id, contents: [], coverImages: []};
     const bundle = await create('Game', {game: {title: 'Bundle ' + suffix, publisher: 'CI', description: 'Fixture'}, editions: [editionDraft, {...editionDraft, name: 'Second edition'}]});
+    for (const score of [87, 0, 100, null]) {
+      await patch('Game', {id: bundle.id}, {metacriticScore: score});
+      assert.equal((await prisma.game.findUniqueOrThrow({where: {id: bundle.id}})).metacriticScore, score);
+      const readScore = await app.inject({method: 'GET', url: path('Game', {id: bundle.id})});
+      assert.equal(readScore.json().record.metacriticScore, score);
+    }
+    for (const score of [-1, 101, 87.5]) {
+      const current = await prisma.game.findUniqueOrThrow({where: {id: bundle.id}});
+      const invalid = await app.inject({method: 'PATCH', url: path('Game', {id: bundle.id}), payload: {data: {metacriticScore: score}, expectedUpdatedAt: current.updatedAt.toISOString()}});
+      assert.equal(invalid.statusCode, 400, invalid.body);
+      assert.equal((await prisma.game.findUniqueOrThrow({where: {id: bundle.id}})).metacriticScore, null);
+    }
+    bundle.updatedAt = (await prisma.game.findUniqueOrThrow({where: {id: bundle.id}})).updatedAt.toISOString();
     const bundleEditions = await prisma.edition.findMany({where: {gameId: bundle.id}});
     assert.equal(bundleEditions.length, 2);
     assert.equal(new Set(bundleEditions.map(edition => edition.id)).size, 2);

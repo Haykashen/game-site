@@ -10,6 +10,7 @@ export interface GameDto {
   publisher: string;
   developer: string;
   series: string;
+  metacriticScore?: number | null;
   year: number | null;
   genres: string[];
   description: string;
