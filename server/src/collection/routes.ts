@@ -1,3 +1,4 @@
+import { calculateCollectionStats } from './stats.js';
 import type { Prisma } from '@prisma/client';
 import type { FastifyInstance } from 'fastify';
 import { resolveEditionId } from '../lib/editionIdentity.js';
@@ -375,7 +376,7 @@ export function registerCollectionRoutes(app: FastifyInstance): void {
 
       const copies = await app.prisma.copy.findMany({
         where: { userId: user.id, collectionStatus: 'acquired' },
-        select: { editionId: true, purchasePriceMinor: true },
+        select: { editionId: true, purchasePriceMinor: true, purchaseDate: true, createdAt: true },
       });
 
       const editionIds = [...new Set(copies.map((copy) => copy.editionId))];
@@ -384,35 +385,7 @@ export function registerCollectionRoutes(app: FastifyInstance): void {
         select: { id: true, gameId: true, platform: true },
       });
 
-      const platforms = new Map<string, number>();
-      const platformByEdition = new Map(
-        editions.map((edition) => [edition.id, edition.platform]),
-      );
-
-      for (const copy of copies) {
-        const platform = platformByEdition.get(copy.editionId) ?? 'Другое';
-        platforms.set(platform, (platforms.get(platform) ?? 0) + 1);
-      }
-
-      const priced = copies.filter((copy) => copy.purchasePriceMinor !== null);
-      const totalSpentMinor = priced.reduce(
-        (sum, copy) => sum + (copy.purchasePriceMinor ?? 0),
-        0,
-      );
-
-      const body: CollectionStatsDto = {
-        copiesCount: copies.length,
-        editionsCount: editionIds.length,
-        gamesCount: new Set(editions.map((edition) => edition.gameId)).size,
-        totalSpent: totalSpentMinor / 100,
-        averagePrice:
-          priced.length > 0
-            ? Math.round((totalSpentMinor / priced.length / 100) * 100) / 100
-            : null,
-        platforms: [...platforms.entries()]
-          .map(([platform, count]) => ({ platform, copies: count }))
-          .sort((a, b) => b.copies - a.copies),
-      };
+      const body: CollectionStatsDto = calculateCollectionStats(copies, editions);
 
       return reply.send(body);
     },

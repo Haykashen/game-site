@@ -44,8 +44,8 @@ export function deleteEditionRequest(editionId: string): Promise<void> {
   );
 }
 
-export function fetchCollectionStats(): Promise<CollectionStatsDto> {
-  return apiRequest<CollectionStatsDto>('/api/v1/collection/stats');
+export function fetchCollectionStats(signal?: AbortSignal): Promise<CollectionStatsDto> {
+  return apiRequest<CollectionStatsDto>('/api/v1/collection/stats', signal ? {signal} : {});
 }
 
 export function fetchCollectionCatalog(signal: AbortSignal): Promise<CollectionCatalogDto> {

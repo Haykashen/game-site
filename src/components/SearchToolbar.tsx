@@ -30,6 +30,8 @@ interface SearchToolbarProps<Key extends string> {
   actions?: ReactNode;
   /** Optional helper line shown under the search row. */
   hint?: string;
+  /** Fields already rendered in leadingActions; retain their chips and reset behavior. */
+  inlineFilterKeys?: readonly Key[];
 }
 
 /** Shared search, dropdown filters, active chips and reset for every section. */
@@ -47,6 +49,7 @@ export function SearchToolbar<Key extends string>({
   leadingActions,
   actions,
   hint,
+  inlineFilterKeys = [],
 }: SearchToolbarProps<Key>) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -121,9 +124,9 @@ export function SearchToolbar<Key extends string>({
         </div>
 
         <div className="catalog-toolbar__meta">
-          <span className="catalog-results" aria-live="polite" aria-atomic="true">
+          {resultCountLabel && <span className="catalog-results" aria-live="polite" aria-atomic="true">
             {resultCountLabel}
-          </span>
+          </span>}
           <div className="catalog-toolbar__actions">
             {leadingActions}
             <button
@@ -165,7 +168,7 @@ export function SearchToolbar<Key extends string>({
 
       {isFiltersOpen && (
         <div className="catalog-filters" id={filtersId}>
-          {fields.map((field) => (
+          {fields.filter(field => !inlineFilterKeys.includes(field.key)).map((field) => (
             <FilterDropdown
               key={field.id}
               id={field.id}

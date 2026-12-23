@@ -54,7 +54,13 @@ export interface CollectionStatsDto {
   gamesCount: number;
   totalSpent: number;
   averagePrice: number | null;
-  platforms: Array<{ platform: string; copies: number }>;
+  pricedCopiesCount: number;
+  unpricedCopiesCount: number;
+  duplicateCopiesCount: number;
+  undatedPurchasesCount: number;
+  undatedSpent: number;
+  platforms: Array<{ platform: string; copies: number; totalSpent: number }>;
+  years: Array<{ year: number; months: Array<{ month: number; spent: number; added: number }> }>;
 }
 
 export type CopyDetailsInput = z.infer<typeof copyDetailsSchema>;
