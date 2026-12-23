@@ -1,6 +1,11 @@
 name: Inspect deployment storage
 on:
   workflow_dispatch:
+    inputs:
+      cleanup_archives:
+        description: Remove only incoming release/image tarballs older than seven days
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -20,6 +25,7 @@ jobs:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          CLEANUP_ARCHIVES: ${{ inputs.cleanup_archives && 'true' || 'false' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -30,10 +36,29 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > "$key_dir/key"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$key_dir/known_hosts"
           chmod 600 "$key_dir/key" "$key_dir/known_hosts"
-          ssh -p "${DEPLOY_PORT:-22}" -i "$key_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$key_dir/known_hosts" -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- '$DEPLOY_PATH'" <<'REMOTE'
+          ssh -p "${DEPLOY_PORT:-22}" -i "$key_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$key_dir/known_hosts" -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- '$DEPLOY_PATH' '$CLEANUP_ARCHIVES'" <<'REMOTE'
           set -euo pipefail
           app_dir=$(realpath -e -- "$1")
           [[ "$app_dir" != / && -f "$app_dir/docker-compose.prod.yml" ]]
+          if [[ "${2:-false}" == true ]]; then
+            exec 9>"$app_dir/.deploy/deploy.lock"
+            flock -n 9 || { echo 'A deployment is running; no files removed.'; exit 1; }
+            incoming=$(realpath -e -- "$app_dir/.deploy/incoming")
+            [[ "$incoming" == "$app_dir/.deploy/incoming" ]]
+            current=$(cat "$app_dir/.deploy/current-revision")
+            [[ "$current" =~ ^[a-f0-9]{40}$ ]]
+            while IFS= read -r -d '' archive; do
+              resolved=$(realpath -e -- "$archive")
+              [[ "$resolved" == "$archive" && "$resolved" == "$incoming/"* ]]
+              parent=$(basename -- "$(dirname -- "$resolved")")
+              [[ "$parent" =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]]
+              [[ "$parent" != "$current-"* ]] || continue
+              case "$(basename -- "$resolved")" in
+                release.tar.gz|images.tar.gz) echo "Removing old temporary archive: $resolved"; rm -- "$resolved" ;;
+                *) exit 1 ;;
+              esac
+            done < <(find "$incoming" -mindepth 2 -maxdepth 2 -type f -mtime +7 \( -name 'release.tar.gz' -o -name 'images.tar.gz' \) -print0)
+          fi
           df -h -- "$app_dir"
           du -sh -- "$app_dir/.deploy/incoming" "$app_dir/.deploy/backups"
           find "$app_dir/.deploy/incoming" -mindepth 2 -maxdepth 2 -type f \( -name 'release.tar.gz' -o -name 'images.tar.gz' \) -printf '%s %p\n' | sort -nr
