@@ -1,5 +1,6 @@
+import { LocalizationSelect } from '../ui/LocalizationSelect';
 import { RecognizeGame } from './RecognizeGame';
-import { apiRequest } from '../../api/client';
+
 import { Gavel, Tag, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { MARKET_ITEM_OPTIONS, marketItemLabel, type MarketItemType } from '@discvault/shared';
@@ -119,16 +120,7 @@ export function ComposeEntryForm({
   const [submissionStatus, setSubmissionStatus] = useState<'draft' | 'pending'>(entry?.moderationStatus === 'draft' ? 'draft' : 'pending');
   const [condition, setCondition] = useState(entry?.condition ?? '');
   const [localizationId, setLocalizationId] = useState(entry?.localizationId ?? '');
-  const [localizations, setLocalizations] = useState<{id: string; name: string}[]>([]);
-  const [localizationError, setLocalizationError] = useState('');
   const [photoError, setPhotoError] = useState('');
-  useEffect(() => {
-    const controller = new AbortController();
-    void apiRequest<{items: {id: string; name: string}[]}>('/api/v1/market/localizations', {signal: controller.signal})
-      .then(result => {if (!controller.signal.aborted) setLocalizations(result.items);})
-      .catch(() => {if (!controller.signal.aborted) setLocalizationError('Не удалось загрузить локализации. Повторно откройте форму.');});
-    return () => controller.abort();
-  }, []);
   const [price, setPrice] = useState(
     entry ? String(entry.startPrice ?? entry.price) : '',
   );
@@ -426,12 +418,7 @@ export function ComposeEntryForm({
           </FormField>
 
           {!isLoot && <FormField id="marketLocalization" label="Локализация">
-            <select id="marketLocalization" className="form-control" value={localizationId} onChange={event => setLocalizationId(event.target.value)}>
-              <option value="">Не указано</option>
-              {localizationId && !localizations.some(item => item.id === localizationId) && <option value={localizationId}>{entry?.localization ?? 'Текущая локализация'}</option>}
-              {localizations.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-            {localizationError && <p role="alert">{localizationError}</p>}
+            <LocalizationSelect id="marketLocalization" value={localizationId} currentLabel={entry?.localization} onChange={setLocalizationId}/>
           </FormField>}
           <FormField id="marketCondition" label="Состояние / комплект">
             <input

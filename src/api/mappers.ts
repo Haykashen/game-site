@@ -58,6 +58,8 @@ export function mapMarketEntry(dto: MarketEntryDto): MarketEntry {
 
 export function mapCopy(dto: CopyDto): Copy {
   return {
+    localizationId: dto.localizationId ?? null,
+    localization: dto.localization ?? null,
     collectionStatus: dto.collectionStatus ?? 'acquired',
     id: dto.id,
     editionId: dto.editionId,

@@ -153,6 +153,8 @@ function normalizeCopy(value: unknown): Copy | null {
   }
 
   return {
+    localizationId: readString(value.localizationId) ?? null,
+    localization: readString(value.localization) ?? null,
     region: typeof value.region === 'string' ? value.region : null,
     id,
     editionId,

@@ -259,6 +259,9 @@ model Edition {
 }
 
 model Copy {
+  localizationId String? @map("localization_id") @db.Uuid
+  localization Localization? @relation(fields: [localizationId], references: [id], onDelete: Restrict)
+  @@index([localizationId])
   collectionStatus CollectionStatus @default(acquired) @map("collection_status")
   @@index([userId, collectionStatus])
   useEditionCover Boolean @default(false) @map("use_edition_cover")
@@ -301,6 +304,7 @@ model Localization {
   name String @unique
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
+  copies Copy[]
   entries MarketEntry[]
   @@map("localizations")
 }

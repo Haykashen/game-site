@@ -17,6 +17,7 @@ import { storePhotoReferences } from '../lib/storage.js';
 import { parse } from '../lib/validation.js';
 
 const copyInclude = {
+  localization: true,
   photos: { orderBy: { sortOrder: 'asc' } },
 } satisfies Prisma.CopyInclude;
 
@@ -30,11 +31,12 @@ function dateFromInput(value: string | undefined): Date | null | undefined {
   return new Date(`${value}T00:00:00.000Z`);
 }
 
-function sharedDetailsData(details: CopyDetailsInput): Prisma.CopyUpdateManyMutationInput {
-  const data: Prisma.CopyUpdateManyMutationInput = {};
+function sharedDetailsData(details: CopyDetailsInput): Prisma.CopyUncheckedUpdateManyInput {
+  const data: Prisma.CopyUncheckedUpdateManyInput = {};
   if (details.collectionStatus !== undefined) data.collectionStatus = details.collectionStatus;
   if (details.useEditionCover !== undefined) data.useEditionCover = details.useEditionCover;
 
+  if (details.localizationId !== undefined) data.localizationId = details.localizationId;
   if (details.region !== undefined) data.region = details.region;
   if (details.condition !== undefined) data.condition = details.condition;
   if (details.completeness !== undefined) data.completeness = details.completeness;
@@ -72,6 +74,9 @@ async function getEditionCopies(
 }
 
 export function registerCollectionRoutes(app: FastifyInstance): void {
+  async function validateLocalization(id: string | null | undefined) {
+    if (id && !await app.prisma.localization.findUnique({where:{id},select:{id:true}})) throw badRequest('Локализация не найдена.');
+  }
   app.get('/api/v1/collection/catalog', {preHandler: app.authenticate}, async request => {
     if (!request.user) throw unauthorized();
     const userId = request.user.id;
@@ -107,6 +112,7 @@ export function registerCollectionRoutes(app: FastifyInstance): void {
       if (!user) throw unauthorized();
 
       const input = parse(createCopySchema, request.body);
+      await validateLocalization(input.localizationId);
       input.editionId = await resolveEditionId(app.prisma,input.editionId);
 
       const edition = await app.prisma.edition.findUnique({
@@ -139,6 +145,7 @@ export function registerCollectionRoutes(app: FastifyInstance): void {
           editionId: input.editionId,
           collectionStatus: input.collectionStatus ?? representative?.collectionStatus ?? 'acquired',
           useEditionCover: input.useEditionCover ?? representative?.useEditionCover ?? false,
+          localizationId: input.localizationId !== undefined ? input.localizationId : representative?.localizationId ?? null,
           region: input.region !== undefined ? input.region : representative?.region ?? null,
           condition: input.condition ?? representative?.condition ?? DEFAULT_CONDITION,
           completeness:
@@ -174,6 +181,7 @@ export function registerCollectionRoutes(app: FastifyInstance): void {
 
       const { id } = request.params as { id: string };
       const input = parse(updateCopySchema, request.body);
+      await validateLocalization(input.localizationId);
 
       const existing = await app.prisma.copy.findUnique({ where: { id } });
 
@@ -266,6 +274,7 @@ export function registerCollectionRoutes(app: FastifyInstance): void {
               data: Array.from({ length: quantity - copies.length }, () => ({
                 userId: user.id,
                 editionId,
+                localizationId: representative?.localizationId ?? null,
                 region: representative?.region ?? null,
                 collectionStatus: representative?.collectionStatus ?? 'acquired',
                 useEditionCover: representative?.useEditionCover ?? false,
@@ -304,6 +313,7 @@ export function registerCollectionRoutes(app: FastifyInstance): void {
 
       const editionId = await resolveEditionId(app.prisma,(request.params as {editionId:string}).editionId);
       const input = parse(updateCopySchema, request.body);
+      await validateLocalization(input.localizationId);
 
       const copies = await app.prisma.copy.findMany({
         where: { userId: user.id, editionId },
@@ -336,7 +346,7 @@ export function registerCollectionRoutes(app: FastifyInstance): void {
             const base = await tx.copy.findUniqueOrThrow({where: {id: representative.id}});
             await tx.copy.createMany({data: Array.from({length: input.quantity - current.length}, () => ({
               userId: user.id, editionId: targetEditionId,
-              condition: base.condition, completeness: base.completeness,
+              localizationId: base.localizationId, condition: base.condition, completeness: base.completeness,
               collectionStatus: base.collectionStatus, useEditionCover: base.useEditionCover, region: base.region, purchasePriceMinor: base.purchasePriceMinor,
               purchaseDate: base.purchaseDate, notes: base.notes,
             }))});

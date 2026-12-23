@@ -121,10 +121,12 @@ export function serializeEdition(edition: Edition & {region?: {code:string}}): E
   };
 }
 
-type CopyWithPhotos = Copy & { photos: CopyPhoto[] };
+type CopyWithPhotos = Copy & { photos: CopyPhoto[]; localization?: {name: string} | null };
 
 export function serializeCopy(copy: CopyWithPhotos): CopyDto {
   return {
+    localizationId: copy.localizationId ?? null,
+    localization: copy.localization?.name ?? null,
     collectionStatus: copy.collectionStatus,
     id: copy.id,
     editionId: copy.editionId,

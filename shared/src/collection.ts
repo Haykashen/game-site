@@ -8,6 +8,7 @@ import {
 } from './common.js';
 
 export const copyDetailsSchema = z.object({
+  localizationId: z.string().uuid().nullable().optional(),
   collectionStatus: z.enum(['acquired','wishlist']).optional(),
   useEditionCover: z.boolean().optional(),
   region: z.string().trim().max(40).nullable().optional(),
@@ -31,6 +32,8 @@ export const editionQuantitySchema = z.object({
 });
 
 export interface CopyDto {
+  localizationId?: string | null;
+  localization?: string | null;
   collectionStatus?: 'acquired' | 'wishlist';
   useEditionCover?: boolean;
   id: string;

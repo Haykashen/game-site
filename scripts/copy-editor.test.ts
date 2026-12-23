@@ -9,6 +9,20 @@ import type {Copy, Edition} from '../src/types.ts';
 const copy: Copy = {id: 'copy', editionId: 'edition', condition: '10', completeness: 'CIB', purchasePrice: 50000.5, purchaseDate: '2026-11-07', notes: 'Keep', photos: ['https://example.com/one.jpg', 'https://example.com/two.jpg'], createdAt: ''};
 const edition = {id: 'edition', region: 'EUR'} as Edition;
 const initial = () => copyEditorValues(copy, edition, copy.photos, 2);
+
+test('localization is retained in copy mapping and editor, can be changed or explicitly cleared', () => {
+  const localizationId = 'c06d52da-c1a0-4790-96af-e2ab85497778';
+  const before = copyEditorValues({...copy,localizationId,localization:'Русские субтитры'},edition,copy.photos,2);
+  assert.equal(before.localizationId,localizationId);
+  assert.equal(copyEditorDetails(before,{...before,notes:'New note'}).localizationId,localizationId);
+  assert.equal(copyEditorDirty(before,{...before,localizationId:''}),true);
+  assert.equal(copyEditorDetails(before,{...before,localizationId:''}).localizationId,null);
+  assert.equal(before.localizationId,localizationId);
+  const mapped = mapCopy({...copy,localizationId,localization:'Русские субтитры',updatedAt:''});
+  assert.equal(mapped.localizationId,localizationId);
+  assert.equal(mapped.localization,'Русские субтитры');
+  assert.throws(()=>copyEditorDetails(before,{...before,localizationId:'unknown'}));
+});
 test('copy editor compares numeric prices and preserves the initial snapshot', () => {
   const before = initial(); const after = {...before, purchasePrice: '50 000,50'};
   assert.equal(copyEditorDirty(before, after), false);

@@ -52,6 +52,8 @@ export interface Edition {
  * collection UI groups rows by edition and shows the resulting quantity.
  */
 export interface Copy {
+  localizationId?: string | null;
+  localization?: string | null;
   collectionStatus?: 'acquired' | 'wishlist';
   useEditionCover?: boolean;
   /** null/undefined inherits the edition region; empty string means unknown. */
@@ -75,7 +77,7 @@ export type CopyDraft = Omit<Copy, 'id' | 'createdAt'>;
 /** Editable physical details; shared by every copy of one edition. */
 export type CopyDetails = Pick<
   Copy,
-  'collectionStatus' | 'condition' | 'completeness' | 'purchasePrice' | 'purchaseDate' | 'notes' | 'photos' | 'useEditionCover'
+  'localizationId' | 'collectionStatus' | 'condition' | 'completeness' | 'purchasePrice' | 'purchaseDate' | 'notes' | 'photos' | 'useEditionCover'
 >;
 
 export type CopyUpdateDetails = Omit<CopyDetails, 'photos'> & {photos?: string[]; region?: string | null; quantity?: number; editionId?: string};
