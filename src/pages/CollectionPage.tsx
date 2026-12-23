@@ -1,3 +1,4 @@
+import { collectionLocation } from '../lib/collectionLocation';
 import { CollectionSummary } from '../components/collection/CollectionAnalytics';
 import { useCollectionStats } from '../hooks/useCollectionStats';
 import { Tabs } from '../components/ui/Tabs';
@@ -111,13 +112,12 @@ export function CollectionPage() {
         eyebrow="MY SHELF / COLLECTION"
         title="Моя коллекция"
         description="Вещи, за которыми стоят ваши истории."
-        action={user ? <button type="button" className="btn-primary" onClick={() => navigate('/collection/new')}><Plus size={16} aria-hidden="true" />Добавить экземпляр</button> : undefined}
       />
       {user && analytics.data && <CollectionSummary stats={analytics.data}/>}
       {user && <ApiState loading={analytics.isLoading} error={analytics.error} onRetry={analytics.refresh}/>}
       <Tabs items={[{id:'acquired',label:`Приобретено (${copies.filter(c=>c.collectionStatus!=='wishlist').length})`},{id:'wishlist',label:`Желаемое (${copies.filter(c=>c.collectionStatus==='wishlist').length})`}]} value={activeTab} onChange={value=>setFilter('tab',value)} containerClassName="collection-status-tabs" buttonClassName="collection-status-tab" ariaLabel="Статус коллекции"/>
       <div className="collection-search-controls"><SearchToolbar idPrefix="collection" ariaLabel="Поиск и фильтры коллекции" searchPlaceholder="Найти игру или издание" query={query} fields={fields} inlineFilterKeys={['platform']} filterValues={filterValues} onQueryChange={value => setFilter('q',value)} onFilterChange={setFilter} onReset={resetFilters} resultCountLabel=""
-        leadingActions={<FilterDropdown id="collection-platform-main" label="Платформа" placeholder="Все платформы" value={filterValues.platform} options={fields.find(field=>field.key==='platform')?.options ?? []} onChange={value=>setFilter('platform',value)}/>}/></div>
+        leadingActions={<>{user && <button type="button" className="btn-primary" onClick={()=>navigate(collectionLocation(params, 'new'))}><Plus size={16} aria-hidden="true"/>Добавить</button>}<FilterDropdown id="collection-platform-main" label="Платформа" placeholder="Все платформы" value={filterValues.platform} options={fields.find(field=>field.key==='platform')?.options ?? []} onChange={value=>setFilter('platform',value)}/></>}/></div>
       <ApiState loading={isSyncing || isCatalogLoading} error={syncError ?? catalogError} onRetry={refresh} />
       {status === 'api' && !user && <div className="panel account-notice"><p>Войдите, чтобы увидеть свою коллекцию.</p><Link to="/account" className="btn-secondary">Войти</Link></div>}
 
@@ -143,7 +143,7 @@ export function CollectionPage() {
       ) : (
         <section className="collection-copy-grid" aria-label={activeTab==='wishlist'?'Желаемые издания':'Приобретённые издания'}>
           {!visibleItems.some(item => (item.copy.collectionStatus==='wishlist') === (activeTab==='wishlist')) && <div className="panel"><p>{activeTab==='wishlist'?'Желаемые издания не найдены.':'Приобретённые издания не найдены.'}</p><button type="button" className="btn-secondary" onClick={resetFilters}>Сбросить поиск и фильтры</button></div>}
-          {visibleItems.filter(item=>(item.copy.collectionStatus==='wishlist')===(activeTab==='wishlist')).map(({copy,photos,edition,game,quantity})=><CopyCard key={edition.id} copy={copy} photos={photos} edition={edition} game={game} quantity={quantity} onOpen={()=>navigate(`/collection/${encodeURIComponent(edition.id)}`)} onEdit={()=>navigate(`/collection/${encodeURIComponent(edition.id)}?edit=1`)} onRemove={()=>removeEdition(edition.id)}/>) }
+          {visibleItems.filter(item=>(item.copy.collectionStatus==='wishlist')===(activeTab==='wishlist')).map(({copy,photos,edition,game,quantity})=><CopyCard key={edition.id} copy={copy} photos={photos} edition={edition} game={game} quantity={quantity} onOpen={()=>navigate(collectionLocation(params, edition.id))} onEdit={()=>navigate(collectionLocation(params, edition.id, true))} onRemove={()=>removeEdition(edition.id)}/>) }
         </section>
       )}
 

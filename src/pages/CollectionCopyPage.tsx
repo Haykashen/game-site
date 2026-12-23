@@ -1,3 +1,4 @@
+import { collectionLocation } from '../lib/collectionLocation';
 import { LocalizationSelect } from '../components/ui/LocalizationSelect';
 import { ConditionInput } from '../components/collection/ConditionInput';
 import { GameCombobox } from '../components/ui/GameCombobox';
@@ -36,11 +37,11 @@ export function CollectionCopyPage() {
   const game = games.find(item => item.id === edition?.gameId);
   const copy = group[0];
   return <>
-    {user && copy && edition && game ? <CollectionCopyDetail key={`${user.id}:${edition.id}`} copy={copy} group={group} edition={edition} game={game} initiallyEditing={search.get('edit') === '1'} /> : <ModalShell isOpen onClose={() => navigate('/collection')} labelledBy="copy-loading-title" contentClassName="copy-detail-modal">
+    {user && copy && edition && game ? <CollectionCopyDetail key={`${user.id}:${edition.id}`} copy={copy} group={group} edition={edition} game={game} initiallyEditing={search.get('edit') === '1'} /> : <ModalShell isOpen onClose={() => navigate(collectionLocation(search))} labelledBy="copy-loading-title" contentClassName="copy-detail-modal">
       <h2 id="copy-loading-title">Экземпляр коллекции</h2>
       <ApiState loading={isSyncing || isCatalogLoading} error={syncError ?? catalogError} onRetry={refresh} />
       {!isSyncing && !isCatalogLoading && !syncError && !catalogError && <p>Экземпляр не найден в вашей коллекции.</p>}
-      <button type="button" className="btn-secondary" onClick={() => navigate('/collection')}><ArrowLeft size={16} />В коллекцию</button>
+      <button type="button" className="btn-secondary" onClick={() => navigate(collectionLocation(search))}><ArrowLeft size={16} />В коллекцию</button>
     </ModalShell>}
   </>;
 }
@@ -49,7 +50,7 @@ interface DetailProps {copy: Copy; group: Copy[]; edition: Edition; game: Game; 
 /** Data comes exclusively from the signed-in owner's collection, never the public catalog. */
 export function CollectionCopyDetail({copy, group, game: initialGame, edition: initialEdition, initiallyEditing, creating = false, seedEditions = []}: DetailProps) {
   const navigate = useNavigate();
-  const [, setSearch] = useSearchParams();
+  const [search, setSearch] = useSearchParams();
   const {updateEdition, addCopy, setEditionQuantity, copies, games: catalogGames, editions: catalogEditions, syncError} = useCollection();
   const games = useMemo(() => [...new Map([initialGame, ...catalogGames].filter(item => item.id).map(item => [item.id, item])).values()], [initialGame, catalogGames]);
   const editions = useMemo(() => [...new Map([initialEdition, ...seedEditions, ...catalogEditions].filter(item => item.id).map(item => [item.id, item])).values()], [initialEdition, seedEditions, catalogEditions]);
@@ -122,21 +123,21 @@ export function CollectionCopyDetail({copy, group, game: initialGame, edition: i
       const existingQuantity = copies.filter(item => item.editionId === edition.id).length;
       const saved = creating ? await addCopy(edition.id, {...details, photos: values.photos}) : await updateEdition(initialEdition.id, {...details, editionId: edition.id});
       if (saved && creating && values.quantity > 1) await setEditionQuantity(edition.id, existingQuantity + values.quantity);
-      if (saved) {endEditing(target ?? (creating || edition.id !== initialEdition.id ? `/collection/${encodeURIComponent(edition.id)}` : null)); setNotice('Изменения сохранены.');}
+      if (saved) {endEditing(target ?? (creating || edition.id !== initialEdition.id ? collectionLocation(search, edition.id) : null)); setNotice('Изменения сохранены.');}
       else setPending(null);
     } finally {setSaving(false);}
   }
   const composeUrl = (kind: 'listing' | 'auction') => `${kind === 'auction' ? '/auctions' : '/listings/sales'}?compose=1&game=${encodeURIComponent(game.id)}&editionId=${encodeURIComponent(edition.id)}`;
   const wished = (values.collectionStatus ?? 'acquired') === 'wishlist';
   const condition = formatMarketCondition(copy.condition);
-  return <ModalShell isOpen onClose={() => requestExit('/collection')} labelledBy="copy-detail-title" contentClassName="copy-detail-modal">
+  return <ModalShell isOpen onClose={() => requestExit(collectionLocation(search))} labelledBy="copy-detail-title" contentClassName="copy-detail-modal">
     <form className={`copy-detail${editing ? ' is-editing' : ''}`} onSubmit={event => {event.preventDefault(); void save();}}>
       <header className="copy-detail__header">
         <div><div className="modal-header-meta"><span className="copy-detail__eyebrow"><span className="eyebrow-dot" />ЭКЗЕМПЛЯР</span><span className="meta-chip">Моя коллекция</span></div><h2 className="modal-title" id="copy-detail-title">{creating ? 'Добавить экземпляр' : game.title}</h2></div>
         <div className="copy-detail__header-actions"><IconButton className="copy-detail__edit" label={editing ? 'Завершить редактирование' : 'Редактировать экземпляр'} title={editing ? 'Завершить редактирование' : 'Редактировать экземпляр'} aria-label={editing ? 'Завершить редактирование' : 'Редактировать экземпляр'} aria-pressed={editing} disabled={busy} onClick={() => {
           if (editing) requestExit(null);
           else {setSearch(previous => {const next = new URLSearchParams(previous); next.set('edit', '1'); return next;}, {replace:true}); setSession({initial: current, draft: {...current, photos: [...current.photos]}}); setNotice(''); setError('');}
-        }}><Pencil size={20} aria-hidden="true" /></IconButton><IconButton label="Сохранить изменения" title="Сохранить изменения" disabled={!dirty || busy} onClick={() => void save()}><Save size={17} aria-hidden="true" /></IconButton><IconButton label="Закрыть экземпляр" title="Закрыть экземпляр" disabled={busy} onClick={() => requestExit('/collection')}><X size={20} /></IconButton></div>
+        }}><Pencil size={20} aria-hidden="true" /></IconButton><IconButton label="Сохранить изменения" title="Сохранить изменения" disabled={!dirty || busy} onClick={() => void save()}><Save size={17} aria-hidden="true" /></IconButton><IconButton label="Закрыть экземпляр" title="Закрыть экземпляр" disabled={busy} onClick={() => requestExit(collectionLocation(search))}><X size={20} /></IconButton></div>
       </header>
       <div className="copy-detail__overview">
         <CopyPhotoGallery coverPhotos={edition.coverImages} useEditionCover={values.useEditionCover ?? false} onUseEditionCoverChange={next => update('useEditionCover', next)} photos={values.photos} title={game.title} caption={`${edition.name} · ${edition.platform}`} editing={editing} disabled={saving} onBusyChange={setProcessingPhotos} onChange={next => update('photos', next)} />
