@@ -24,6 +24,8 @@ export function calculateCollectionStats(copies: StatsCopy[], editions: StatsEdi
     const group = platforms.get(platform) ?? {platform, copies: 0, minor: 0};
     group.copies++;
     monthFor(copy.createdAt).added++;
+    // A recorded purchase date makes its year selectable even without a price.
+    if (copy.purchaseDate) monthFor(copy.purchaseDate);
     if (copy.purchasePriceMinor !== null) {
       priced++;
       totalMinor += copy.purchasePriceMinor;

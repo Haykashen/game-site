@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import Fastify from 'fastify';
 import { calculateCollectionStats } from '../server/src/collection/stats.ts';
 import { registerCollectionRoutes } from '../server/src/collection/routes.ts';
+import { collectionYears } from '../src/lib/collectionYears.ts';
+
+test('year choices include current year and unique acquired date years, including unpriced purchases', () => {
+  const stats = calculateCollectionStats([copy('a',null,'2020-05-01'),copy('a',100,'2025-01-01')],editions);
+  assert.deepEqual(collectionYears(stats.years,2026),[2026,2025,2020]);
+  assert.deepEqual(collectionYears([{year:2025},{year:2026},{year:2025},{year:2027}],2026),[2027,2026,2025]);
+  assert.deepEqual(collectionYears([],2026),[2026]);
+});
 
 const editions = [{id:'a',gameId:'game',platform:'PS5'},{id:'b',gameId:'game',platform:'PS3'}];
 const copy = (editionId: string, price: number | null, purchaseDate: string | null, createdAt = '2026-01-01T00:00:00Z') => ({editionId,purchasePriceMinor:price,purchaseDate:purchaseDate ? new Date(purchaseDate) : null,createdAt:new Date(createdAt)});
