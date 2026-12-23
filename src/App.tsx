@@ -23,7 +23,7 @@ import { AdminDataPage } from './pages/AdminDataPage';
 import { AdminReferencePage } from './pages/AdminReferencePage';
 import { AuctionsPage } from './pages/AuctionsPage';
 import { CollectionCopyPage } from './pages/CollectionCopyPage';
-import { CollectionPage } from './pages/CollectionPage';
+import { CollectionLayout } from './pages/CollectionPage';
 import { DiscussionsPage } from './pages/DiscussionsPage';
 import { GamesPage } from './pages/GamesPage';
 import { ListingsPage } from './pages/ListingsPage';
@@ -67,9 +67,10 @@ export default function App() {
                   <Route path="/discussions" element={<DiscussionsPage />} />
                   <Route path="/news" element={<NewsPage />} />
                   <Route path="/community/showcase" element={<ShowcasePage />} />
-                  <Route path="/collection" element={<CollectionPage />} />
-                  <Route path="/collection/new" element={<CollectionAddPage />} />
-                  <Route path="/collection/:editionId" element={<CollectionCopyPage />} />
+                  <Route path="/collection" element={<CollectionLayout />}>
+                    <Route path="new" element={<CollectionAddPage />} />
+                    <Route path=":editionId" element={<CollectionCopyPage />} />
+                  </Route>
                   <Route path="/achievements" element={<AchievementsPage />} />
                   <Route path="/stats" element={<StatsPage />} />
                   <Route path="/notifications" element={<NotificationsPage />} />

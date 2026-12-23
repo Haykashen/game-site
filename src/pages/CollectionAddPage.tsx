@@ -1,5 +1,4 @@
 import { CollectionCopyDetail } from './CollectionCopyPage';
-import { CollectionPage } from './CollectionPage';
 import type { Copy, Edition, Game } from '../types';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useCollection } from '../context/CollectionContext';
@@ -16,7 +15,7 @@ export function CollectionAddPage() {
   const matchingSeed = seed?.edition.id === requestedEdition && seed.game.id === seed.edition.gameId ? seed : undefined;
   const selectedEdition = editionById.get(requestedEdition ?? '') ?? matchingSeed?.edition;
   const selectedGame = games.find(item => item.id === selectedEdition?.gameId) ?? matchingSeed?.game;
-  return <><CollectionPage />{requestedEdition && (!selectedEdition || !selectedGame)
+  return <>{requestedEdition && (!selectedEdition || !selectedGame)
     ? <ApiState loading={isCatalogLoading} error={catalogError ?? (!isCatalogLoading ? 'Издание не найдено.' : null)} onRetry={refresh} />
     : <CollectionCopyDetail key={selectedEdition?.id ?? 'new'} copy={copy} group={[]} edition={selectedEdition ?? edition} game={selectedGame ?? game} seedEditions={matchingSeed?.editions ?? []} initiallyEditing creating />}</>;
 }

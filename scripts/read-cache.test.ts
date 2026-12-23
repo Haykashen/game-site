@@ -104,5 +104,7 @@ test('successful saves invalidate navigation data, heartbeat preserves it, manua
 
 test('account, chat, reference and statistics pages do not load the entire game catalogue', () => {
   for (const path of ['/games', '/collection', '/community/showcase', '/account', '/settings', '/chats', '/stats', '/admin/reference']) assert.equal(routeNeedsFullCatalog(path), false, path);
-  for (const path of ['/listings/sales', '/auctions', '/news', '/discussions', '/collection/new', '/collection/copy-id', '/users/user-id', '/admin/market']) assert.equal(routeNeedsFullCatalog(path), true, path);
+  for (const path of ['/listings/sales', '/auctions', '/news', '/discussions', '/collection/new', '/users/user-id', '/admin/market']) assert.equal(routeNeedsFullCatalog(path), true, path);
+  assert.equal(routeNeedsFullCatalog('/collection/copy-id'), false);
+  assert.equal(routeNeedsFullCatalog('/collection/copy-id', '?edit=1'), true);
 });

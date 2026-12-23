@@ -38,11 +38,11 @@ export function ModalShell({
     if (!isOpen || !isMounted) return;
 
     const previouslyFocused = document.activeElement;
-    dialogRef.current?.focus();
+    dialogRef.current?.focus({preventScroll:true});
 
     return () => {
       if (previouslyFocused instanceof HTMLElement) {
-        previouslyFocused.focus();
+        previouslyFocused.focus({preventScroll:true});
       }
     };
   }, [isOpen, isMounted]);
@@ -52,7 +52,7 @@ export function ModalShell({
   // the dialog to keep the Tab trap working.
   useEffect(() => {
     if (!isOpen || !isMounted) return;
-    dialogRef.current?.focus();
+    dialogRef.current?.focus({preventScroll:true});
   }, [isOpen, isMounted, focusKey]);
 
   // Keep keyboard focus inside the drawer while it is open.

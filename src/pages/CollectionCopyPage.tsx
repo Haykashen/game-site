@@ -24,7 +24,6 @@ import type { CopyEditorValues } from '../lib/copyEditor';
 import { formatMarketCondition } from '../lib/market';
 import { formatMoneyInput } from '../lib/moneyInput';
 import type { Copy, Edition, Game } from '../types';
-import { CollectionPage } from './CollectionPage';
 
 export function CollectionCopyPage() {
   const {editionId} = useParams();
@@ -37,7 +36,6 @@ export function CollectionCopyPage() {
   const game = games.find(item => item.id === edition?.gameId);
   const copy = group[0];
   return <>
-    <CollectionPage />
     {user && copy && edition && game ? <CollectionCopyDetail key={`${user.id}:${edition.id}`} copy={copy} group={group} edition={edition} game={game} initiallyEditing={search.get('edit') === '1'} /> : <ModalShell isOpen onClose={() => navigate('/collection')} labelledBy="copy-loading-title" contentClassName="copy-detail-modal">
       <h2 id="copy-loading-title">Экземпляр коллекции</h2>
       <ApiState loading={isSyncing || isCatalogLoading} error={syncError ?? catalogError} onRetry={refresh} />
@@ -137,7 +135,7 @@ export function CollectionCopyDetail({copy, group, game: initialGame, edition: i
         <div><div className="modal-header-meta"><span className="copy-detail__eyebrow"><span className="eyebrow-dot" />ЭКЗЕМПЛЯР</span><span className="meta-chip">Моя коллекция</span></div><h2 className="modal-title" id="copy-detail-title">{creating ? 'Добавить экземпляр' : game.title}</h2></div>
         <div className="copy-detail__header-actions"><IconButton className="copy-detail__edit" label={editing ? 'Завершить редактирование' : 'Редактировать экземпляр'} title={editing ? 'Завершить редактирование' : 'Редактировать экземпляр'} aria-label={editing ? 'Завершить редактирование' : 'Редактировать экземпляр'} aria-pressed={editing} disabled={busy} onClick={() => {
           if (editing) requestExit(null);
-          else {setSession({initial: current, draft: {...current, photos: [...current.photos]}}); setNotice(''); setError('');}
+          else {setSearch(previous => {const next = new URLSearchParams(previous); next.set('edit', '1'); return next;}, {replace:true}); setSession({initial: current, draft: {...current, photos: [...current.photos]}}); setNotice(''); setError('');}
         }}><Pencil size={20} aria-hidden="true" /></IconButton><IconButton label="Сохранить изменения" title="Сохранить изменения" disabled={!dirty || busy} onClick={() => void save()}><Save size={17} aria-hidden="true" /></IconButton><IconButton label="Закрыть экземпляр" title="Закрыть экземпляр" disabled={busy} onClick={() => requestExit('/collection')}><X size={20} /></IconButton></div>
       </header>
       <div className="copy-detail__overview">

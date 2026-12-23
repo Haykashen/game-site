@@ -30,11 +30,11 @@ const EMPTY_COPIES: Copy[] = [];
 const EMPTY_EDITIONS: readonly Edition[] = [];
 
 export function useGameCollection(): GameCollection {
-  const {pathname} = useLocation();
+  const {pathname, search} = useLocation();
   // Games use pagination; collection uses its owned-edition lookup.
   // Other tools still need the full catalogue for edition selectors.
   const catalogPath = pathname.replace(/\/+$/, '').toLowerCase();
-  const isCollectionRoute = !catalogPath.startsWith('/collection/') && (catalogPath === '/community/showcase' || catalogPath === '/collection' || catalogPath.startsWith('/collection/'));
+  const isCollectionRoute = catalogPath === '/community/showcase' || catalogPath === '/collection';
   const { status, user } = useAuth();
   const userId = user?.id;
   const owner = useRef(userId);
@@ -42,7 +42,7 @@ export function useGameCollection(): GameCollection {
   const isRemote = status === 'api' && Boolean(userId);
   // Cancel the full catalogue load when leaving routes that need it.
   const scope = userId ?? 'guest';
-  const needsFullCatalog = routeNeedsFullCatalog(catalogPath);
+  const needsFullCatalog = routeNeedsFullCatalog(catalogPath, search);
   const loadCatalog = useCallback((signal: AbortSignal) => needsFullCatalog ? fetchCatalog(signal) : Promise.resolve(EMPTY_CATALOG), [needsFullCatalog]);
   const fullCatalog = useApiResource('catalog:' + scope, loadCatalog, EMPTY_CATALOG);
   const loadCopies = useCallback(async (signal: AbortSignal) =>

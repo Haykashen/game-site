@@ -7,7 +7,7 @@ import type { SearchFilterField } from '../lib/searchFilterConfig';
 import { Plus } from 'lucide-react';
 
 import { useMemo } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import shelfArt from '../assets/discvault-shelf.svg';
 import { PageHeading } from '../components/PageHeading';
 import { CopyCard } from '../components/collection/CopyCard';
@@ -25,6 +25,11 @@ interface CopyItem {
   latestAt: number;
   /** Earliest row is the representative, so bulk edits do not flip card text. */
   firstAt: number;
+}
+
+/** Keep the same shelf mounted behind add/detail drawers and preserve its scroll. */
+export function CollectionLayout() {
+  return <><CollectionPage/><Outlet/></>;
 }
 
 /** Owned copies: every row is a concrete edition, not an abstract game. */
