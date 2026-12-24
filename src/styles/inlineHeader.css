@@ -1,6 +1,6 @@
 /* One shared toolbar, rendered by its owning page into the shell's header slot. */
 .app-topbar__search-slot:empty{display:none}
-.app-topbar:has(.catalog-toolbar){height:auto;min-height:76px;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:14px clamp(1rem,2.5vw,2rem);background:var(--bg-card);align-items:start}
+.app-topbar:has(.catalog-toolbar){height:auto;min-height:var(--topbar-height);overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:calc((var(--topbar-height) - 44px - 1px)/2) clamp(1rem,2.5vw,2rem);background:var(--bg-card);align-items:start}
 .app-topbar:has(.catalog-toolbar) .app-topbar__banner{display:none}
 .app-topbar:has(.catalog-toolbar) .app-topbar__heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .app-topbar:has(.catalog-toolbar) .app-topbar__brand{display:none}
