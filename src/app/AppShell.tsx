@@ -6,6 +6,8 @@ import { MobileNav } from './MobileNav';
 import { findNavItem } from './navigation';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
+import { HeaderToolbarProvider } from '../context/HeaderToolbarContext';
+import '../styles/inlineHeader.css';
 
 /** Fixed sidebar + sticky utility bar on desktop, bottom tabs on mobile. */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -26,13 +28,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname, section]);
 
   return (
-    <div className="app-shell">
-      <Sidebar />
-      <div className="app-main">
-        <TopBar />
-        <main className="app-content max-w-7xl">{children}</main>
-        <MobileNav />
+    <HeaderToolbarProvider>
+      <div className="app-shell">
+        <Sidebar />
+        <div className="app-main">
+          <TopBar />
+          <main className="app-content max-w-7xl">{children}</main>
+          <MobileNav />
+        </div>
       </div>
-    </div>
+    </HeaderToolbarProvider>
   );
 }

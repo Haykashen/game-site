@@ -1,6 +1,8 @@
 import { Filter, FilterX, Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useHeaderToolbar } from '../context/HeaderToolbarContext';
 import { cx } from '../lib/cx';
 import type { SearchFilterField } from '../lib/searchFilterConfig';
 import { FilterDropdown } from './ui/FilterDropdown';
@@ -51,6 +53,8 @@ export function SearchToolbar<Key extends string>({
   hint,
   inlineFilterKeys = [],
 }: SearchToolbarProps<Key>) {
+  const header = useHeaderToolbar();
+  const inHeader = Boolean(header?.target);
   const searchRef = useRef<HTMLInputElement>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const activeFilters: ActiveFilter[] = [];
@@ -87,7 +91,7 @@ export function SearchToolbar<Key extends string>({
   const searchId = `${idPrefix}Search`;
   const filtersId = `${idPrefix}Filters`;
 
-  return (
+  const controls = (
     <section
       className={cx(
         'catalog-toolbar',
@@ -124,7 +128,7 @@ export function SearchToolbar<Key extends string>({
         </div>
 
         <div className="catalog-toolbar__meta">
-          {resultCountLabel && <span className="catalog-results" aria-live="polite" aria-atomic="true">
+          {!inHeader && resultCountLabel && <span className="catalog-results" aria-live="polite" aria-atomic="true">
             {resultCountLabel}
           </span>}
           <div className="catalog-toolbar__actions">
@@ -149,7 +153,7 @@ export function SearchToolbar<Key extends string>({
                 </span>
               )}
             </button>
-            <button
+            {!inHeader && <button
               type="button"
               className="filter-icon-btn filter-reset"
               onClick={onReset}
@@ -158,13 +162,13 @@ export function SearchToolbar<Key extends string>({
               title="Сбросить фильтры"
             >
               <FilterX size={17} aria-hidden="true" />
-            </button>
+            </button>}
             {actions}
           </div>
         </div>
       </div>
 
-      {hint && <p className="catalog-toolbar__hint">{hint}</p>}
+      {!inHeader && hint && <p className="catalog-toolbar__hint">{hint}</p>}
 
       {isFiltersOpen && (
         <div className="catalog-filters" id={filtersId}>
@@ -200,5 +204,22 @@ export function SearchToolbar<Key extends string>({
         </div>
       )}
     </section>
+  );
+  if (!header?.target) return controls;
+
+  return (
+    <>
+      {(resultCountLabel || hint) && (
+        <div className="page-search-summary">
+          {resultCountLabel && (
+            <span className="catalog-results" aria-live="polite" aria-atomic="true">
+              {resultCountLabel}
+            </span>
+          )}
+          {hint && <p className="catalog-toolbar__hint">{hint}</p>}
+        </div>
+      )}
+      {createPortal(controls, header.target)}
+    </>
   );
 }

@@ -9,9 +9,11 @@ import { useThemeContext } from '../context/ThemeContext';
 import { cx } from '../lib/cx';
 import { DEFAULT_BANNER, HEADER_BANNERS, PROFILE_BANNER } from './headerBanners';
 import { findNavItem } from './navigation';
+import { useHeaderToolbar } from '../context/HeaderToolbarContext';
 
 /** Sticky utility bar with a page-specific banner, title, locale, theme and account. */
 export function TopBar() {
+  const toolbar = useHeaderToolbar();
   const { pathname } = useLocation();
   const { toggleTheme } = useThemeContext();
   const { user } = useAuth();
@@ -47,6 +49,7 @@ export function TopBar() {
         <span className="app-topbar__title">{pageTitle}</span>
       </div>
 
+      <div className="app-topbar__search-slot" ref={toolbar?.setTarget} />
       <div className="app-topbar__actions">
         <HeaderIconButton to="/chats" label={chatLabel} title={chatLabel}
           aria-current={pathname === '/chats' ? 'page' : undefined}>
