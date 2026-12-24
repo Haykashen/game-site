@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       cleanup_archives:
-        description: Remove only incoming release/image tarballs older than seven days
+        description: Remove only transport tarballs of the superseded eb0b907 release
         type: boolean
         default: false
 permissions:
@@ -57,7 +57,7 @@ jobs:
                 release.tar.gz|images.tar.gz) echo "Removing old temporary archive: $resolved"; rm -- "$resolved" ;;
                 *) exit 1 ;;
               esac
-            done < <(find "$incoming" -mindepth 2 -maxdepth 2 -type f -mtime +7 \( -name 'release.tar.gz' -o -name 'images.tar.gz' \) -print0)
+            done < <(find "$incoming" -mindepth 2 -maxdepth 2 -type f -path "$incoming/eb0b907a68df3da3feeadb5d16fdcdea15b73277-51597164762-1/*" \( -name 'release.tar.gz' -o -name 'images.tar.gz' \) -print0)
           fi
           df -h -- "$app_dir"
           du -sh -- "$app_dir/.deploy/incoming" "$app_dir/.deploy/backups"
