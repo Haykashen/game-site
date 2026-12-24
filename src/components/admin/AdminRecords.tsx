@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { adminOptionLabel, adminRecordKey, type AdminField, type AdminRecord, type AdminTable, type Paginated } from '@discvault/shared';
@@ -51,8 +52,8 @@ export function AdminRecords({table, relatedUserId, gameId}: {table: AdminTable;
     {notice && <p role="status" className="admin-data__help">{notice}</p>}
     {result.error && <div className="admin-data__error" role="alert">{result.error}<button className="btn-secondary" type="button" onClick={() => void result.refresh()}>Повторить</button></div>}
     <AdminDataTable storageKey={table.name + (gameId ? ":game" : ":data")} label={table.label} columns={columns} rows={result.error ? [] : result.data.items} rowKey={(record) => adminRecordKey(table, record)} sortBy={sortBy} sortDir={sortDir} onSort={(key) => {setSortBy(key); setSortDir(key === sortBy && sortDir === 'asc' ? 'desc' : 'asc'); setPage(1);}} loading={result.isLoading} total={result.data.total} page={page} pageSize={20} onPage={setPage} hasFilters={Boolean(search || Object.values(filters).some(Boolean))} onReset={() => {setSearch(''); setFilters({}); setPage(1);}} actions={(record) => <>
-      {table.canEdit && <button type="button" className="btn-secondary" aria-label="Редактировать запись" onClick={() => setEditor({mode: 'edit', key: adminRecordKey(table, record)})}><Pencil size={15} /></button>}
-      {table.canDelete && <button type="button" className="btn-secondary admin-data__danger" aria-label={table.name === 'Session' ? 'Отозвать сессию' : 'Удалить запись'} onClick={() => setEditor({mode: 'delete', key: adminRecordKey(table, record)})}><Trash2 size={15} /></button>}
+      {table.canEdit && <IconButton  label="Редактировать запись" onClick={() => setEditor({mode: 'edit', key: adminRecordKey(table, record)})}><Pencil size={15} /></IconButton>}
+      {table.canDelete && <IconButton variant="danger"  label={table.name === 'Session' ? 'Отозвать сессию' : 'Удалить запись'} onClick={() => setEditor({mode: 'delete', key: adminRecordKey(table, record)})}><Trash2 size={15} /></IconButton>}
     </>} />
     {editor && <AdminRecordDialog key={`${editor.mode}:${editor.key}`} table={table} editor={editor} {...(gameId ? {fixedValues: {gameId}} : {})} onClose={() => setEditor(null)} onSaved={saved} />}
   </>;

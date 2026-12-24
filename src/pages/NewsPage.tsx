@@ -15,14 +15,16 @@ import { useItemPanelParam } from '../hooks/useItemPanelParam';
 import { useUrlFilters } from '../hooks/useUrlFilters';
 import { newsCountLabel } from '../lib/feed';
 import { NEWS_CATEGORY_OPTIONS } from '../lib/news';
+import { communityAuthorOptions } from '../lib/communityAuthors';
 import type { SearchFilterField, UrlFilterField } from '../lib/searchFilterConfig';
 
-type NewsFilterKey = 'query' | 'category' | 'statusId';
+type NewsFilterKey = 'query' | 'category' | 'statusId' | 'authorId';
 
 const NEWS_FILTER_PARAMS: readonly UrlFilterField<NewsFilterKey>[] = [
   { key: 'query', param: 'q' },
   { key: 'statusId', param: 'statusId' },
   { key: 'category', param: 'category' },
+  { key: 'authorId', param: 'authorId' },
 ];
 
 const NEWS_FILTER_FIELDS: readonly SearchFilterField<NewsFilterKey>[] = [
@@ -50,11 +52,13 @@ export function NewsPage() {
   const { values, setValue, reset } = useUrlFilters(NEWS_FILTER_PARAMS);
   const { itemId, openItem, closeItem } = useItemPanelParam();
   const { posts: allPosts, isLoading, error, refresh } = useNewsFeed();
+  const authors = useMemo(() => communityAuthorOptions(allPosts), [allPosts]);
 
   const news = useMemo(() => {
     const query = values.query.trim().toLocaleLowerCase('ru-RU');
 
     return allPosts.filter((post) => {
+      if (values.authorId && post.authorId !== values.authorId) return false;
       if (values.statusId && post.statusId !== values.statusId) return false;
       if (values.category && post.category !== values.category) return false;
       if (!query) return true;
@@ -68,7 +72,7 @@ export function NewsPage() {
     }).sort(
       (left, right) => Date.parse(right.publishedAt) - Date.parse(left.publishedAt),
     );
-  }, [allPosts, gameById, values.category, values.query, values.statusId]);
+  }, [allPosts, gameById, values.category, values.query, values.statusId, values.authorId]);
 
   const selectedNews = itemId
     ? allPosts.find((post) => post.id === itemId) ?? null
@@ -96,11 +100,13 @@ export function NewsPage() {
         searchPlaceholder="Найти новость, игру или тему"
         query={values.query}
         filterValues={values}
-        fields={[...NEWS_FILTER_FIELDS, statusField]}
+        fields={[...NEWS_FILTER_FIELDS, statusField, {
+          id: 'newsAuthorFilter', key: 'authorId', label: 'Автор',
+          placeholder: 'Все авторы', options: authors, searchable: true,
+        }]}
         resultCountLabel={newsCountLabel(news.length)}
         onQueryChange={(query) => setValue('query', query)}
         onFilterChange={(key, value) => setValue(key, value)}
-        leadingActions={<span id="community-own-action" className="community-own-action-slot" />}
         actions={<CommunityActions kind="news" onPublished={refresh} />}
         onReset={handleReset}
       />

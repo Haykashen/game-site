@@ -6,6 +6,8 @@ import { useHeaderToolbar } from '../context/HeaderToolbarContext';
 import { cx } from '../lib/cx';
 import type { SearchFilterField } from '../lib/searchFilterConfig';
 import { FilterDropdown } from './ui/FilterDropdown';
+import { SearchableFilter } from './ui/SearchableFilter';
+import { IconButton } from './ui/IconButton';
 
 interface ActiveFilter {
   readonly key: string;
@@ -113,17 +115,16 @@ export function SearchToolbar<Key extends string>({
             aria-label={searchPlaceholder}
           />
           {query && (
-            <button
-              type="button"
+            <IconButton size="xs" variant="ghost"
               className="search-clear"
-              aria-label="Очистить поиск"
+              label="Очистить поиск"
               onClick={() => {
                 onQueryChange('');
                 searchRef.current?.focus();
               }}
             >
               <X size={15} aria-hidden="true" />
-            </button>
+            </IconButton>
           )}
         </div>
 
@@ -133,8 +134,8 @@ export function SearchToolbar<Key extends string>({
           </span>}
           <div className="catalog-toolbar__actions">
             {leadingActions}
-            <button
-              type="button"
+            <IconButton
+              size="lg"
               className={cx(
                 'filter-icon-btn',
                 'filter-toggle',
@@ -142,7 +143,7 @@ export function SearchToolbar<Key extends string>({
               )}
               aria-expanded={isFiltersOpen}
               aria-controls={filtersId}
-              aria-label={isFiltersOpen ? 'Скрыть фильтры' : 'Показать фильтры'}
+              label={isFiltersOpen ? 'Скрыть фильтры' : 'Показать фильтры'}
               title={isFiltersOpen ? 'Скрыть фильтры' : 'Показать фильтры'}
               onClick={() => setIsFiltersOpen((isOpen) => !isOpen)}
             >
@@ -152,17 +153,17 @@ export function SearchToolbar<Key extends string>({
                   {activeFilterCount}
                 </span>
               )}
-            </button>
-            {!inHeader && <button
-              type="button"
+            </IconButton>
+            {!inHeader && <IconButton
+              size="lg"
               className="filter-icon-btn filter-reset"
               onClick={onReset}
               disabled={!hasFilters}
-              aria-label="Сбросить фильтры"
+              label="Сбросить фильтры"
               title="Сбросить фильтры"
             >
               <FilterX size={17} aria-hidden="true" />
-            </button>}
+            </IconButton>}
             {actions}
           </div>
         </div>
@@ -172,8 +173,9 @@ export function SearchToolbar<Key extends string>({
 
       {isFiltersOpen && (
         <div className="catalog-filters" id={filtersId}>
-          {fields.filter(field => !inlineFilterKeys.includes(field.key)).map((field) => (
-            <FilterDropdown
+          {fields.filter(field => !inlineFilterKeys.includes(field.key)).map((field) => {
+            const FilterControl = field.searchable ? SearchableFilter : FilterDropdown;
+            return <FilterControl
               key={field.id}
               id={field.id}
               label={field.label}
@@ -181,8 +183,8 @@ export function SearchToolbar<Key extends string>({
               value={filterValues[field.key]}
               options={field.options}
               onChange={(value) => onFilterChange(field.key, value)}
-            />
-          ))}
+            />;
+          })}
         </div>
       )}
 

@@ -1,3 +1,5 @@
+import { IconButton } from '../components/ui/IconButton';
+import { ToolbarAddButton } from '../components/ui/ToolbarAddButton';
 import { Plus, RotateCcw, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -262,15 +264,14 @@ export function MarketPage({ kind, listingType }: MarketPageProps) {
         onFilterChange={setValue}
         onReset={resetFilters}
         leadingActions={
-          <button
-            type="button"
+          <IconButton size="lg"
             className={cx(
               'filter-icon-btn',
               'market-own-toggle',
               showOwn && 'is-active',
             )}
             aria-pressed={showOwn}
-            aria-label={copy.ownLabel}
+            label={copy.ownLabel}
             title={copy.ownLabel}
             onClick={() => setShowOwn((value) => !value)}
           >
@@ -283,17 +284,14 @@ export function MarketPage({ kind, listingType }: MarketPageProps) {
                 {ownCount}
               </span>
             )}
-          </button>
+          </IconButton>
         }
         actions={
-          <button
-            type="button"
-            className="market-compose-btn market-compose-btn--toolbar"
+          <ToolbarAddButton
+            label={copy.cta}
+            icon={<Plus size={18} strokeWidth={2.5} aria-hidden="true" />}
             onClick={() => openCompose()}
-          >
-            <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
-            {copy.cta}
-          </button>
+          />
         }
       />
 

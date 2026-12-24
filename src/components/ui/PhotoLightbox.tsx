@@ -1,3 +1,4 @@
+import { IconButton } from './IconButton';
 import { ChevronLeft, ChevronRight, Download, Minus, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -30,7 +31,7 @@ export function PhotoLightbox({photos, title, initialIndex, onClose}: Props) {
       <div className="photo-lightbox__toolbar">
         <span aria-live="polite">{active + 1} / {photos.length}</span>
         <a href={photos[active]} download={`collection-photo-${active + 1}.jpg`} aria-label="Скачать фото"><Download size={20} /></a>
-        <button type="button" aria-label="Закрыть просмотр фотографий" onClick={onClose}><X size={22} /></button>
+        <IconButton size="lg" variant="photo" label="Закрыть просмотр фотографий" onClick={onClose}><X size={22} /></IconButton>
       </div>
       <div className="photo-lightbox__stage">
         <div className="photo-lightbox__image" style={{touchAction: zoom === 1 ? 'pan-y pinch-zoom' : 'auto'}}
@@ -40,13 +41,13 @@ export function PhotoLightbox({photos, title, initialIndex, onClose}: Props) {
           <img src={photos[active]} alt={`Фото ${active + 1}: ${title}`} draggable={false} onLoad={event => {const image = event.currentTarget; if (image.naturalHeight) setAspect(image.naturalWidth / image.naturalHeight);}} style={{width: `${zoom * 100}%`, height: `${zoom * 100}%`, maxWidth: 'none'}} />
         </div>
         {photos.length > 1 && <>
-          <button type="button" className="photo-lightbox__prev" aria-label="Предыдущее фото" onClick={() => select(active - 1)}><ChevronLeft size={24} /></button>
-          <button type="button" className="photo-lightbox__next" aria-label="Следующее фото" onClick={() => select(active + 1)}><ChevronRight size={24} /></button>
+          <IconButton size="lg" iconSize={24} variant="photo" className="photo-lightbox__prev" label="Предыдущее фото" onClick={() => select(active - 1)}><ChevronLeft size={24} /></IconButton>
+          <IconButton size="lg" iconSize={24} variant="photo" className="photo-lightbox__next" label="Следующее фото" onClick={() => select(active + 1)}><ChevronRight size={24} /></IconButton>
         </>}
         <div className="photo-lightbox__zoom">
-          <button type="button" aria-label="Уменьшить фото" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, value - .5))}><Minus size={20} /></button>
+          <IconButton size="lg" variant="photo" label="Уменьшить фото" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, value - .5))}><Minus size={20} /></IconButton>
           <button type="button" aria-label="Сбросить масштаб" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
-          <button type="button" aria-label="Увеличить фото" disabled={zoom >= 3} onClick={() => setZoom(value => Math.min(3, value + .5))}><Plus size={20} /></button>
+          <IconButton size="lg" variant="photo" label="Увеличить фото" disabled={zoom >= 3} onClick={() => setZoom(value => Math.min(3, value + .5))}><Plus size={20} /></IconButton>
         </div>
       </div>
       {photos.length > 1 && <div className="photo-lightbox__thumbs" role="group" aria-label="Выбор фотографии">

@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import { PhotoLightbox } from '../ui/PhotoLightbox';
 import { ChevronLeft, ChevronRight, Images } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -51,22 +52,20 @@ export function MarketPhotoGallery({ photos, title, expandable = false }: Market
 
         {hasSeveral && (
           <>
-            <button
-              type="button"
+            <IconButton size="md" shape="circle" variant="photo"
               className="market-carousel__nav market-carousel__nav--prev"
-              aria-label="Предыдущее фото"
+              label="Предыдущее фото"
               onClick={() => move(-1)}
             >
               <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
+            </IconButton>
+            <IconButton size="md" shape="circle" variant="photo"
               className="market-carousel__nav market-carousel__nav--next"
-              aria-label="Следующее фото"
+              label="Следующее фото"
               onClick={() => move(1)}
             >
               <ChevronRight size={20} aria-hidden="true" />
-            </button>
+            </IconButton>
             <span className="market-carousel__counter" aria-live="polite">
               {safeIndex + 1} / {photos.length}
             </span>

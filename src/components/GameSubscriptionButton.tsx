@@ -1,3 +1,4 @@
+import { IconButton } from './ui/IconButton';
 import { BellPlus, BellRing } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,7 +25,7 @@ export function GameSubscriptionButton({
 
   if (!isAuthenticated) {
     return (
-      <Link className={cx('btn-icon game-subscribe', className)} to="/account" aria-label="Войти, чтобы следить за игрой" title="Войти, чтобы следить за игрой">
+      <Link className={cx('game-subscribe', className)} to="/account" aria-label="Войти, чтобы следить за игрой" title="Войти, чтобы следить за игрой">
         <BellPlus size={18} aria-hidden="true" />
       </Link>
     );
@@ -42,13 +43,12 @@ export function GameSubscriptionButton({
 
   return (
     <div className={cx('game-subscribe-wrap', className)}>
-      <button
-        type="button"
+      <IconButton
         className={cx(
           'btn-icon game-subscribe',
           isFollowing && 'game-subscribe--active',
         )}
-        aria-label={isFollowing ? 'Отписаться от игры' : 'Следить за игрой'}
+        label={isFollowing ? 'Отписаться от игры' : 'Следить за игрой'}
         aria-pressed={isFollowing}
         disabled={isSubmitting}
         onClick={() => void handleToggle()}
@@ -63,7 +63,7 @@ export function GameSubscriptionButton({
         ) : (
           <BellPlus size={18} aria-hidden="true" />
         )}
-      </button>
+      </IconButton>
       {error && (
         <span className="game-subscribe__error" role="alert">
           {error}

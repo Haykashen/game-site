@@ -1,3 +1,4 @@
+import { IconButton } from '../components/ui/IconButton';
 import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -104,8 +105,8 @@ function UsersTable() {
     {(schema.error || result.error) && <div className="admin-data__error" role="alert">{schema.error || result.error}<button className="btn-secondary" onClick={() => {void schema.refresh(); void result.refresh();}}>Повторить</button></div>}
     <p className="admin-data__help">«В сети» — активная сессия с обращением к сайту за последние 2 минуты. Обновляется каждые 30 секунд.</p>
     <AdminDataTable label="Пользователи" compact onSelect={(item) => setSelectedId(item.id)} selectedKey={selectedId} columns={columns} rows={result.error ? [] : result.data.items} rowKey={(item) => item.id} sortBy={sortBy} sortDir={sortDir} onSort={(key) => {setPage(1); setSortBy(key); setSortDir(key === sortBy ? sortDir === 'asc' ? 'desc' : 'asc' : key === 'createdAt' ? 'desc' : 'asc');}} loading={result.isLoading} total={result.data.total} page={page} pageSize={PAGE_SIZE} onPage={setPage} onReset={() => {setDrafts(INITIAL); setFilters(INITIAL); setPage(1);}} hasFilters={JSON.stringify(drafts) !== JSON.stringify(INITIAL)} actions={(item) => <>
-      <button type="button" className="btn-secondary" disabled={!table} aria-label={`Редактировать: ${item.displayName}`} onClick={() => setEditor({mode: 'edit', key: JSON.stringify({id: item.id})})}><Pencil size={15} /></button>
-      <button type="button" className="btn-secondary admin-data__danger" disabled={!table || item.id === user?.id} aria-label={`Удалить: ${item.displayName}`} title={item.id === user?.id ? 'Нельзя удалить собственный аккаунт' : 'Удалить пользователя'} onClick={() => setEditor({mode: 'delete', key: JSON.stringify({id: item.id})})}><Trash2 size={15} /></button>
+      <IconButton  disabled={!table} label={`Редактировать: ${item.displayName}`} onClick={() => setEditor({mode: 'edit', key: JSON.stringify({id: item.id})})}><Pencil size={15} /></IconButton>
+      <IconButton variant="danger"  disabled={!table || item.id === user?.id} label={`Удалить: ${item.displayName}`} title={item.id === user?.id ? 'Нельзя удалить собственный аккаунт' : 'Удалить пользователя'} onClick={() => setEditor({mode: 'delete', key: JSON.stringify({id: item.id})})}><Trash2 size={15} /></IconButton>
     </>} />
     <section className="admin-users__related" aria-labelledby="user-related-title">
       <h2 id="user-related-title">Связанные данные</h2>

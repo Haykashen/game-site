@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, PointerEvent } from 'react';
@@ -82,7 +83,7 @@ export function PhotoPicker({ photos, onChange, onBusyChange, readOnly = false, 
           }} onPointerUp={finishDrag} onPointerCancel={finishDrag}>
           <img src={photo} alt="" draggable={false} />
         </button> : <img src={photo} alt={`Фото ${index + 1}`} />}
-        {!readOnly && <button type="button" className="photo-strip__remove" aria-label={`Удалить фото ${index + 1}`} disabled={locked} onClick={() => {onChange(photos.filter((_, position) => position !== index)); setError('');}}><X size={14} aria-hidden="true" /></button>}
+        {!readOnly && <IconButton size="xs" shape="circle" variant="photo-danger" className="photo-strip__remove" label={`Удалить фото ${index + 1}`} disabled={locked} onClick={() => {onChange(photos.filter((_, position) => position !== index)); setError('');}}><X size={14} aria-hidden="true" /></IconButton>}
       </div>)}
       {!readOnly && photos.length < MAX_MARKET_PHOTOS && <label className={cx('market-photo-add', locked && 'is-disabled')}>
         <input type="file" accept="image/*" multiple disabled={locked} aria-label="Добавить фотографии" onChange={handleFiles} />

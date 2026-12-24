@@ -1,0 +1,36 @@
+/* Shared geometry and interactions for every icon-only action. */
+.btn-icon.icon-button[data-size] {
+  --icon-button-size: 40px;
+  --icon-button-icon-size: 20px;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; flex: 0 0 var(--icon-button-size);
+  width: var(--icon-button-size); min-width: var(--icon-button-size); max-width: var(--icon-button-size);
+  height: var(--icon-button-size); min-height: var(--icon-button-size); max-height: var(--icon-button-size);
+  padding: 0; gap: 0; border: 1px solid var(--border-color); border-radius: 9px;
+  background: var(--bg-input); color: var(--text-muted); cursor: pointer;
+  transform: none;
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease, color .2s ease;
+}
+.btn-icon.icon-button[data-size='tiny'] { --icon-button-size: 20px; --icon-button-icon-size: 12px; border-radius: 4px; }
+.btn-icon.icon-button[data-size='xs'] { --icon-button-size: 24px; --icon-button-icon-size: 14px; border-radius: 6px; }
+.btn-icon.icon-button[data-size='sm'] { --icon-button-size: 34px; --icon-button-icon-size: 16px; border-radius: 6px; }
+.btn-icon.icon-button[data-size='lg'] { --icon-button-size: 44px; border-radius: 10px; }
+.btn-icon.icon-button[data-shape='circle'] { border-radius: 50%; }
+.btn-icon.icon-button > svg { width: var(--icon-button-icon-size); height: var(--icon-button-icon-size); flex: none; }
+.btn-icon.icon-button:hover:not(:disabled) { transform: translateY(-2px); color: var(--text-main); border-color: var(--brand-ink); background: var(--brand-light); }
+.btn-icon.icon-button:active:not(:disabled) { transform: translateY(0); }
+.btn-icon.icon-button:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
+.btn-icon.icon-button:disabled { transform: none; opacity: .45; box-shadow: none; cursor: default; }
+.btn-icon.icon-button[aria-pressed='true'], .btn-icon.icon-button.is-open { color: var(--brand-ink); border-color: var(--brand-ink); background: var(--brand-light); }
+.btn-icon.icon-button[data-variant='ghost'] { background: transparent; }
+.btn-icon.icon-button[data-variant='brand'] { background: var(--brand); border-color: var(--brand-ink); color: #172013; }
+.btn-icon.icon-button[data-variant='brand']:hover:not(:disabled) { background: var(--brand-hover); }
+.btn-icon.icon-button[data-variant='danger'] { color: #dc2626; }
+.btn-icon.icon-button[data-variant='danger']:hover:not(:disabled) { color: #dc2626; border-color: #dc2626; background: color-mix(in srgb, #dc2626 12%, var(--bg-card)); }
+.btn-icon.icon-button[data-variant='photo'], .btn-icon.icon-button[data-variant='photo-danger'] { color: #fff; background: #171c19e6; border-color: #ffffff50; }
+.btn-icon.icon-button[data-variant='photo']:hover:not(:disabled) { background: #171c19; border-color: var(--brand); }
+.btn-icon.icon-button[data-variant='photo-danger']:hover:not(:disabled) { background: #dc2626; border-color: #dc2626; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-icon.icon-button[data-size] { transition: none; }
+  .btn-icon.icon-button:hover:not(:disabled), .btn-icon.icon-button:active:not(:disabled) { transform: none; }
+}

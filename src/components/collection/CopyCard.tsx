@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import { useNavigate } from 'react-router-dom';
 import { PlatformBadge } from '../ui/PlatformBadge';
 import { CollectionCountBadge } from '../ui/CollectionCountBadge';
@@ -103,22 +104,20 @@ export function CopyCard({
             <ExternalLink size={14} aria-hidden="true" />
             Поделиться
           </button>
-          <button
-            type="button"
+          <IconButton size="sm"
             className="copy-card__edit"
-            aria-label={`Редактировать ${game.title} (${editionLabel(displayEdition)})`}
+            label={`Редактировать ${game.title} (${editionLabel(displayEdition)})`}
             onClick={onEdit}
           >
             <Pencil size={15} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
+          </IconButton>
+          <IconButton size="sm" variant="danger"
             className="copy-card__remove"
-            aria-label={`Убрать ${game.title} (${editionLabel(displayEdition)}) с полки`}
+            label={`Убрать ${game.title} (${editionLabel(displayEdition)}) с полки`}
             onClick={onRemove}
           >
             <Trash2 size={15} aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
       </div>
     </article>

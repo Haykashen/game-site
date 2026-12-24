@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import type { AdminReference } from '@discvault/shared';
@@ -85,8 +86,8 @@ export function ReferenceCombobox({ value, onChange, inputId, required, referenc
     {multiple && <div className="reference-tags" aria-label="Выбранные жанры">
       {selected.map(key => <span className="reference-tags__item" key={key}>
         {labels[key] ?? selectedNames[key] ?? key}
-        <button type="button" aria-label={'Убрать жанр ' + (labels[key] ?? selectedNames[key] ?? key)}
-          onClick={() => onChange(selected.filter(item => item !== key).join('\n'))}><X size={14} aria-hidden="true" /></button>
+        <IconButton size="tiny" variant="ghost" label={'Убрать жанр ' + (labels[key] ?? selectedNames[key] ?? key)}
+          onClick={() => onChange(selected.filter(item => item !== key).join('\n'))}><X size={14} aria-hidden="true" /></IconButton>
       </span>)}
     </div>}
     {!open && error && <small role="alert">{error}</small>}

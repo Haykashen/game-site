@@ -18,14 +18,16 @@ import { useDiscussions } from '../hooks/useDiscussions';
 import { useItemPanelParam } from '../hooks/useItemPanelParam';
 import { useUrlFilters } from '../hooks/useUrlFilters';
 import { topicsCountLabel } from '../lib/feed';
+import { communityAuthorOptions } from '../lib/communityAuthors';
 import type { SearchFilterField, UrlFilterField } from '../lib/searchFilterConfig';
 
-type DiscussionFilterKey = 'query' | 'game' | 'statusId';
+type DiscussionFilterKey = 'query' | 'game' | 'statusId' | 'authorId';
 
 const DISCUSSION_FILTER_PARAMS: readonly UrlFilterField<DiscussionFilterKey>[] = [
   { key: 'query', param: 'q' },
   { key: 'statusId', param: 'statusId' },
   { key: 'game', param: 'game' },
+  { key: 'authorId', param: 'authorId' },
 ];
 
 /** Community feed with URL-backed search, game filter and a discussion drawer. */
@@ -64,6 +66,7 @@ export function DiscussionsPage() {
     reply,
     refresh,
   } = useDiscussions();
+  const authors = useMemo(() => communityAuthorOptions(allDiscussions), [allDiscussions]);
 
   useEffect(() => {
     if (itemId) void loadDiscussion(itemId);
@@ -74,6 +77,7 @@ export function DiscussionsPage() {
 
     return allDiscussions
       .filter((discussion) => {
+        if (values.authorId && discussion.authorId !== values.authorId) return false;
         if (values.statusId && discussion.statusId !== values.statusId) return false;
         if (values.game && discussion.gameId !== values.game) return false;
         if (!query) return true;
@@ -97,7 +101,7 @@ export function DiscussionsPage() {
           Number(right.pinned) - Number(left.pinned) ||
           Date.parse(right.updatedAt) - Date.parse(left.updatedAt),
       );
-  }, [allDiscussions, gameById, values.game, values.query, values.statusId]);
+  }, [allDiscussions, gameById, values.game, values.query, values.statusId, values.authorId]);
 
   const selectedDiscussion = itemId
     ? allDiscussions.find((discussion) => discussion.id === itemId) ?? null
@@ -125,11 +129,13 @@ export function DiscussionsPage() {
         searchPlaceholder="Найти тему, игру или автора"
         query={values.query}
         filterValues={values}
-        fields={[...fields, statusField]}
+        fields={[...fields, statusField, {
+          id: 'discussionAuthorFilter', key: 'authorId', label: 'Автор',
+          placeholder: 'Все авторы', options: authors, searchable: true,
+        }]}
         resultCountLabel={topicsCountLabel(discussions.length)}
         onQueryChange={(query) => setValue('query', query)}
         onFilterChange={(key, value) => setValue(key, value)}
-        leadingActions={<span id="community-own-action" className="community-own-action-slot" />}
         actions={<CommunityActions kind="discussions" onPublished={refresh} />}
         onReset={handleReset}
       />

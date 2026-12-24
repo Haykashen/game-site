@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { ToolbarAddButton } from '../components/ui/ToolbarAddButton';
 import type { AdminRecord } from '@discvault/shared';
 import { GameBrowser } from '../components/GameBrowser';
 import { ApiState } from '../components/ApiState';
@@ -72,7 +73,7 @@ export function GamesPage() {
         onQueryChange={(query) => setValue('query', query)}
         onFilterChange={setValue}
         onReset={reset}
-        actions={isAdmin ? <button type="button" className="btn-primary" disabled={!gameTable} onClick={() => setEditor({mode: 'create', key: null})}><Plus size={16} aria-hidden="true" />Добавить игру</button> : undefined}
+        actions={isAdmin ? <ToolbarAddButton label="Добавить игру" icon={<Plus size={16} aria-hidden="true" />} disabled={!gameTable} onClick={() => setEditor({mode: 'create', key: null})} /> : undefined}
       />
       <ApiState loading={catalog.loading} error={catalog.error ?? (isModerator ? schema.error : null)} onRetry={async () => {
         if (status === 'offline') { await refreshAuth(); return; }

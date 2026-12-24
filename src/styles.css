@@ -95,7 +95,7 @@
         .logo-icon { background: var(--brand); padding: 0.5rem; color: white; display: flex; align-items: center; border-radius: 12px; }
         .logo-text { font-size: 1.25rem; font-weight: 700; background: linear-gradient(to right, #4f46e5, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .nav-actions { display: flex; align-items: center; gap: 1rem; }
-        
+
         button, select, input, textarea { font-family: inherit; }
         button { cursor: pointer; }
         .btn-lang { display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; font-weight: 500; padding: 0.5rem 0.75rem; border: none; background: transparent; color: var(--text-main); border-radius: 8px; transition: background 0.2s; }
@@ -127,8 +127,8 @@
         .catalog-search input::placeholder { color: var(--text-muted); }
         .catalog-search input:focus { border-color:var(--brand-ink); box-shadow: 0 0 0 3px var(--brand-light); }
         .catalog-search input::-webkit-search-cancel-button { display: none; }
-        .search-clear { position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px; background: var(--bg-input); color: var(--text-muted); transition: color 0.2s, background 0.2s; }
-        .search-clear:hover { color: var(--text-main); background: var(--border-color); }
+        .search-clear { position:absolute; right:.55rem; top:50%; translate:0 -50%; }
+
         .catalog-toolbar__meta { display: flex; align-items: center; justify-content: flex-end; gap: 0.7rem; flex: none; flex-wrap: wrap; }
         .catalog-toolbar__actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; flex-wrap: wrap; }
         .catalog-toolbar__hint { margin-top: 0.8rem; color: var(--text-muted); font-size: 0.74rem; line-height: 1.5; }
@@ -177,11 +177,11 @@
         .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
         .game-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1.25rem; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
         .game-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); border-color: rgba(99, 102, 241, 0.4); }
-        
+
         .card-cover { aspect-ratio: 3/4; width: 100%; position: relative; background: linear-gradient(135deg, #1e293b, #0f172a); overflow: hidden; }
         .card-cover-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.4); text-align: center; padding: 1.5rem; }
         .card-cover-placeholder span { font-size: 0.85rem; font-weight: 600; margin-top: 0.75rem; color: rgba(255, 255, 255, 0.8); }
-        
+
         .badge-platform { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.3rem 0.6rem; font-size: 0.7rem; font-weight: 800; border-radius: 0.4rem; color: white; background: #2563eb; z-index: 20; }
         .badge-owned { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.3rem 0.6rem; font-size: 0.7rem; font-weight: 800; border-radius: 0.4rem; color: white; background: var(--brand); z-index: 20; display: flex; align-items: center; gap: 0.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
 
@@ -200,7 +200,7 @@
         .modal-fixed { position: fixed; inset: 0; z-index: 70; display: none; opacity: 0; transition: opacity 0.3s ease; }
         .modal-fixed.active { display: block; opacity: 1; }
         .modal-backdrop { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.7); backdrop-filter: blur(8px); }
-        
+
         .modal-content { position: absolute; right: 0; top: 0; height: 100%; width: 100%; max-width: 48rem; background: var(--bg-card); border-left: 1px solid var(--border-color); padding: 2rem; overflow-y: auto; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; gap: 1.5rem; }
         .modal-fixed.active .modal-content { transform: translateX(0); }
 
@@ -222,7 +222,7 @@
 
         .btn-collection { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 600; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); transition: all 0.2s; }
         .btn-collection.owned { background: var(--brand-light); color:var(--brand-ink); border-color:var(--brand-ink); }
-        
+
         .carousel-container { aspect-ratio: 16/9; background: linear-gradient(135deg, #1e293b, #020617); border-radius: 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgba(255,255,255,0.35); text-align: center; position: relative; }
 
         /* БЛОК АНАЛИТИКИ И ЦЕН */
@@ -232,7 +232,7 @@
         .metric-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 0.75rem; text-align: center; }
         .metric-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem; }
         .metric-value { font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
-        
+
         /* Визуализация мини-графика разброса цен на чистом CSS */
         .price-range-bar-container { background: var(--bg-input); height: 8px; border-radius: 99px; position: relative; margin: 1.5rem 0.5rem 0.5rem 0.5rem; }
         .price-range-fill { background: linear-gradient(to right, var(--emerald), var(--brand), #ec4899); height: 100%; border-radius: 99px; position: absolute; }
@@ -243,7 +243,7 @@
         @media (max-width: 640px) { .desc-grid { grid-template-columns: 1fr; } }
         .desc-text h4, .spec-box h4, .editions-section h4 { font-size: 0.75rem; text-transform: uppercase; tracking: 0.05em; color: var(--text-muted); margin-bottom: 0.6rem; font-weight: 700; }
         .desc-text p { font-size: 0.9rem; color: var(--text-main); line-height: 1.6; }
-        
+
         .spec-box { background: var(--bg-main); padding: 1.25rem; border-radius: 0.85rem; border: 1px solid var(--border-color); font-size: 0.85rem; }
         .spec-row { display: flex; justify-content: space-between; margin-bottom: 0.65rem; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
         .spec-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
@@ -287,7 +287,7 @@
         .game-market { margin-top: 1.25rem; }
         .game-market__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
         .game-market__empty { margin-top: 1rem; padding: 1.5rem; border: 1px dashed var(--border-color); border-radius: 1rem; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
-        
+
         .lot-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--bg-main); border-radius: 0.85rem; border: 1px solid var(--border-color); margin-top: 0.75rem; }
         .lot-info { display: flex; align-items: center; gap: 0.85rem; }
         .lot-avatar { width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; }
@@ -299,7 +299,7 @@
         .lot-price p { font-size: 0.95rem; font-weight: 700; }
         .sales-price { color: var(--emerald); }
         .purchases-price { color: var(--amber); }
-        
+
         .hidden { display: none !important; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         ::-webkit-scrollbar { width: 8px; }
@@ -1483,24 +1483,8 @@
             display: block; width: 100%; height: 100%;
             object-fit: contain;
         }
-        .market-carousel__nav {
-            position: absolute; top: 50%;
-            width: 38px; height: 38px;
-            display: grid; place-items: center;
-            padding: 0;
-            border: 1px solid rgba(255, 255, 255, .35);
-            border-radius: 50%;
-            background: rgba(2, 6, 23, .58);
-            color: #f8fafc;
-            cursor: pointer;
-            backdrop-filter: blur(4px);
-            transform: translateY(-50%);
-            transition: background .18s ease, transform .18s ease;
-        }
-        .market-carousel__nav:hover {
-            background: rgba(2, 6, 23, .82);
-            transform: translateY(-50%) scale(1.04);
-        }
+        .market-carousel__nav { position:absolute; top:50%; translate:0 -50%; backdrop-filter:blur(4px); }
+
         .market-carousel__nav--prev { left: .55rem; }
         .market-carousel__nav--next { right: .55rem; }
         .market-carousel__counter {
@@ -1910,20 +1894,9 @@
             object-fit: contain;
             object-position: center;
         }
-        .market-photo-tile > button {
-            position: absolute; top: 4px; right: 4px;
-            width: 24px; height: 24px;
-            display: grid; place-items: center;
-            padding: 0;
-            border: 0;
-            border-radius: 50%;
-            background: rgba(2, 6, 23, .68);
-            color: #f8fafc;
-            cursor: pointer;
-            transition: background .18s ease;
-        }
-        .market-photo-tile > button:hover:not(:disabled) { background: #dc2626; }
-        .market-photo-tile > button:disabled { cursor: not-allowed; opacity: .55; }
+        .photo-strip__remove { position:absolute; top:4px; right:4px; }
+
+
         .market-photo-add {
             position: relative;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -2044,7 +2017,7 @@
             .market-detail-price__side { align-items: flex-start; }
             .market-card__media { height: 180px; }
             .market-carousel__stage { height: 220px; }
-            .market-carousel__nav { width: 34px; height: 34px; }
+
             .market-delivery__options { flex-direction: column; }
             .market-delivery__option { width: 100%; }
             .market-carousel__thumb { flex-basis: 58px; height: 46px; }
@@ -2328,34 +2301,13 @@
             font: 500 .64rem/1.3 'IBM Plex Mono', monospace;
         }
         .edition-shelf__quantity { display: inline-flex; align-items: center; gap: .15rem; }
-        .edition-shelf__quantity button {
-            display: grid; place-items: center;
-            width: 19px; height: 19px;
-            padding: 0;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            background: var(--bg-main);
-            color: var(--text-main);
-            cursor: pointer;
-        }
-        .edition-shelf__quantity button:hover:not(:disabled) { border-color:var(--brand-ink); color:var(--brand-ink); }
-        .edition-shelf__quantity button:disabled { opacity: .35; cursor: not-allowed; }
+
         .edition-shelf__quantity-value {
             min-width: 2ch;
             color: var(--text-main);
             font-weight: 700;
             text-align: center;
         }
-        .edition-shelf__remove {
-            display: grid; place-items: center;
-            width: 18px; height: 18px;
-            padding: 0;
-            border: 0; border-radius: 50%;
-            background: transparent;
-            color: var(--text-muted);
-            cursor: pointer;
-        }
-        .edition-shelf__remove:hover { background: var(--bg-main); color: #b91c1c; }
 
         .game-market__filter {
             display: flex; align-items: center; gap: .6rem;
@@ -2386,7 +2338,7 @@
             opacity: .72;
         }
         .artwork-controls { position: relative; z-index: 2; display: flex; align-items: center; gap: .75rem; margin-top: .75rem; color: var(--text); }
-        .artwork-controls button { min-width: 40px; min-height: 40px; padding: .4rem; }
+
         .carousel-container.has-cover::after {
             content: "";
             position: absolute; inset: 0;
@@ -2481,23 +2433,7 @@
             text-transform: uppercase;
         }
         .collection-quantity__stepper { display: inline-flex; align-items: center; gap: .18rem; }
-        .collection-quantity__stepper button {
-            display: grid; place-items: center;
-            width: 28px; height: 28px;
-            padding: 0;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            background: var(--bg-card);
-            color: var(--text-main);
-            cursor: pointer;
-            transition: border-color .16s ease, color .16s ease, background .16s ease;
-        }
-        .collection-quantity__stepper button:hover:not(:disabled) {
-            border-color:var(--brand-ink);
-            color:var(--brand-ink);
-            background: var(--brand-light);
-        }
-        .collection-quantity__stepper button:disabled { opacity: .35; cursor: not-allowed; }
+
         .collection-quantity__value {
             min-width: 2.1ch;
             color: var(--text-main);
@@ -2521,19 +2457,6 @@
             font-size: .72rem; font-weight: 700;
         }
         .copy-card__open:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
-        .copy-card__edit,
-        .copy-card__remove {
-            display: grid; place-items: center;
-            width: 34px; height: 34px;
-            padding: 0;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            background: var(--bg-main);
-            color: var(--text-muted);
-            cursor: pointer;
-        }
-        .copy-card__edit:hover { border-color:var(--brand-ink); color:var(--brand-ink); }
-        .copy-card__remove:hover { border-color: #dc2626; color: #dc2626; }
 
         @media (max-width: 760px) {
             .editions-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
@@ -4275,7 +4198,7 @@
 .game-detail__overview .gallery-caption {position:absolute;bottom:8px;left:8px;right:8px;font-size:12px;line-height:16px;}
 .game-detail__overview .carousel-container:has(.artwork-controls) .gallery-caption {bottom:44px;}
 .game-detail__overview .artwork-controls {position:absolute;bottom:6px;left:0;right:0;justify-content:center;margin:0;font-size:12px;}
-.game-detail__overview .artwork-controls button {min-width:28px;min-height:28px;padding:2px;}
+
 .game-detail__overview .artwork-scanlines,.game-detail__overview .gallery-kicker {display:none;}
 .game-detail__specs {padding:3px 18px 18px;}
 .game-detail__facts {margin:0;}
@@ -4319,7 +4242,7 @@
 
 .series-combobox{position:relative}.series-combobox__list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:50;max-height:260px;overflow:auto;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;box-shadow:0 8px 24px #0004}.series-combobox__list button{display:block;width:100%;text-align:left;padding:10px 12px;background:transparent;border:0;color:var(--text-main);cursor:pointer}.series-combobox__list button:hover,.series-combobox__list button.is-active{background:var(--brand-light)}.series-combobox__list p{padding:10px 12px;color:var(--text-muted);font-size:13px}
 
-.reference-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.reference-tags__item{display:inline-flex;align-items:center;gap:8px;padding:5px 8px;background:var(--brand-light);border:1px solid var(--border-color);border-radius:6px;font-size:12px}.reference-tags__item button{display:inline-flex;align-items:center;justify-content:center;padding:2px;background:transparent;border:0;color:var(--text-main);cursor:pointer}.reference-tags__item button:hover{color:var(--brand-ink)}
+.reference-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.reference-tags__item{display:inline-flex;align-items:center;gap:8px;padding:5px 8px;background:var(--brand-light);border:1px solid var(--border-color);border-radius:6px;font-size:12px}
 /* Catalog game tiles: artwork, metadata and four linked market counters. */
 .game-card .card-cover{aspect-ratio:4/4.45;padding:0;border-radius:16px 16px 0 0;}
 .game-card .card-cover__image{inset:0;width:100%;height:100%;object-fit:contain;border-radius:0;}
@@ -4358,8 +4281,8 @@
 /* Compact listing actions: follow in the title bar; deal and chat beside price. */
 .market-detail-header-actions { display:flex; align-items:center; gap:.65rem; flex-shrink:0; }
 .market-detail-header-actions .entry-subscribe-wrap { position:relative; }
-.market-detail-header-actions .entry-subscribe--compact { display:flex; align-items:center; justify-content:center; width:40px; height:40px; min-height:40px; padding:0; box-sizing:border-box; border-radius:9px; }
-.market-detail-header-actions .entry-subscribe--compact svg { width:20px; height:20px; }
+
+
 .market-detail-header-actions .entry-subscribe__error { position:absolute; right:0; top:100%; width:240px; z-index:2; background:var(--bg-card); padding:.5rem; }
 .market-detail-price__actions { display:flex; align-items:center; gap:1rem; flex:1; justify-content:space-between; margin-left:1rem; }
 .market-detail-price__actions .market-form__submit { width:auto; margin:0; }
@@ -4368,7 +4291,7 @@
  .market-detail-price__actions { width:100%; margin:0; flex-wrap:wrap; gap:.75rem; }
  .market-detail-price__actions > div:last-child { margin-left:0; }
  .market-detail-header-actions { gap:.4rem; }
- .market-detail-header-actions .entry-subscribe--compact { width:40px; height:40px; }
+
 }
 .market-detail-price--actions { padding:0; border:0; background:transparent; }
 .market-detail-price__amount { padding:1rem 1.15rem; border:1px solid var(--border-color); border-radius:12px; background:var(--bg-main); min-width:160px; }
@@ -4570,7 +4493,7 @@ html:not(.dark) .market-shipping__icon { color:var(--brand-ink); }
 .photo-lightbox__stage { position: relative; flex: 1; min-height: 0; }
 .photo-lightbox__image { height: 100%; overflow: auto; }
 .photo-lightbox__image img { display: block; object-fit: contain; }
-.photo-lightbox__prev, .photo-lightbox__next { position: absolute; top: 50%; transform: translateY(-50%); }
+.photo-lightbox__prev, .photo-lightbox__next { position:absolute; top:50%; translate:0 -50%; }
 .photo-lightbox__prev { left: .75rem; }
 .photo-lightbox__next { right: .75rem; }
 .photo-lightbox__zoom { position: absolute; right: .75rem; bottom: .75rem; display: flex; gap: .35rem; }
@@ -4632,7 +4555,7 @@ html:not(.dark) .market-shipping__icon { color:var(--brand-ink); }
 .photo-strip .market-photo-tile>.photo-strip__select:hover:not(:disabled){background:transparent}
 .photo-strip__select>img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .photo-strip .market-photo-tile>.photo-strip__select.is-sortable{cursor:grab;touch-action:none}
-.photo-strip .market-photo-tile>.photo-strip__remove{z-index:2;right:3px;top:3px;width:23px;height:23px}
+.photo-strip .market-photo-tile>.photo-strip__remove{z-index:2;right:3px;top:3px}
 .photo-strip .market-photo-picker__hint{font-size:10px;line-height:1.6;margin-top:10px}
 .unsaved-dialog{position:fixed;inset:0;margin:auto;max-width:min(540px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:26px;border:1px solid var(--border-color);border-radius:14px;background:var(--bg-card);color:var(--text-main);box-shadow:0 20px 100px #0008}
 .unsaved-dialog::backdrop{background:#030805b8;backdrop-filter:blur(4px)}
@@ -4747,7 +4670,7 @@ button svg.lucide-plus, a.btn-primary svg.lucide-plus { stroke-width:3; }
 .showcase-card { cursor:pointer; }
 .showcase-card:focus-visible { outline:2px solid var(--brand-ink); outline-offset:4px; }
 
-.page-controls .catalog-toolbar__actions > .btn-icon { width:46px; min-width:46px; height:46px; }
+
 
 .condition-input { display:inline-flex; align-items:center; gap:4px; color:var(--text-main); }
 .condition-input .game-detail__score { flex:none; }

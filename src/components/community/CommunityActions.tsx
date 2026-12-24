@@ -1,8 +1,9 @@
-import { createPortal } from 'react-dom';
 import { IconButton } from '../ui/IconButton';
+import { ToolbarAddButton } from '../ui/ToolbarAddButton';
+import { createPortal } from 'react-dom';
 import { LoadingState } from '../LoadingState';
 import { FeedTags } from '../feed/FeedTags';
-import { Plus, UserRound, X, CheckCircle2 } from 'lucide-react';
+import { Plus, X, CheckCircle2 } from 'lucide-react';
 import { useStatusFilter } from '../../hooks/useStatusFilter';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -29,8 +30,6 @@ export function CommunityActions({ kind, onPublished }: { kind: 'news' | 'discus
 
 function CommunityActionsInner({ kind, onPublished, isModerator, authenticated }: { kind: 'news' | 'discussions'; onPublished: () => void; isModerator: boolean; authenticated: boolean }) {
   const { games } = useCollection();
-  const [ownActionTarget, setOwnActionTarget] = useState<HTMLElement | null>(null);
-  useEffect(() => {setOwnActionTarget(document.getElementById('community-own-action'));}, []);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [mode, setMode] = useState<Mode | null>(authenticated && searchParams.get('compose') === '1' ? 'create' : null);
@@ -97,11 +96,10 @@ function CommunityActionsInner({ kind, onPublished, isModerator, authenticated }
     finally { setBusy(false); }
   }
   return <>
-    {authenticated && ownActionTarget && createPortal(<IconButton label={news ? 'Мои новости' : 'Мои темы'} title={news ? 'Мои новости' : 'Мои темы'} className={'filter-icon-btn market-own-toggle' + (mode === 'mine' ? ' is-active' : '')} aria-pressed={mode === 'mine'} onClick={() => mode === 'mine' ? close() : open('mine')}><UserRound size={17} aria-hidden="true" /></IconButton>, ownActionTarget)}
-    <button type="button" className="market-compose-btn market-compose-btn--toolbar" onClick={() => open('create')}><Plus size={18} strokeWidth={2.5} />{news ? 'Создать новость' : 'Создать обсуждение'}</button>
+    <ToolbarAddButton label={news ? 'Создать новость' : 'Создать обсуждение'} icon={<Plus size={18} strokeWidth={2.5} />} onClick={() => open('create')} />
     <CommunityPanel inline={mode === 'mine'} isOpen={mode !== null} onClose={close} labelledBy="community-compose-title" focusKey={mode ?? ''}>
       <div className="community-editor">
-        {mode !== 'mine' && <div className="modal-header"><div><div className="eyebrow">СООБЩЕСТВО / {news ? 'НОВОСТИ' : 'ОБСУЖДЕНИЯ'}</div><h2 id="community-compose-title" className="modal-title">{mode === 'create' ? (news ? 'Новая новость' : 'Новое обсуждение') : 'Ожидают модерации'}</h2></div><button type="button" className="btn-icon" aria-label="Закрыть" onClick={close} disabled={busy}><X size={20} /></button></div>}
+        {mode !== 'mine' && <div className="modal-header"><div><div className="eyebrow">СООБЩЕСТВО / {news ? 'НОВОСТИ' : 'ОБСУЖДЕНИЯ'}</div><h2 id="community-compose-title" className="modal-title">{mode === 'create' ? (news ? 'Новая новость' : 'Новое обсуждение') : 'Ожидают модерации'}</h2></div><IconButton  label="Закрыть" onClick={close} disabled={busy}><X size={20} /></IconButton></div>}
         {error && <p className="community-error" role="alert">{error}</p>}
         {mode === 'create' && (sent ? <div className="community-success" role="status"><CheckCircle2 size={36} /><h3>{submissionStatus === 'draft' ? 'Черновик сохранён' : 'Отправлено на проверку'}</h3><p>После одобрения материал появится в общей ленте. Статус и комментарий модератора доступны в ваших публикациях.</p><button type="button" className="btn-secondary" onClick={() => open('mine')}>Посмотреть статус</button></div> : <form className="community-form" onSubmit={submit}>
           <p>Поделитесь находкой или начните разговор. Публикация станет видна всем после проверки модератором.</p>

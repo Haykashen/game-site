@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import { Bell, CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -45,7 +46,12 @@ export function EntrySubscriptionButton({
 
   return (
     <div className={cx('entry-subscribe-wrap', className)}>
-      <button
+      {compact ? <IconButton
+        label={isFollowing ? 'Перестать следить за лотом' : 'Следить за лотом'}
+        className="entry-subscribe" aria-pressed={isFollowing} disabled={isSubmitting}
+        onClick={() => void handleToggle()}
+        title={isFollowing ? 'Вы получаете уведомления по этому лоту' : 'Получать уведомления о ставках, закрытии и изменениях лота'}
+      ><Bell size={20} aria-hidden="true" /></IconButton> : <button
         type="button"
         className={cx(
           'btn-collection entry-subscribe',
@@ -68,7 +74,7 @@ export function EntrySubscriptionButton({
           <Bell size={15} aria-hidden="true" />
         )}
         {!compact && (isFollowing ? 'Вы следите за лотом' : 'Следить за лотом')}
-      </button>
+      </button>}
       {error && (
         <span className="entry-subscribe__error" role="alert">
           {error}

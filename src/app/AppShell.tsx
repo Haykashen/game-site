@@ -8,6 +8,7 @@ import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { HeaderToolbarProvider } from '../context/HeaderToolbarContext';
 import '../styles/inlineHeader.css';
+import '../components/ui/iconButton.css';
 
 /** Fixed sidebar + sticky utility bar on desktop, bottom tabs on mobile. */
 export function AppShell({ children }: { children: ReactNode }) {

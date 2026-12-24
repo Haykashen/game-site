@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import { Flag } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -31,7 +32,9 @@ export function ReportSection({
 
   return (
     <section className={compact ? 'report-section report-section--compact' : 'report-section'} aria-label="Пожаловаться">
-      {isAuthenticated ? (
+      {isAuthenticated ? (compact && !showLabel ? <IconButton label="Пожаловаться"
+        size="lg" className="report-section__trigger" aria-expanded={isOpen}
+        onClick={() => setIsOpen(value => !value)}><Flag size={20} aria-hidden="true" /></IconButton> : (
         <button
           type="button"
           className="report-section__trigger"
@@ -43,7 +46,7 @@ export function ReportSection({
           <Flag size={14} aria-hidden="true" />
           {showLabel ? 'Пожаловаться' : !compact && (isOpen ? 'Скрыть форму жалобы' : 'Пожаловаться')}
         </button>
-      ) : (
+      )) : (
         compact ? <Link className="report-section__trigger" to="/account" aria-label="Войти, чтобы пожаловаться" title="Войти, чтобы пожаловаться"><Flag size={16}/>{showLabel && 'Пожаловаться'}</Link> : <p className="report-section__guest">
           <Flag size={14} aria-hidden="true" />
           <span>

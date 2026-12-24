@@ -1,3 +1,4 @@
+import { IconButton } from '../ui/IconButton';
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 import { useState } from 'react';
 import { cx } from '../../lib/cx';
@@ -36,9 +37,9 @@ export function ArtworkPanel({ game, editions, selectedEdition }: ArtworkPanelPr
       </span>
       {cover && !hasCover && <span className="artwork-load-error" role="status">Не удалось загрузить изображение</span>}
       {images.length > 1 && <div className="artwork-controls" aria-label="Изображения издания">
-        <button type="button" className="btn-secondary" aria-label="Предыдущее изображение" onClick={() => setIndex(previous => (previous - 1 + images.length) % images.length)}><ChevronLeft size={18} /></button>
+        <IconButton size="sm"  label="Предыдущее изображение" onClick={() => setIndex(previous => (previous - 1 + images.length) % images.length)}><ChevronLeft size={18} /></IconButton>
         <span aria-live="polite">{index + 1} / {images.length}</span>
-        <button type="button" className="btn-secondary" aria-label="Следующее изображение" onClick={() => setIndex(previous => (previous + 1) % images.length)}><ChevronRight size={18} /></button>
+        <IconButton size="sm"  label="Следующее изображение" onClick={() => setIndex(previous => (previous + 1) % images.length)}><ChevronRight size={18} /></IconButton>
       </div>}
     </div>
   );

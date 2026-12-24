@@ -22,6 +22,7 @@ export interface SearchFilterField<Key extends string> {
   readonly label: string;
   readonly placeholder: string;
   readonly options: readonly FilterOption[];
+  readonly searchable?: boolean;
 }
 
 /** URL keys are shared by the catalogue and both marketplace sections. */
