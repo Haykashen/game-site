@@ -6,6 +6,10 @@ on:
         description: Remove only incoming release/image tarballs older than seven days
         type: boolean
         default: false
+      cleanup_release:
+        description: Optional superseded SHA-RUN-ATTEMPT folder; removes only transport tarballs
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -26,27 +30,36 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           CLEANUP_ARCHIVES: ${{ inputs.cleanup_archives && 'true' || 'false' }}
+          CLEANUP_RELEASE: ${{ inputs.cleanup_release }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$DEPLOY_PATH" =~ ^/[A-Za-z0-9_/-]+$ && "$DEPLOY_PATH" != / ]]
+          [[ -z "$CLEANUP_RELEASE" || "$CLEANUP_RELEASE" =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]]
           key_dir=$(mktemp -d)
           trap 'rm -rf -- "$key_dir"' EXIT
           chmod 700 "$key_dir"
           printf '%s\n' "$DEPLOY_SSH_KEY" > "$key_dir/key"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$key_dir/known_hosts"
           chmod 600 "$key_dir/key" "$key_dir/known_hosts"
-          ssh -p "${DEPLOY_PORT:-22}" -i "$key_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$key_dir/known_hosts" -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- '$DEPLOY_PATH' '$CLEANUP_ARCHIVES'" <<'REMOTE'
+          ssh -p "${DEPLOY_PORT:-22}" -i "$key_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$key_dir/known_hosts" -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- '$DEPLOY_PATH' '$CLEANUP_ARCHIVES' '$CLEANUP_RELEASE'" <<'REMOTE'
           set -euo pipefail
           app_dir=$(realpath -e -- "$1")
           [[ "$app_dir" != / && -f "$app_dir/docker-compose.prod.yml" ]]
-          if [[ "${2:-false}" == true ]]; then
+          cleanup_release=${3:-}
+          [[ -z "$cleanup_release" || "$cleanup_release" =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]]
+          if [[ "${2:-false}" == true || -n "$cleanup_release" ]]; then
             exec 9>"$app_dir/.deploy/deploy.lock"
             flock -n 9 || { echo 'A deployment is running; no files removed.'; exit 1; }
             incoming=$(realpath -e -- "$app_dir/.deploy/incoming")
             [[ "$incoming" == "$app_dir/.deploy/incoming" ]]
             current=$(cat "$app_dir/.deploy/current-revision")
             [[ "$current" =~ ^[a-f0-9]{40}$ ]]
+            if [[ -n "$cleanup_release" ]]; then
+              [[ "$cleanup_release" != "$current-"* ]] || { echo 'Current release is protected.'; exit 1; }
+              target=$(realpath -e -- "$incoming/$cleanup_release")
+              [[ "$target" == "$incoming/$cleanup_release" && -d "$target" ]]
+            fi
             while IFS= read -r -d '' archive; do
               resolved=$(realpath -e -- "$archive")
               [[ "$resolved" == "$archive" && "$resolved" == "$incoming/"* ]]
@@ -57,7 +70,13 @@ jobs:
                 release.tar.gz|images.tar.gz) echo "Removing old temporary archive: $resolved"; rm -- "$resolved" ;;
                 *) exit 1 ;;
               esac
-            done < <(find "$incoming" -mindepth 2 -maxdepth 2 -type f -mtime +7 \( -name 'release.tar.gz' -o -name 'images.tar.gz' \) -print0)
+            done < <(
+              if [[ -n "$cleanup_release" ]]; then
+                find "$target" -mindepth 1 -maxdepth 1 -type f \( -name 'release.tar.gz' -o -name 'images.tar.gz' \) -print0
+              else
+                find "$incoming" -mindepth 2 -maxdepth 2 -type f -mtime +7 \( -name 'release.tar.gz' -o -name 'images.tar.gz' \) -print0
+              fi
+            )
           fi
           df -h -- "$app_dir"
           du -sh -- "$app_dir/.deploy/incoming" "$app_dir/.deploy/backups"
