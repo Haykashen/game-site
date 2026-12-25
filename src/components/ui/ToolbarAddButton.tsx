@@ -8,6 +8,6 @@ export function ToolbarAddButton({ label, icon, onClick, disabled = false }: {
 }) {
   const header = useHeaderToolbar();
   return header?.target
-    ? <IconButton label={label} size="lg" variant="brand" disabled={disabled} onClick={onClick}>{icon}</IconButton>
+    ? <IconButton label={label} size="md" variant="brand" disabled={disabled} onClick={onClick}>{icon}</IconButton>
     : <button type="button" className="btn-primary" disabled={disabled} onClick={onClick}>{icon}{label}</button>;
 }

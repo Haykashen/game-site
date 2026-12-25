@@ -20,7 +20,7 @@ import { useCollection } from '../context/CollectionContext';
 import { useAuth } from '../context/AuthContext';
 import { REGIONS } from '../data/reference';
 import { completenessLabel, formatPurchaseDate } from '../lib/collection';
-import { copyEditorDetails, copyEditorDirty, copyEditorValues } from '../lib/copyEditor';
+import { acquiredCopyDraft, copyEditorDetails, copyEditorDirty, copyEditorValues } from '../lib/copyEditor';
 import type { CopyEditorValues } from '../lib/copyEditor';
 import { formatMarketCondition } from '../lib/market';
 import { formatMoneyInput } from '../lib/moneyInput';
@@ -37,7 +37,7 @@ export function CollectionCopyPage() {
   const game = games.find(item => item.id === edition?.gameId);
   const copy = group[0];
   return <>
-    {user && copy && edition && game ? <CollectionCopyDetail key={`${user.id}:${edition.id}`} copy={copy} group={group} edition={edition} game={game} initiallyEditing={search.get('edit') === '1'} /> : <ModalShell isOpen onClose={() => navigate(collectionLocation(search))} labelledBy="copy-loading-title" contentClassName="copy-detail-modal">
+    {user && copy && edition && game ? <CollectionCopyDetail key={`${user.id}:${edition.id}:${search.get('acquire') === '1' ? 'acquire' : 'view'}`} copy={copy} group={group} edition={edition} game={game} initiallyEditing={search.get('edit') === '1'} initiallyAcquiring={search.get('acquire') === '1' && copy.collectionStatus === 'wishlist'} /> : <ModalShell isOpen onClose={() => navigate(collectionLocation(search))} labelledBy="copy-loading-title" contentClassName="copy-detail-modal">
       <h2 id="copy-loading-title">Экземпляр коллекции</h2>
       <ApiState loading={isSyncing || isCatalogLoading} error={syncError ?? catalogError} onRetry={refresh} />
       {!isSyncing && !isCatalogLoading && !syncError && !catalogError && <p>Экземпляр не найден в вашей коллекции.</p>}
@@ -46,9 +46,9 @@ export function CollectionCopyPage() {
   </>;
 }
 
-interface DetailProps {copy: Copy; group: Copy[]; edition: Edition; game: Game; initiallyEditing: boolean; creating?: boolean; seedEditions?: readonly Edition[]}
+interface DetailProps {copy: Copy; group: Copy[]; edition: Edition; game: Game; initiallyEditing: boolean; initiallyAcquiring?: boolean; creating?: boolean; seedEditions?: readonly Edition[]}
 /** Data comes exclusively from the signed-in owner's collection, never the public catalog. */
-export function CollectionCopyDetail({copy, group, game: initialGame, edition: initialEdition, initiallyEditing, creating = false, seedEditions = []}: DetailProps) {
+export function CollectionCopyDetail({copy, group, game: initialGame, edition: initialEdition, initiallyEditing, initiallyAcquiring = false, creating = false, seedEditions = []}: DetailProps) {
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
   const {updateEdition, addCopy, setEditionQuantity, copies, games: catalogGames, editions: catalogEditions, syncError} = useCollection();
@@ -69,7 +69,7 @@ export function CollectionCopyDetail({copy, group, game: initialGame, edition: i
   const editionOptions = editions.filter(item => item.gameId === selectedGame && (!platform || item.platform.toLowerCase() === platform) && (item.name+' '+item.platform+' '+item.region).toLowerCase().includes(editionQuery.toLowerCase())).map(item => ({value:item.id,label:item.name+' · '+item.platform+' · '+item.region}));
   const photos = useMemo(() => [...new Set(group.flatMap(item => item.photos).filter(Boolean))], [group]);
   const current = useMemo(() => copyEditorValues(copy, edition, photos, group.length), [copy, edition, photos, group.length]);
-  const [session, setSession] = useState<{initial: CopyEditorValues; draft: CopyEditorValues} | null>(() => initiallyEditing ? {initial: current, draft: {...current, photos: [...current.photos]}} : null);
+  const [session, setSession] = useState<{initial: CopyEditorValues; draft: CopyEditorValues} | null>(() => initiallyEditing || initiallyAcquiring ? {initial: current, draft: initiallyAcquiring ? acquiredCopyDraft(current) : {...current, photos: [...current.photos]}} : null);
   const [saving, setSaving] = useState(false);
   const [processingPhotos, setProcessingPhotos] = useState(false);
   const [pending, setPending] = useState<{target: string | null} | null>(null);
@@ -84,7 +84,7 @@ export function CollectionCopyDetail({copy, group, game: initialGame, edition: i
     setSession(previous => previous ? {...previous, draft: {...previous.draft, [field]: value}} : previous);
     setError(''); setNotice('');
   };
-  const clearEditingParam = useCallback(() => setSearch(previous => {const next = new URLSearchParams(previous); next.delete('edit'); return next;}, {replace: true}), [setSearch]);
+  const clearEditingParam = useCallback(() => setSearch(previous => {const next = new URLSearchParams(previous); next.delete('edit'); next.delete('acquire'); return next;}, {replace: true}), [setSearch]);
   const endEditing = useCallback((target: string | null = null) => {
     setSession(null); setPending(null); setError('');
     if (target) navigate(target); else clearEditingParam();
@@ -123,7 +123,13 @@ export function CollectionCopyDetail({copy, group, game: initialGame, edition: i
       const existingQuantity = copies.filter(item => item.editionId === edition.id).length;
       const saved = creating ? await addCopy(edition.id, {...details, photos: values.photos}) : await updateEdition(initialEdition.id, {...details, editionId: edition.id});
       if (saved && creating && values.quantity > 1) await setEditionQuantity(edition.id, existingQuantity + values.quantity);
-      if (saved) {endEditing(target ?? (creating || edition.id !== initialEdition.id ? collectionLocation(search, edition.id) : null)); setNotice('Изменения сохранены.');}
+      if (saved) {
+        const movedToAcquired = session.initial.collectionStatus === 'wishlist' && values.collectionStatus === 'acquired';
+        const destination = new URLSearchParams(search);
+        if (movedToAcquired) destination.set('tab', 'acquired');
+        endEditing(target ?? (movedToAcquired || creating || edition.id !== initialEdition.id ? collectionLocation(destination, edition.id) : null));
+        setNotice('Изменения сохранены.');
+      }
       else setPending(null);
     } finally {setSaving(false);}
   }

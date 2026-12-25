@@ -9,3 +9,8 @@ export function collectionLocation(params: URLSearchParams, editionId?: string, 
   const path = editionId ? `/collection/${encodeURIComponent(editionId)}` : '/collection';
   return path + (query.size ? `?${query}` : '');
 }
+
+/** Editing intent only: the wishlist entry is unchanged until the owner saves. */
+export function collectionAcquisitionLocation(params: URLSearchParams, editionId: string): string {
+  return collectionLocation(params, editionId, true) + '&acquire=1';
+}

@@ -1,10 +1,12 @@
 import { IconButton } from '../ui/IconButton';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { collectionAcquisitionLocation } from '../../lib/collectionLocation';
 import { PlatformBadge } from '../ui/PlatformBadge';
 import { CollectionCountBadge } from '../ui/CollectionCountBadge';
 import { formatMarketCondition } from '../../lib/market';
 import {
   ExternalLink,
+  Check,
   Image as ImageIcon,
   Package,
   Pencil,
@@ -39,6 +41,7 @@ export function CopyCard({
   onRemove,
 }: CopyCardProps) {
   const navigate = useNavigate();
+  const [search] = useSearchParams();
   const wished=copy.collectionStatus==='wishlist';
   const images = [...new Set((copy.useEditionCover ? edition.coverImages : photos).filter(Boolean))];
   const displayEdition = {...edition, region: copy.region ?? edition.region};
@@ -100,9 +103,11 @@ export function CopyCard({
         {copy.notes && <p className="copy-card__notes">{copy.notes}</p>}
 
         <div className="copy-card__actions">
-          <button type="button" className="copy-card__open" onClick={() => navigate(`/community/showcase?copyId=${encodeURIComponent(copy.id)}`)}>
-            <ExternalLink size={14} aria-hidden="true" />
-            Поделиться
+          <button type="button" className="copy-card__open" onClick={() => navigate(wished
+            ? collectionAcquisitionLocation(search, edition.id)
+            : `/community/showcase?copyId=${encodeURIComponent(copy.id)}`)}>
+            {wished ? <Check size={14} aria-hidden="true" /> : <ExternalLink size={14} aria-hidden="true" />}
+            {wished ? 'Приобретено' : 'Поделиться'}
           </button>
           <IconButton size="sm"
             className="copy-card__edit"

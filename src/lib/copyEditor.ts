@@ -8,6 +8,10 @@ export function copyEditorValues(copy: Copy, edition: Edition, photos: readonly 
 function normalized(values: CopyEditorValues) {
   return {...values, condition: values.condition.trim(), notes: values.notes.trim(), purchasePrice: cleanMoneyInput(values.purchasePrice) === null ? values.purchasePrice : parseMoneyInput(values.purchasePrice)};
 }
+
+export function acquiredCopyDraft(values: CopyEditorValues): CopyEditorValues {
+  return {...values, collectionStatus: 'acquired', photos: [...values.photos]};
+}
 export function copyEditorDirty(initial: CopyEditorValues, draft: CopyEditorValues): boolean {return JSON.stringify(normalized(initial)) !== JSON.stringify(normalized(draft));}
 /** An unchanged inherited region remains inherited; only an explicit edit overrides it. */
 export function copyEditorDetails(initial: CopyEditorValues, draft: CopyEditorValues): CopyUpdateDetails {

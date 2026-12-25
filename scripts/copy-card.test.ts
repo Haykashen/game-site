@@ -62,3 +62,10 @@ test('edition cover is used only when the owner enables it', () => {
   assert.ok(!html.includes('copy-card__contents'));
   assert.ok(!html.includes('collection-count-badge'));
  });
+
+test('wishlist cards offer acquisition of their existing edition rather than sharing', () => {
+ const html = render({...copy, collectionStatus: 'wishlist'});
+ assert.match(html, /Приобретено/);
+ assert.doesNotMatch(html, /Поделиться/);
+ assert.match(render(copy), /Поделиться/);
+});

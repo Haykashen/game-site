@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {copyEditorValues, copyEditorDirty, copyEditorDetails, reorderPhoto} from '../src/lib/copyEditor.ts';
+import {acquiredCopyDraft, copyEditorValues, copyEditorDirty, copyEditorDetails, reorderPhoto} from '../src/lib/copyEditor.ts';
 import {PhotoPicker} from '../src/components/market/PhotoPicker.tsx';
 import {mapCopy} from '../src/api/mappers.ts';
 import type {Copy, Edition} from '../src/types.ts';
@@ -74,3 +74,20 @@ test('copy mapping preserves personal and explicitly unspecified regions', () =>
   assert.equal(mapCopy({...copy, updatedAt: ''}).collectionStatus, 'acquired');
   assert.equal(mapCopy({...copy, collectionStatus: 'wishlist', updatedAt: ''}).collectionStatus, 'wishlist');
  });
+
+test('acquiring a wishlist entry preserves its data and changes only the unsaved draft status', () => {
+ const before = copyEditorValues({...copy, collectionStatus: 'wishlist'}, edition, copy.photos, 2);
+ const draft = acquiredCopyDraft(before);
+ assert.equal(before.collectionStatus, 'wishlist');
+ assert.equal(draft.collectionStatus, 'acquired');
+ assert.deepEqual({...draft, collectionStatus: 'wishlist'}, before);
+ assert.notEqual(draft.photos, before.photos);
+ assert.equal(copyEditorDirty(before, draft), true);
+ const payload = copyEditorDetails(before, draft);
+ assert.equal(payload.collectionStatus, 'acquired');
+ assert.equal(payload.purchasePrice, copy.purchasePrice);
+ assert.equal(payload.notes, copy.notes);
+ assert.equal(payload.quantity, 2);
+ assert.equal('region' in payload, false);
+ assert.deepEqual(copy.photos, before.photos);
+});

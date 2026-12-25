@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legacyRoutePath } from '../src/lib/routing.ts';
 import { shouldResetPageScroll } from '../src/lib/catalogRoutes.ts';
-import { collectionLocation } from '../src/lib/collectionLocation.ts';
+import { collectionAcquisitionLocation, collectionLocation } from '../src/lib/collectionLocation.ts';
 
 test('wishlist tab, search and filters survive opening, editing and closing a copy', () => {
  const shelf = new URLSearchParams('tab=wishlist&q=Dishonored&platform=PS4&region=EUR&condition=8&completeness=CIB&edition=Standard');
@@ -28,4 +28,15 @@ test('legacy hash links retain the route and query on clean URLs', () => {
  assert.equal(legacyRoutePath('#/collection/copy?edit=1'), '/collection/copy?edit=1');
  assert.equal(legacyRoutePath('#section'), null);
  assert.equal(legacyRoutePath('#//example.com'), null);
+});
+
+test('acquisition opens the existing wishlist editor and cancel returns to the original shelf', () => {
+ const source = new URLSearchParams('tab=wishlist&q=Gothic&platform=PS5');
+ const destination = new URL(collectionAcquisitionLocation(source, 'existing-edition'), 'https://example.com');
+ assert.equal(destination.pathname, '/collection/existing-edition');
+ assert.equal(destination.searchParams.get('edit'), '1');
+ assert.equal(destination.searchParams.get('acquire'), '1');
+ assert.equal(destination.searchParams.get('tab'), 'wishlist');
+ assert.equal(collectionLocation(destination.searchParams), '/collection?tab=wishlist&q=Gothic&platform=PS5');
+ assert.equal(source.has('acquire'), false);
 });

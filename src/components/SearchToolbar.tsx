@@ -135,7 +135,7 @@ export function SearchToolbar<Key extends string>({
           <div className="catalog-toolbar__actions">
             {leadingActions}
             <IconButton
-              size="lg"
+              size={inHeader ? 'md' : 'lg'}
               className={cx(
                 'filter-icon-btn',
                 'filter-toggle',
