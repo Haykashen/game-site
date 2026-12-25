@@ -39,3 +39,14 @@ test('standalone add action retains its visible text and quantity bounds remain 
   assert.match(quantity, /<button[^>]*disabled=""[^>]*aria-label="Уменьшить количество"/);
   assert.doesNotMatch(quantity, /<button[^>]*disabled=""[^>]*aria-label="Увеличить количество"/);
 });
+
+test('labelled buttons preserve visible text and safe form defaults', async () => {
+  const { Button } = await import('../src/components/ui/Button.tsx');
+  const normal = renderToStaticMarkup(createElement(Button, {variant: 'brand', size: 'sm'}, 'Приобретено'));
+  assert.match(normal, /type="button"/);
+  assert.match(normal, /ui-button text-button/);
+  assert.match(normal, /Приобретено<\/button>/);
+  const submit = renderToStaticMarkup(createElement(Button, {type: 'submit', disabled: true}, 'Сохранить'));
+  assert.match(submit, /type="submit"/);
+  assert.match(submit, /disabled=""/);
+});

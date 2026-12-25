@@ -1,0 +1,23 @@
+/* Shared contract for labelled and icon-only actions. */
+.ui-button[data-size][data-variant] { box-sizing:border-box; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-muted); cursor:pointer; transform:none; transition:transform .2s ease,border-color .2s ease,background-color .2s ease,color .2s ease; }
+.text-button[data-size] { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; border-radius:9px; font-family:inherit; font-size:14px; font-weight:700; line-height:1.25; min-height:40px; padding:.55rem 1rem; }
+.text-button[data-size='sm'] { min-height:34px; padding:.38rem .55rem; border-radius:6px; font-size:.72rem; }
+.text-button[data-size='lg'] { min-height:44px; padding:.7rem 1.25rem; }
+.text-button > svg { flex:none; }
+.ui-button[data-size]:hover:not(:disabled) { transform: translateY(-2px); color: var(--text-main); border-color: var(--brand-ink); background: var(--brand-light); }
+.ui-button[data-size]:active:not(:disabled) { transform: translateY(0); }
+.ui-button[data-size]:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
+.ui-button[data-size]:disabled { transform: none; opacity: .45; box-shadow: none; cursor: default; }
+.ui-button[data-size][aria-pressed='true'], .ui-button[data-size].is-open { color: var(--brand-ink); border-color: var(--brand-ink); background: var(--brand-light); }
+.ui-button[data-size][data-variant='ghost'] { background: transparent; }
+.ui-button[data-size][data-variant='brand'] { background: var(--brand); border-color: var(--brand-ink); color: #172013; }
+.ui-button[data-size][data-variant='brand']:hover:not(:disabled) { background: var(--brand-hover); color:#172013; border-color:var(--brand-ink); }
+.ui-button[data-size][data-variant='danger'] { color: #dc2626; }
+.ui-button[data-size][data-variant='danger']:hover:not(:disabled) { color: #dc2626; border-color: #dc2626; background: color-mix(in srgb, #dc2626 12%, var(--bg-card)); }
+.ui-button[data-size][data-variant='photo'], .ui-button[data-size][data-variant='photo-danger'] { color: #fff; background: #171c19e6; border-color: #ffffff50; }
+.ui-button[data-size][data-variant='photo']:hover:not(:disabled) { background: #171c19; color:#fff; border-color: var(--brand); }
+.ui-button[data-size][data-variant='photo-danger']:hover:not(:disabled) { background: #dc2626; border-color: #dc2626; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-button[data-size][data-variant] { transition: none; }
+  .ui-button[data-size]:hover:not(:disabled), .ui-button[data-size]:active:not(:disabled) { transform: none; }
+}

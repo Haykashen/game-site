@@ -1,8 +1,9 @@
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/cx';
+import type { ButtonVariant } from './Button';
 
 export type IconButtonSize = 'tiny' | 'xs' | 'sm' | 'md' | 'lg';
-export type IconButtonVariant = 'default' | 'ghost' | 'brand' | 'danger' | 'photo' | 'photo-danger';
+export type IconButtonVariant = ButtonVariant;
 
 interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> {
   /** Accessible name — these buttons are icon-only. */
@@ -39,7 +40,7 @@ export function IconButton({
       data-size={size}
       data-variant={transparent ? 'ghost' : variant}
       data-shape={shape}
-      className={cx('btn-icon', 'icon-button', className)}
+      className={cx('ui-button', 'btn-icon', 'icon-button', className)}
       style={{ ...style, ...(iconSize === undefined ? {} : { '--icon-button-icon-size': `${iconSize}px` }) } as CSSProperties}
     >
       {children}

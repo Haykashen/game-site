@@ -2445,18 +2445,7 @@
             margin-top: 0; padding-top: .65rem;
             border-top: 1px dashed var(--border-color);
         }
-        .copy-card__open {
-            min-height: 34px;
-            display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
-            flex: 1;
-            padding: .38rem .55rem;
-            border: 1px solid var(--brand-ink);
-            border-radius: 6px;
-            background: var(--brand);
-            color: #172013;
-            font-size: .72rem; font-weight: 700;
-        }
-        .copy-card__open:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+        .copy-card__open { flex:1; }
 
         @media (max-width: 760px) {
             .editions-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }

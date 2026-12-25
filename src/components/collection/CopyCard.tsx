@@ -1,4 +1,5 @@
 import { IconButton } from '../ui/IconButton';
+import { Button } from '../ui/Button';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { collectionAcquisitionLocation } from '../../lib/collectionLocation';
 import { PlatformBadge } from '../ui/PlatformBadge';
@@ -103,12 +104,12 @@ export function CopyCard({
         {copy.notes && <p className="copy-card__notes">{copy.notes}</p>}
 
         <div className="copy-card__actions">
-          <button type="button" className="copy-card__open" onClick={() => navigate(wished
+          <Button size="sm" variant="brand" className="copy-card__open" onClick={() => navigate(wished
             ? collectionAcquisitionLocation(search, edition.id)
             : `/community/showcase?copyId=${encodeURIComponent(copy.id)}`)}>
             {wished ? <Check size={14} aria-hidden="true" /> : <ExternalLink size={14} aria-hidden="true" />}
             {wished ? 'Приобретено' : 'Поделиться'}
-          </button>
+          </Button>
           <IconButton size="sm"
             className="copy-card__edit"
             label={`Редактировать ${game.title} (${editionLabel(displayEdition)})`}
