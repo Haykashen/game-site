@@ -1,8 +1,8 @@
 /* Shared contract for labelled and icon-only actions. */
 .ui-button[data-size][data-variant] { box-sizing:border-box; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-muted); cursor:pointer; transform:none; transition:transform .2s ease,border-color .2s ease,background-color .2s ease,color .2s ease; }
-.text-button[data-size] { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; border-radius:9px; font-family:inherit; font-size:14px; font-weight:700; line-height:1.25; min-height:40px; padding:.55rem 1rem; }
-.text-button[data-size='sm'] { min-height:34px; padding:.38rem .55rem; border-radius:6px; font-size:.72rem; }
-.text-button[data-size='lg'] { min-height:44px; padding:.7rem 1.25rem; }
+.ui-button.text-button[data-size] { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; border-radius:9px; font-family:inherit; font-size:14px; font-weight:700; line-height:1.25; min-height:40px; padding:.55rem 1rem; }
+.ui-button.text-button[data-size='sm'] { min-height:34px; padding:.38rem .55rem; border-radius:6px; font-size:.72rem; }
+.ui-button.text-button[data-size='lg'] { min-height:44px; padding:.7rem 1.25rem; }
 .text-button > svg { flex:none; }
 .ui-button[data-size]:hover:not(:disabled) { transform: translateY(-2px); color: var(--text-main); border-color: var(--brand-ink); background: var(--brand-light); }
 .ui-button[data-size]:active:not(:disabled) { transform: translateY(0); }

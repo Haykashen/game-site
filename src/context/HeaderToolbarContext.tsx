@@ -1,17 +1,29 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
 interface HeaderToolbarContextValue {
-  target: HTMLDivElement | null;
-  setTarget: (target: HTMLDivElement | null) => void;
+  /** Connect page-owned search controls; the returned function releases this registration. */
+  register: (content: ReactNode) => () => void;
 }
 
 const Context = createContext<HeaderToolbarContextValue | null>(null);
+const ContentContext = createContext<ReactNode>(null);
+export const HeaderToolbarDisplayContext = createContext(false);
 
-/** Pages keep ownership of their search state while rendering controls in the shell. */
-export function HeaderToolbarProvider({ children }: { children: ReactNode }) {
-  const [target, setTarget] = useState<HTMLDivElement | null>(null);
-  const value = useMemo(() => ({ target, setTarget }), [target]);
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+/** Separate registration from content so header updates do not rerender their owning page. */
+export function HeaderToolbarProvider({ children, routeKey }: { children: ReactNode; routeKey: string }) {
+  const [toolbar, setToolbar] = useState<{ routeKey: string; token: symbol; content: ReactNode } | null>(null);
+  const register = useCallback((content: ReactNode) => {
+    const token = Symbol('header-toolbar');
+    setToolbar({ routeKey, token, content });
+    return () => setToolbar(current => current?.token === token ? null : current);
+  }, [routeKey]);
+  const value = useMemo(() => ({ register }), [register]);
+  const content = toolbar?.routeKey === routeKey ? toolbar.content : null;
+  return <Context.Provider value={value}>
+    <ContentContext.Provider value={content}>{children}</ContentContext.Provider>
+  </Context.Provider>;
 }
 export const useHeaderToolbar = () => useContext(Context);
+export const useHeaderToolbarContent = () => useContext(ContentContext);
+export const useInHeaderToolbar = () => useContext(HeaderToolbarDisplayContext);

@@ -1,13 +1,12 @@
 import type { MouseEventHandler, ReactNode } from 'react';
-import { useHeaderToolbar } from '../../context/HeaderToolbarContext';
-import { IconButton } from './IconButton';
+import { useInHeaderToolbar } from '../../context/HeaderToolbarContext';
+import { Button } from './Button';
 
-/** Icon in the shell header, labelled action in standalone page toolbars. */
+/** Shared branded text action in both the shell and standalone toolbars. */
 export function ToolbarAddButton({ label, icon, onClick, disabled = false }: {
   label: string; icon: ReactNode; onClick: MouseEventHandler<HTMLButtonElement>; disabled?: boolean;
 }) {
-  const header = useHeaderToolbar();
-  return header?.target
-    ? <IconButton label={label} size="md" variant="brand" disabled={disabled} onClick={onClick}>{icon}</IconButton>
-    : <button type="button" className="btn-primary" disabled={disabled} onClick={onClick}>{icon}{label}</button>;
+  const inHeader = useInHeaderToolbar();
+  return <Button className="btn-primary" variant="brand" size="md" title={label} aria-label={label}
+    disabled={disabled} onClick={onClick}>{icon}{inHeader ? 'Добавить' : label}</Button>;
 }

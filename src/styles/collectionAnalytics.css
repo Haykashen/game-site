@@ -6,7 +6,5 @@
 .ca-monthly .ca-year-select select:hover{border-color:var(--text-muted)}
 .ca-monthly .ca-year-select select:focus-visible{outline:2px solid var(--brand-ink);outline-offset:3px}
 .ca-year-select option{background:var(--bg-card);color:var(--text-main)}
-.collection-search-controls .catalog-toolbar__actions>.filter-field>.filter-field__label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.collection-search-controls .catalog-search input,.collection-search-controls .catalog-toolbar__actions>.filter-field .filter-trigger{height:48px}
 @media(max-width:1100px){.ca-panel{padding:22px 20px}.ca-panel-title{font-size:12px}.ca-panel-title>small{display:none}.ca-chart{gap:4px}.ca-charts{grid-template-columns:1fr}}
 @media(max-width:700px){.ca-summary{grid-template-columns:1fr;gap:16px}.ca-panel{padding:22px 20px}.ca-panel-title{font-size:13px}.ca-value{font-size:38px}.ca-donut{right:20px}.ca-chart-total{font-size:27px}.ca-chart-total small{font-size:11px}.ca-month{font-size:9px}.ca-bar-number{font-size:9px}.collection-status-tab{font-size:15px}}

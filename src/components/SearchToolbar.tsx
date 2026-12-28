@@ -1,7 +1,6 @@
 import { Filter, FilterX, Search, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { useHeaderToolbar } from '../context/HeaderToolbarContext';
 import { cx } from '../lib/cx';
 import type { SearchFilterField } from '../lib/searchFilterConfig';
@@ -36,9 +35,12 @@ interface SearchToolbarProps<Key extends string> {
   hint?: string;
   /** Fields already rendered in leadingActions; retain their chips and reset behavior. */
   inlineFilterKeys?: readonly Key[];
+  /** Hide the filter action independently of search and add actions. */
+  showFilters?: boolean;
 }
 
-/** Shared search, dropdown filters, active chips and reset for every section. */
+/** Page-owned search configuration. In AppShell, TopBar renders these controls;
+ * outside the shell the same component renders a standalone toolbar. */
 export function SearchToolbar<Key extends string>({
   idPrefix,
   ariaLabel,
@@ -54,9 +56,10 @@ export function SearchToolbar<Key extends string>({
   actions,
   hint,
   inlineFilterKeys = [],
+  showFilters = fields.some(field => !inlineFilterKeys.includes(field.key)),
 }: SearchToolbarProps<Key>) {
   const header = useHeaderToolbar();
-  const inHeader = Boolean(header?.target);
+  const inHeader = Boolean(header);
   const searchRef = useRef<HTMLInputElement>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const activeFilters: ActiveFilter[] = [];
@@ -134,7 +137,7 @@ export function SearchToolbar<Key extends string>({
           </span>}
           <div className="catalog-toolbar__actions">
             {leadingActions}
-            <IconButton
+            {showFilters && <IconButton
               size={inHeader ? 'md' : 'lg'}
               className={cx(
                 'filter-icon-btn',
@@ -153,7 +156,7 @@ export function SearchToolbar<Key extends string>({
                   {activeFilterCount}
                 </span>
               )}
-            </IconButton>
+            </IconButton>}
             {!inHeader && <IconButton
               size="lg"
               className="filter-icon-btn filter-reset"
@@ -171,7 +174,7 @@ export function SearchToolbar<Key extends string>({
 
       {!inHeader && hint && <p className="catalog-toolbar__hint">{hint}</p>}
 
-      {isFiltersOpen && (
+      {showFilters && isFiltersOpen && (
         <div className="catalog-filters" id={filtersId}>
           {fields.filter(field => !inlineFilterKeys.includes(field.key)).map((field) => {
             const FilterControl = field.searchable ? SearchableFilter : FilterDropdown;
@@ -207,7 +210,8 @@ export function SearchToolbar<Key extends string>({
       )}
     </section>
   );
-  if (!header?.target) return controls;
+  useLayoutEffect(() => header?.register(controls), [header, controls]);
+  if (!inHeader) return controls;
 
   return (
     <>
@@ -221,7 +225,6 @@ export function SearchToolbar<Key extends string>({
           {hint && <p className="catalog-toolbar__hint">{hint}</p>}
         </div>
       )}
-      {createPortal(controls, header.target)}
     </>
   );
 }

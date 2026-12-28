@@ -3,7 +3,6 @@ import { ToolbarAddButton } from '../components/ui/ToolbarAddButton';
 import { CollectionSummary } from '../components/collection/CollectionAnalytics';
 import { useCollectionStats } from '../hooks/useCollectionStats';
 import { Tabs } from '../components/ui/Tabs';
-import { FilterDropdown } from '../components/ui/FilterDropdown';
 import { SearchToolbar } from '../components/SearchToolbar';
 import type { SearchFilterField } from '../lib/searchFilterConfig';
 import { Plus } from 'lucide-react';
@@ -117,8 +116,8 @@ export function CollectionPage() {
       {user && analytics.data && <CollectionSummary stats={analytics.data}/>}
       {user && <ApiState loading={analytics.isLoading} error={analytics.error} onRetry={analytics.refresh}/>}
       <Tabs items={[{id:'acquired',label:`Приобретено (${copies.filter(c=>c.collectionStatus!=='wishlist').length})`},{id:'wishlist',label:`Желаемое (${copies.filter(c=>c.collectionStatus==='wishlist').length})`}]} value={activeTab} onChange={value=>setFilter('tab',value)} containerClassName="collection-status-tabs" buttonClassName="collection-status-tab" ariaLabel="Статус коллекции"/>
-      <div className="collection-search-controls"><SearchToolbar idPrefix="collection" ariaLabel="Поиск и фильтры коллекции" searchPlaceholder="Найти игру или издание" query={query} fields={fields} inlineFilterKeys={['platform']} filterValues={filterValues} onQueryChange={value => setFilter('q',value)} onFilterChange={setFilter} onReset={resetFilters} resultCountLabel=""
-        leadingActions={<>{user && <ToolbarAddButton label="Добавить" icon={<Plus size={16} aria-hidden="true"/>} onClick={()=>navigate(collectionLocation(params, 'new'))}/>}<FilterDropdown id="collection-platform-main" label="Платформа" placeholder="Все платформы" value={filterValues.platform} options={fields.find(field=>field.key==='platform')?.options ?? []} onChange={value=>setFilter('platform',value)}/></>}/></div>
+      <div className="collection-search-controls"><SearchToolbar idPrefix="collection" ariaLabel="Поиск и фильтры коллекции" searchPlaceholder="Найти игру или издание" query={query} fields={fields} filterValues={filterValues} onQueryChange={value => setFilter('q',value)} onFilterChange={setFilter} onReset={resetFilters} resultCountLabel=""
+        actions={user ? <ToolbarAddButton label="Добавить" icon={<Plus size={16} aria-hidden="true"/>} onClick={()=>navigate(collectionLocation(params, 'new'))}/> : undefined}/></div>
       <ApiState loading={isSyncing || isCatalogLoading} error={syncError ?? catalogError} onRetry={refresh} />
       {status === 'api' && !user && <div className="panel account-notice"><p>Войдите, чтобы увидеть свою коллекцию.</p><Link to="/account" className="btn-secondary">Войти</Link></div>}
 

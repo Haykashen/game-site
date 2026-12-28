@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname, section]);
 
   return (
-    <HeaderToolbarProvider>
+    <HeaderToolbarProvider routeKey={pathname}>
       <div className="app-shell">
         <Sidebar />
         <div className="app-main">

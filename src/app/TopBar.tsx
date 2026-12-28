@@ -9,11 +9,11 @@ import { useThemeContext } from '../context/ThemeContext';
 import { cx } from '../lib/cx';
 import { DEFAULT_BANNER, HEADER_BANNERS, PROFILE_BANNER } from './headerBanners';
 import { findNavItem } from './navigation';
-import { useHeaderToolbar } from '../context/HeaderToolbarContext';
+import { HeaderToolbarDisplayContext, useHeaderToolbarContent } from '../context/HeaderToolbarContext';
 
-/** Sticky utility bar with a page-specific banner, title, locale, theme and account. */
+/** The shared page header: identity, optional page-owned search, and utility actions. */
 export function TopBar() {
-  const toolbar = useHeaderToolbar();
+  const search = useHeaderToolbarContent();
   const { pathname } = useLocation();
   const { toggleTheme } = useThemeContext();
   const { user } = useAuth();
@@ -31,7 +31,7 @@ export function TopBar() {
       : 'Уведомления';
 
   return (
-    <div className={cx('app-topbar', `app-topbar--${banner.tone}`)}>
+    <div className={cx('app-topbar', `app-topbar--${banner.tone}`, Boolean(search) && 'app-topbar--search')}>
       <div className="app-topbar__banner" aria-hidden="true">
         <span className="app-topbar__banner-grid" />
         <span className="app-topbar__banner-art">
@@ -49,7 +49,9 @@ export function TopBar() {
         <span className="app-topbar__title">{pageTitle}</span>
       </div>
 
-      <div className="app-topbar__search-slot" ref={toolbar?.setTarget} />
+      {search && <div className="app-topbar__search-slot">
+        <HeaderToolbarDisplayContext.Provider value={true}>{search}</HeaderToolbarDisplayContext.Provider>
+      </div>}
       <div className="app-topbar__actions">
         <HeaderIconButton to="/chats" label={chatLabel} title={chatLabel}
           aria-current={pathname === '/chats' ? 'page' : undefined}>

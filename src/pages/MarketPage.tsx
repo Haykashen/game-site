@@ -264,7 +264,7 @@ export function MarketPage({ kind, listingType }: MarketPageProps) {
         onFilterChange={setValue}
         onReset={resetFilters}
         leadingActions={
-          <IconButton size="lg"
+          <IconButton size="md"
             className={cx(
               'filter-icon-btn',
               'market-own-toggle',
