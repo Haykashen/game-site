@@ -21,6 +21,9 @@ test('public game metadata and unavailable records respect visibility',async()=>
  assert.equal(meta.jsonLd['@type'],'VideoGame');assert.equal(meta.url,origin+'/games?game=game-id');
  available=false;assert.equal((await pageMetadata(app,'/games?game=missing',origin)).status,404);
  assert.equal((await pageMetadata(app,'/collection',origin)).robots,'noindex,nofollow');
+ const preferences=await pageMetadata(app,'/settings/notifications',origin);
+ assert.equal(preferences.title,'Настройки уведомлений — DiscVault');
+ assert.equal(preferences.robots,'noindex,nofollow');
 });
 test('anonymous requests receive metadata in initial HTML with no private data',async()=>{
  const app=Fastify();app.decorate('prisma',{copyShare:{findFirst:async(args:any)=>{

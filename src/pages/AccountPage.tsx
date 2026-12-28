@@ -116,7 +116,7 @@ export function AccountPage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACCOUNT / PROFILE"
+        eyebrow="SETTINGS / ACCOUNT"
         title="Аккаунт"
         description="Профиль коллекционера, рейтинг и отзывы. Оплата и доставка по сделкам происходят вне сайта."
       />
@@ -251,7 +251,7 @@ export function AccountPage() {
       {status === 'api' && user && (
         <>
           <div className="panel profile-panel">
-            <div className="profile-head">
+            <div className="profile-head account-profile-head">
               {user.avatarUrl ? (
                 <img className="profile-avatar" src={user.avatarUrl} alt="" />
               ) : (
@@ -260,18 +260,29 @@ export function AccountPage() {
                 </div>
               )}
               <div className="profile-meta">
-                <p className="profile-name">{user.displayName}</p>
+                <div className="account-profile-name">
+                  <p className="profile-name">{user.displayName}</p>
+                  <span className="profile-rating">
+                    <Star size={14} aria-hidden="true" />
+                    {user.rating === null
+                      ? 'Нет рейтинга'
+                      : `${user.rating.toFixed(1)} · ${user.reviewCount}`}
+                  </span>
+                </div>
                 <p className="profile-sub">
                   {user.email ?? 'email скрыт'} · на сайте с{' '}
                   {formatMemberSince(user.createdAt)}
                 </p>
               </div>
-              <span className="profile-rating">
-                <Star size={14} aria-hidden="true" />
-                {user.rating === null
-                  ? 'Нет рейтинга'
-                  : `${user.rating.toFixed(1)} · ${user.reviewCount}`}
-              </span>
+              <div className="profile-actions">
+                <Link className="btn-secondary" to={`/users/${encodeURIComponent(user.id)}`}>Публичный профиль</Link>
+                <button type="button" className="btn-secondary" onClick={() => void refresh()}>
+                  <RefreshCw size={15} aria-hidden="true" />Обновить
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => void logout()}>
+                  <LogOut size={15} aria-hidden="true" />Выйти
+                </button>
+              </div>
             </div>
 
             <div className="profile-columns">
@@ -287,26 +298,6 @@ export function AccountPage() {
                 <SpecRow label="Отзывы" value={String(user.reviewCount)} />
                 <SpecRow label="Сделки" value={String(user.dealsCompleted)} />
               </div>
-            </div>
-
-            <div className="profile-actions">
-              <Link className="btn-secondary" to={`/users/${encodeURIComponent(user.id)}`}>Публичный профиль</Link>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => void refresh()}
-              >
-                <RefreshCw size={15} aria-hidden="true" />
-                Обновить
-              </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => void logout()}
-              >
-                <LogOut size={15} aria-hidden="true" />
-                Выйти
-              </button>
             </div>
 
             <form className="market-form account-form" onSubmit={handleProfileSave}>
@@ -366,7 +357,6 @@ export function AccountPage() {
             </form>
           </div>
 
-          <div className="panel account-deals-panel"><h3 className="panel-title">Сделки</h3><p className="panel-hint">Переписка, подтверждение получения и отзывы доступны в отдельном разделе.</p><Link className="btn-primary" to="/deals">Перейти к сделкам</Link></div>
         </>
       )}
     </>

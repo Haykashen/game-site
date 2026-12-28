@@ -132,6 +132,7 @@ model User {
   moderatedEntries MarketEntry[] @relation("MarketModerator")
   notifications       Notification[]             @relation("NotificationRecipient")
   notificationsSent   Notification[]             @relation("NotificationActor")
+  notificationPreferences NotificationPreference[]
   gameSubscriptions   GameSubscription[]
   entrySubscriptions  MarketEntrySubscription[]
   authoredDiscussions Discussion[]               @relation("DiscussionAuthor")
@@ -473,6 +474,18 @@ model Report {
   @@index([marketEntryId])
   @@index([targetUserId])
   @@map("reports")
+}
+
+model NotificationPreference {
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
+  enabled   Boolean          @default(true)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, type])
+  @@map("notification_preferences")
 }
 
 model Notification {

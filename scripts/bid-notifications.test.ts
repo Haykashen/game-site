@@ -6,6 +6,7 @@ import { notifyNewBid } from '../server/src/notifications/events.js';
 test('new bid notifies author, all earlier bidders and followers once, excluding actor', async () => {
   let rows: any[] = [];
   const db = {
+    notificationPreference: { findMany: async () => [] },
     marketEntrySubscription: { findMany: async () => [{ userId: 'older' }, { userId: 'follower' }, { userId: 'actor' }, { userId: 'leader' }] },
     bid: { findMany: async (query: any) => {
       assert.deepEqual(query.where, { marketEntryId: 'lot' });

@@ -1,0 +1,7 @@
+.notification-preferences__note{margin:0 0 28px;color:var(--text-muted);line-height:1.6;max-width:780px}
+.notification-preferences__group{margin-bottom:28px}
+.notification-preferences__group h2{margin:0 0 14px;font-size:1.1rem}
+.notification-preferences__control{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.notification-preferences__error{margin:8px 0 0;color:var(--danger,#dc2626);font-size:.85rem}
+.notification-preferences__status{min-height:1.5em;color:var(--text-muted)}
+@media(max-width:600px){.notification-preferences .settings-row{align-items:flex-start;gap:12px}.notification-preferences .settings-copy{min-width:0;flex:1}.notification-preferences__control{flex-direction:column-reverse;gap:5px}.notification-preferences__control .settings-hint{font-size:.65rem}}

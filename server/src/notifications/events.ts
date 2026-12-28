@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
+import { filterNotificationRecipients } from './preferences.js';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -40,7 +41,8 @@ async function entryFollowerIds(
     .filter((userId) => !excluded.has(userId));
 }
 
-async function createNotifications(
+/** Common delivery entry point: all existing and future event producers must use it. */
+export async function createNotifications(
   db: Db,
   rows: readonly NotificationRow[],
 ): Promise<void> {
@@ -58,8 +60,10 @@ async function createNotifications(
     uniqueRows.push(row);
   }
 
+  const recipients = await filterNotificationRecipients(db, uniqueRows);
+  if (!recipients.length) return;
   await db.notification.createMany({
-    data: uniqueRows,
+    data: recipients,
     skipDuplicates: true,
   });
 }

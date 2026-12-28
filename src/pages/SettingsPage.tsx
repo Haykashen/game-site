@@ -3,6 +3,7 @@ import { Tabs } from '../components/ui/Tabs';
 import type { TabItem } from '../components/ui/Tabs';
 import { useThemeContext } from '../context/ThemeContext';
 import type { Theme } from '../types';
+import { Link } from 'react-router-dom';
 
 const THEME_TABS: ReadonlyArray<TabItem<Theme>> = [
   { id: 'light', label: 'Светлая' },
@@ -15,8 +16,8 @@ export function SettingsPage() {
   return (
     <>
       <PageHeading
-        eyebrow="SYSTEM / SETTINGS"
-        title="Настройки"
+        eyebrow="SETTINGS / GENERAL"
+        title="Общие настройки"
         description="Тема оформления, язык интерфейса и будущие параметры аккаунта."
       />
 
@@ -57,7 +58,7 @@ export function SettingsPage() {
             <p className="settings-title">Уведомления</p>
             <p className="settings-hint">Письма о новых лотах и ставках.</p>
           </div>
-          <span className="settings-value settings-value--muted">Скоро</span>
+          <Link className="btn-secondary" to="/settings/notifications">Настроить</Link>
         </div>
       </div>
     </>

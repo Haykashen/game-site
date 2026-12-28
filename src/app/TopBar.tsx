@@ -34,9 +34,9 @@ export function TopBar() {
     <div className={cx('app-topbar', `app-topbar--${banner.tone}`, Boolean(search) && 'app-topbar--search')}>
       <div className="app-topbar__banner" aria-hidden="true">
         <span className="app-topbar__banner-grid" />
-        <span className="app-topbar__banner-art">
+        {!search && <span className="app-topbar__banner-art">
           <BannerIcon size={118} strokeWidth={1.1} />
-        </span>
+        </span>}
         <span className="app-topbar__banner-rule" />
       </div>
 

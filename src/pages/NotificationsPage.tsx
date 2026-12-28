@@ -34,7 +34,7 @@ import { formatMarketDateTime } from '../lib/market';
 
 const PAGE_SIZE = 20;
 
-const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
+const NOTIFICATION_ICONS: Partial<Record<NotificationType, LucideIcon>> = {
   bid_placed: Gavel,
   bid_outbid: TrendingDown,
   auction_won: Trophy,
@@ -187,7 +187,7 @@ export function NotificationsPage() {
   return (
     <div className="notifications-page">
       <PageHeading
-        eyebrow="ACCOUNT / NOTIFICATIONS"
+        eyebrow="SETTINGS / NOTIFICATIONS"
         title="Уведомления"
         description="Ставки и закрытие лотов, новые объявления по играм, за которыми вы следите, и сделки."
         action={
@@ -204,6 +204,8 @@ export function NotificationsPage() {
           ) : undefined
         }
       />
+
+      <p><Link to="/settings/notifications">Настроить уведомления</Link></p>
 
       {!isApiMode ? (
         <div className="notifications-state">

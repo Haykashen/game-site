@@ -1043,6 +1043,9 @@
             background: var(--brand-light); color:var(--brand-ink);
         }
         .profile-meta { min-width: 0; flex: 1; }
+        .profile-head.account-profile-head { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; }
+        .account-profile-name { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+        .account-profile-head .profile-actions { margin: 0; justify-content: flex-end; }
         .profile-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -.03em; }
         .profile-sub { margin-top: .2rem; color: var(--text-muted); font-size: .78rem; line-height: 1.5; }
         .profile-rating {
@@ -1171,6 +1174,9 @@
             .profile-avatar { grid-row: span 2; }
             .profile-meta { grid-column: 2; }
             .profile-rating { grid-column: 2; justify-self: start; margin: 0; }
+            .profile-head.account-profile-head { grid-template-columns: 56px minmax(0, 1fr); gap: .9rem; }
+            .account-profile-head .profile-avatar { grid-row: 1; }
+            .account-profile-head .profile-actions { grid-column: 1 / -1; justify-content: flex-start; }
 
             .app-topbar__banner-art { display: none; }
             .app-topbar__banner-grid { opacity: .4; }

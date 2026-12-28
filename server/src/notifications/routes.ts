@@ -4,6 +4,7 @@ import {
   gameSubscriptionUpdateSchema,
   notificationListQuerySchema,
   notificationParamsSchema,
+  notificationPreferenceUpdateSchema,
   paginated,
   subscriptionEntryParamsSchema,
   subscriptionGameParamsSchema,
@@ -22,6 +23,7 @@ import {
   serializeNotification,
 } from '../lib/serializers.js';
 import { parse } from '../lib/validation.js';
+import { getNotificationPreferences } from './preferences.js';
 
 function currentUserId(request: { user: { id: string } | null }): string {
   if (!request.user) throw unauthorized();
@@ -29,6 +31,21 @@ function currentUserId(request: { user: { id: string } | null }): string {
 }
 
 export function registerNotificationRoutes(app: FastifyInstance): void {
+  app.get('/api/v1/notifications/preferences', { preHandler: app.authenticate }, async (request, reply) => {
+    const userId = currentUserId(request);
+    reply.header('Cache-Control', 'private, no-store');
+    return getNotificationPreferences(app.prisma, userId);
+  });
+  app.patch('/api/v1/notifications/preferences', { preHandler: app.authenticate }, async (request, reply) => {
+    const userId = currentUserId(request);
+    const { type, enabled } = parse(notificationPreferenceUpdateSchema, request.body);
+    await app.prisma.notificationPreference.upsert({
+      where: { userId_type: { userId, type } },
+      create: { userId, type, enabled }, update: { enabled },
+    });
+    reply.header('Cache-Control', 'private, no-store');
+    return { type, enabled };
+  });
   app.delete('/api/v1/notifications', { preHandler: app.authenticate }, async (request, reply) => {
     const userId = currentUserId(request);
     await app.prisma.notification.deleteMany({ where: { userId } });

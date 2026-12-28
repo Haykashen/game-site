@@ -29,6 +29,7 @@ import { GamesPage } from './pages/GamesPage';
 import { ListingsPage } from './pages/ListingsPage';
 import { NewsPage } from './pages/NewsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { NotificationSettingsPage } from './pages/NotificationSettingsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
 import { UserProfilePage } from './pages/UserProfilePage';
@@ -74,6 +75,7 @@ export default function App() {
                   <Route path="/achievements" element={<AchievementsPage />} />
                   <Route path="/stats" element={<StatsPage />} />
                   <Route path="/notifications" element={<NotificationsPage />} />
+                  <Route path="/settings/notifications" element={<NotificationSettingsPage />} />
                   <Route path="/account" element={<AccountPage />} />
                   <Route path="/users/:id" element={<UserProfilePage />} />
                   <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />

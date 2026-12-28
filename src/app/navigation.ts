@@ -40,6 +40,7 @@ export type NavSectionId =
   | 'showcase'
   | 'collection'
   | 'notifications'
+  | 'notificationSettings'
   | 'achievements'
   | 'stats'
   | 'account'
@@ -149,6 +150,10 @@ export const NAV_ITEMS = {
     path: '/notifications',
     icon: Bell,
   },
+  notificationSettings: {
+    id: 'notificationSettings', label: 'Уведомления', pageTitle: 'Настройки уведомлений', shortLabel: 'Уведомления',
+    path: '/settings/notifications', icon: Bell,
+  },
   achievements: { id: 'achievements', label: 'Достижения', pageTitle: 'Достижения', shortLabel: 'Достижения', path: '/achievements', icon: Trophy },
   stats: {
     id: 'stats',
@@ -168,9 +173,9 @@ export const NAV_ITEMS = {
   },
   settings: {
     id: 'settings',
-    label: 'Настройки',
-    pageTitle: 'Настройки',
-    shortLabel: 'Настройки',
+    label: 'Общие',
+    pageTitle: 'Общие настройки',
+    shortLabel: 'Общие',
     path: '/settings',
     icon: Settings2,
   },
@@ -241,9 +246,14 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
   {
     id: 'shelf',
     label: 'Моя полка',
-    items: [NAV_ITEMS.chats, NAV_ITEMS.deals, NAV_ITEMS.collection, NAV_ITEMS.achievements, NAV_ITEMS.notifications, NAV_ITEMS.stats],
+    items: [NAV_ITEMS.chats, NAV_ITEMS.deals, NAV_ITEMS.collection, NAV_ITEMS.achievements, NAV_ITEMS.stats],
   },
 ];
+
+export const SETTINGS_NAV_GROUP: NavGroup = {
+  id: 'settings', label: 'Настройки',
+  items: [NAV_ITEMS.account, NAV_ITEMS.notificationSettings, NAV_ITEMS.settings],
+};
 
 export const MOBILE_MORE_ITEMS: ReadonlyArray<NavItem> = [
   NAV_ITEMS.deals,
@@ -251,10 +261,7 @@ export const MOBILE_MORE_ITEMS: ReadonlyArray<NavItem> = [
   NAV_ITEMS.chats,
   NAV_ITEMS.news,
   NAV_ITEMS.discussions,
-  NAV_ITEMS.notifications,
   NAV_ITEMS.stats,
-  NAV_ITEMS.account,
-  NAV_ITEMS.settings,
 ];
 
 export const MOBILE_ITEMS: ReadonlyArray<NavItem> = [

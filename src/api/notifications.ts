@@ -5,10 +5,19 @@ import type {
   NotificationDto,
   NotificationReadAllResponse,
   NotificationReadResponse,
+  NotificationPreferencesDto,
+  NotificationPreferenceUpdate,
   Paginated,
   SubscriptionListDto,
 } from '@discvault/shared';
 import { apiRequest } from './client';
+
+export function fetchNotificationPreferences(): Promise<NotificationPreferencesDto> {
+  return apiRequest<NotificationPreferencesDto>('/api/v1/notifications/preferences');
+}
+export function updateNotificationPreference(input: NotificationPreferenceUpdate): Promise<NotificationPreferenceUpdate> {
+  return apiRequest<NotificationPreferenceUpdate>('/api/v1/notifications/preferences', { method: 'PATCH', body: input });
+}
 
 export interface NotificationListParams {
   status?: 'all' | 'unread';

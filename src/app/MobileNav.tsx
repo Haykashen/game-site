@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { cx } from '../lib/cx';
-import { MOBILE_ITEMS, MOBILE_MORE_ITEMS, MODERATION_NAV_GROUP, ADMINISTRATION_NAV_GROUP } from './navigation';
+import { MOBILE_ITEMS, MOBILE_MORE_ITEMS, MODERATION_NAV_GROUP, ADMINISTRATION_NAV_GROUP, SETTINGS_NAV_GROUP } from './navigation';
 
 /** Bottom tab bar with a small "more" sheet for stats, account and settings. */
 export function MobileNav() {
@@ -28,6 +28,7 @@ export function MobileNav() {
     {id: 'more', label: 'Ещё', items: MOBILE_MORE_ITEMS},
     ...(isModerator ? [MODERATION_NAV_GROUP] : []),
     ...(isAdmin ? [ADMINISTRATION_NAV_GROUP] : []),
+    SETTINGS_NAV_GROUP,
   ];
   const moreItems = moreGroups.flatMap(group => group.items);
   const isMoreActive = moreItems.some((item) => pathname === item.path || pathname.startsWith(`${item.path}/`));
@@ -81,6 +82,7 @@ export function MobileNav() {
                 <NavLink
                   key={item.id}
                   to={item.path}
+                  end={item.path === '/settings'}
                   aria-label={item.id === 'chats' && unreadChats > 0 ? `Чаты: ${unreadChats} непрочитанных сообщений` : item.id === 'adminServer' && serverAlerts > 0 ? `Сервер: ${serverAlerts} предупреждений` : item.label}
                   className={({ isActive }) => cx('nav-item', isActive && 'active')}
                   onClick={() => setIsMoreOpen(false)}
