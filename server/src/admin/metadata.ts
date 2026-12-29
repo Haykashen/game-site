@@ -9,13 +9,13 @@ import { parse } from '../lib/validation.js';
 
 // An explicit allowlist: a newly added database model is never exposed automatically.
 // Private conversations are accessible only through participant-checked chat routes.
-export const PRIVATE_MODELS = ['Chat', 'ChatMember', 'ChatMessage', 'NotificationPreference'] as const;
+export const PRIVATE_MODELS = ['Chat', 'ChatMember', 'ChatMessage'] as const;
 export const TABLE_LABELS: Record<string, string> = {
   Platform: 'Платформы', Status: 'Статусы',
   User: 'Пользователи', Session: 'Сессии', Game: 'Игры', GameGenre: 'Жанры игр', GameSeries: 'Серии игр', Region: 'Регионы', Localization: 'Локализации', GameRating: 'Оценки игр',
   Edition: 'Издания', Copy: 'Экземпляры коллекций', CopyPhoto: 'Фото экземпляров', CopyShare: 'Публикации коллекций', CopyShareLike: 'Лайки публикаций', CopyShareComment: 'Комментарии публикаций',
   MarketEntry: 'Объявления и аукционы', MarketPhoto: 'Фото объявлений', Bid: 'Ставки',
-  Deal: 'Сделки', Review: 'Отзывы', Report: 'Жалобы', Notification: 'Уведомления',
+  Deal: 'Сделки', Review: 'Отзывы', Report: 'Жалобы', Notification: 'Уведомления', NotificationPreference: 'Настройки уведомлений',
   GameSubscription: 'Подписки на игры', MarketEntrySubscription: 'Подписки на объявления',
   Discussion: 'Обсуждения', DiscussionComment: 'Комментарии', NewsPost: 'Новости',
 };
@@ -43,7 +43,7 @@ const FIELD_LABELS: Record<string, string> = {
   completedAt: 'Дата завершения', dealId: 'Сделка', targetId: 'Получатель / объект', rating: 'Оценка', text: 'Текст',
   reporterId: 'Заявитель', targetType: 'Тип объекта', targetUserId: 'Пользователь жалобы', reason: 'Причина',
   action: 'Действие', moderatorNote: 'Ответ модератора', activeKey: 'Ключ активной жалобы', resolvedAt: 'Дата решения',
-  type: 'Тип', message: 'Сообщение', actorId: 'Инициатор', dedupeKey: 'Ключ уведомления', readAt: 'Прочитано',
+  type: 'Тип', enabled: 'Включено', message: 'Сообщение', actorId: 'Инициатор', dedupeKey: 'Ключ уведомления', readAt: 'Прочитано',
   notifyAuctions: 'Об аукционах', notifyListings: 'Об объявлениях', excerpt: 'Краткое описание', body: 'Содержание',
   tags: 'Теги', pinned: 'Закреплено', views: 'Просмотры', discussionId: 'Обсуждение', parentId: 'Родительский комментарий',
   category: 'Категория', publishedAt: 'Опубликовано',

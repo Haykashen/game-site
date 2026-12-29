@@ -406,7 +406,38 @@ test('related user scope includes both sides of deals and all user roles in noti
   assert.deepEqual(userScopeWhere(getTable('Deal'), otherId), {OR: [{buyerId: otherId}, {sellerId: otherId}]});
   assert.deepEqual(userScopeWhere(getTable('Copy'), otherId), {OR: [{userId: otherId}]});
   assert.deepEqual(userScopeWhere(getTable('Notification'), otherId), {OR: [{userId: otherId}, {actorId: otherId}]});
+  assert.deepEqual(userScopeWhere(getTable('NotificationPreference'), otherId), {OR: [{userId: otherId}]});
   assert.throws(() => userScopeWhere(getTable('Game'), otherId), AppError);
+});
+
+test('notification preferences are exposed to administrators and scoped to the selected user', async () => {
+  const table = getTable('NotificationPreference');
+  assert.equal(table.label, 'Настройки уведомлений');
+  assert.deepEqual(table.primaryKey, ['userId', 'type']);
+  assert.equal(table.fields.find(field => field.name === 'userId')?.reference, 'User');
+  assert.equal(table.fields.find(field => field.name === 'enabled')?.type, 'boolean');
+  assert.deepEqual(parseData(table, {enabled: false}, false), {enabled: false});
+  assert.throws(() => parseData(table, {type: 'entry_created'}, false), AppError);
+  const {app, rows} = await fixture();
+  rows.get('notificationPreference')!.push(
+    {userId: otherId, type: 'entry_created', enabled: false, createdAt: now, updatedAt: now},
+    {userId: adminId, type: 'entry_created', enabled: true, createdAt: now, updatedAt: now},
+  );
+  try {
+    const url = path(table.name);
+    const all = await app.inject({method: 'GET', url, headers});
+    assert.equal(all.statusCode, 200, all.body);
+    assert.equal(all.json().total, 2);
+    const scoped = await app.inject({method: 'GET', url: url + '?relatedUserId=' + otherId, headers});
+    assert.equal(scoped.statusCode, 200, scoped.body);
+    assert.equal(scoped.json().total, 1);
+    assert.equal(scoped.json().items[0].userId, otherId);
+    assert.equal(scoped.json().items[0].enabled, false);
+    for (const role of ['user', 'moderator']) {
+      const denied = await app.inject({method: 'GET', url, headers: {'x-test-role': role}});
+      assert.equal(denied.statusCode, 403, denied.body);
+    }
+  } finally {await app.close();}
 });
 
 test('related records are scoped before pagination and cannot be broadened by column filters', async () => {
