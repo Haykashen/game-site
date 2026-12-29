@@ -69,7 +69,7 @@ export function registerSeoRoutes(app:FastifyInstance, htmlTemplate?:string) {
   });
   let template:Promise<string>|undefined=htmlTemplate===undefined?undefined:Promise.resolve(htmlTemplate);
   app.get('/*',async(request,reply)=>{
-    if(request.url.startsWith('/api/')||request.url.startsWith('/uploads/'))return reply.code(404).send({error:'Не найдено'});
+    if(request.url.startsWith('/api/')||request.url.startsWith('/uploads/')||request.url.startsWith('/assets/'))return reply.code(404).header('Cache-Control','no-store').send({error:'Не найдено'});
     template??=readFile(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../dist/index.html'),'utf8').catch(cause=>{template=undefined;throw cause;});
     const metadata=await pageMetadata(app,request.url,env.siteUrl);
     reply.header('Cache-Control','no-store');return reply.code(metadata.status).type('text/html; charset=utf-8').send(renderMetadata(await template,metadata));

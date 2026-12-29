@@ -20,6 +20,7 @@ function runDeployment(scenario, migrations = 'false') {
     writeFileSync(join(release, 'revision'), revision + '\n');
     writeFileSync(join(release, 'images.tar.gz'), gzipSync('fake images'));
     copyFileSync(resolve('deploy/auto-deploy.sh'), join(release, 'deploy.sh'));
+    copyFileSync(resolve('deploy/check-client-assets.mjs'), join(release, 'check-client-assets.mjs'));
     const commandLog = join(directory, 'commands');
     writeFileSync(join(bin, 'flock'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     copyFileSync(resolve('scripts/fixtures/deploy-docker.sh'), join(bin, 'docker'));
@@ -63,6 +64,14 @@ test('backup failure restarts original API without replacing images', options, (
 test('health failure rolls application images back without restoring database', options, () => {
   const result = runDeployment('health-failure');
   assert.notEqual(result.status, 0);
+  assert.match(result.commands, /rollback.yml up/);
+  assert.doesNotMatch(result.commands, /pg_restore.*-d/);
+});
+
+test('unavailable release chunks roll application images back without restoring database', options, () => {
+  const result = runDeployment('asset-failure');
+  assert.notEqual(result.status, 0);
+  assert.match(result.commands, /\/app\/dist\/\.vite\/manifest.json/);
   assert.match(result.commands, /rollback.yml up/);
   assert.doesNotMatch(result.commands, /pg_restore.*-d/);
 });

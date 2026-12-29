@@ -210,6 +210,7 @@ let html=""; process.stdin.on("data", c => html += c); process.stdin.on("end", (
   process.exit(valid ? 0 : 1);
 });' <"$backup/seo.html"
 echo 'Public HTML contains Open Graph, canonical and Schema.org metadata.'
+docker exec -i "$next_api" node --input-type=module - "$public_url" /app/dist/.vite/manifest.json <"$release_dir/check-client-assets.mjs"
 printf '%s\n' "$revision" >"$app_dir/.deploy/current-revision.tmp"
 mv "$app_dir/.deploy/current-revision.tmp" "$app_dir/.deploy/current-revision"
 trap - ERR HUP INT TERM

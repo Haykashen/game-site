@@ -29,5 +29,10 @@ fi
 if [[ "$*" == *pg_restore* ]]; then cat >/dev/null; exit 0; fi
 if [[ "$*" == *'--entrypoint tar'* ]]; then printf 'fake photos' | gzip; exit 0; fi
 if [[ "$*" == *process.env.PUBLIC_API_URL* ]]; then echo https://example.test; exit 0; fi
+if [[ "$*" == *'/app/dist/.vite/manifest.json'* ]]; then
+  cat >/dev/null
+  if [[ "$MOCK_SCENARIO" == asset-failure ]]; then exit 1; fi
+  exit 0
+fi
 if [[ "$1" == exec && "$*" == *'node -e'* ]]; then cat >/dev/null; exit 0; fi
 exit 0

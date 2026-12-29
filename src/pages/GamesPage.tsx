@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ToolbarAddButton } from '../components/ui/ToolbarAddButton';
 import type { AdminRecord } from '@discvault/shared';
@@ -14,7 +14,10 @@ import { useSearchFields } from '../hooks/useSearchFields';
 import { useInfiniteCatalog } from '../hooks/useInfiniteCatalog';
 import { useAuth } from '../context/AuthContext';
 import { useAdminTables } from '../hooks/useAdminTables';
-import { AdminRecordDialog, type AdminEditor } from '../components/admin/AdminRecordDialog';
+import type { AdminEditor } from '../components/admin/AdminRecordDialog';
+import { DrawerLoading } from '../components/DrawerLoading';
+
+const AdminRecordDialog = lazy(() => import('../components/admin/AdminRecordDialog').then(module => ({default: module.AdminRecordDialog})));
 
 function gamesCountLabel(count: number): string {
   const mod10 = count % 10;
@@ -97,7 +100,7 @@ export function GamesPage() {
         {catalog.items.length > 0 && <span>Показано {catalog.items.length} из {catalog.total}</span>}
         {catalog.hasMore && !catalog.error && catalog.canLoad && <button type="button" className="btn-secondary" disabled={catalog.loading} onClick={(event) => {if (event.detail > 0) event.currentTarget.blur(); void catalog.loadMore();}}>{catalog.loading ? 'Загружаем…' : 'Загрузить ещё'}</button>}
       </div>
-      {isModerator && gameTable && editor && <AdminRecordDialog key={`${editor.mode}:${editor.key}`} table={gameTable} editor={editor} title={editor.mode === 'create' ? 'Добавить игру' : editor.mode === 'delete' ? 'Удалить игру' : 'Редактировать игру'} onClose={() => setEditor(null)} onSaved={saved} {...(isAdmin ? {onDelete: () => setEditor({mode: 'delete', key: editor.key})} : {})} />}
+      {isModerator && gameTable && editor && <Suspense fallback={<DrawerLoading title="Редактор игры" onClose={() => setEditor(null)} />}><AdminRecordDialog key={`${editor.mode}:${editor.key}`} table={gameTable} editor={editor} title={editor.mode === 'create' ? 'Добавить игру' : editor.mode === 'delete' ? 'Удалить игру' : 'Редактировать игру'} onClose={() => setEditor(null)} onSaved={saved} {...(isAdmin ? {onDelete: () => setEditor({mode: 'delete', key: editor.key})} : {})} /></Suspense>}
     </>
   );
 }

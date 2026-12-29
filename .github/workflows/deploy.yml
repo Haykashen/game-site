@@ -52,6 +52,8 @@ jobs:
       - run: node --test scripts/deployment*.test.mjs
       - run: bash -n deploy/auto-deploy.sh
       - run: npm run build:all
+      - run: node --test scripts/client-build.test.mjs
+      - run: docker run --rm -e APP_DOMAIN=localhost -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
   deploy:
     needs: check
@@ -111,7 +113,7 @@ jobs:
           docker save "discvault-api:$GITHUB_SHA" "discvault-web:$GITHUB_SHA" | gzip > bundle/images.tar.gz
           cp deploy/auto-deploy.sh bundle/deploy.sh
           cp deploy/configure-recognition.sh bundle/
-          cp deploy/check-migrations.mjs deploy/migration-state.mjs deploy/check-restored-migrations.mjs bundle/
+          cp deploy/check-migrations.mjs deploy/migration-state.mjs deploy/check-restored-migrations.mjs deploy/check-client-assets.mjs bundle/
           printf '%s\n' "$GITHUB_SHA" > bundle/revision
           tar -czf release.tar.gz -C bundle .
           sha256sum release.tar.gz > release.tar.gz.sha256

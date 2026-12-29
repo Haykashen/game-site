@@ -1,6 +1,21 @@
 {$APP_DOMAIN} {
 	encode zstd gzip
 
+	handle /.vite/* {
+		respond 404
+	}
+
+	handle /assets/* {
+		root * /srv
+		route {
+			@missing not file {path}
+			header @missing Cache-Control "no-store"
+			respond @missing "Asset not found" 404
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+	}
+
 	handle /api/* {
 		reverse_proxy api:3001
 	}
@@ -9,12 +24,13 @@
 		reverse_proxy api:3001
 	}
 
-	@pages path / /feed /games /games/* /auctions /listings /listings/* /community/* /news /discussions /collection /collection/* /account /settings /notifications /stats /achievements /chats /users/* /admin/*
+	@pages path / /feed /games /games/* /auctions /listings /listings/* /community/* /news /discussions /collection /collection/* /account /settings /settings/* /notifications /deals /stats /achievements /chats /users/* /admin/*
 	handle @pages {
 		reverse_proxy api:3001
 	}
 
 	handle {
+		header Cache-Control "no-cache"
 		root * /srv
 		try_files {path} /index.html
 		file_server

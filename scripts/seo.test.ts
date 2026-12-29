@@ -52,3 +52,16 @@ test('market metadata uses only published records and fixed-price sale offers',a
  kind='auction';const auction=await pageMetadata(app,'/auctions?item=item-id',origin);
  assert.equal((auction.jsonLd.mainEntity as any).offers,undefined);
 });
+
+test('SEO HTML retains external build references and missing assets never receive the SPA template', async () => {
+ const app=Fastify();
+ registerSeoRoutes(app,'<html><head><title>DiscVault</title><link rel="stylesheet" href="/assets/app-hash.css"><script type="module" src="/assets/app-hash.js"></script></head><body><div id="root"></div></body></html>');
+ try {
+  const page=await app.inject({url:'/games'});
+  assert.equal(page.statusCode,200); assert.equal(page.headers['cache-control'],'no-store');
+  assert.ok(page.body.includes('/assets/app-hash.js')); assert.ok(page.body.includes('/assets/app-hash.css'));
+  const missing=await app.inject({url:'/assets/missing.js'});
+  assert.equal(missing.statusCode,404); assert.equal(missing.headers['cache-control'],'no-store');
+  assert.ok(!missing.headers['content-type'].includes('text/html'));
+ } finally {await app.close();}
+});

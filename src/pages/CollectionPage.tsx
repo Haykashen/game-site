@@ -6,6 +6,8 @@ import { Tabs } from '../components/ui/Tabs';
 import { SearchToolbar } from '../components/SearchToolbar';
 import type { SearchFilterField } from '../lib/searchFilterConfig';
 import { Plus } from 'lucide-react';
+import { Suspense } from 'react';
+import { DrawerLoading } from '../components/DrawerLoading';
 
 import { useMemo } from 'react';
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
@@ -32,7 +34,14 @@ interface CopyItem {
 
 /** Keep the same shelf mounted behind add/detail drawers and preserve its scroll. */
 export function CollectionLayout() {
-  return <><CollectionPage/><Outlet/></>;
+  return <><CollectionPage/><Suspense fallback={<CollectionPanelLoading/>}><Outlet/></Suspense></>;
+}
+
+function CollectionPanelLoading() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const close = () => navigate(collectionLocation(params));
+  return <DrawerLoading title="Экземпляр коллекции" onClose={close} />;
 }
 
 /** Owned copies: every row is a concrete edition, not an abstract game. */

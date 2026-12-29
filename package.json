@@ -17,7 +17,7 @@
     "build": "npm run typecheck && vite build",
     "build:server": "npm run build --workspace @discvault/server",
     "build:all": "npm run build && npm run build:server",
-    "postbuild": "node scripts/copy-standalone.mjs",
+    "analyze:client": "node scripts/client-size.mjs",
     "preview": "vite preview",
     "server:dev": "npm run dev --workspace @discvault/server",
     "server:start": "npm run start --workspace @discvault/server",
@@ -40,8 +40,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "concurrently": "^9.2.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite": "^8.3.5"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,

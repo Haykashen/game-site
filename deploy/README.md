@@ -9,7 +9,7 @@
    ▼
  Caddy (web) ── /api/*, /uploads/* ──► Fastify API (api) ──► PostgreSQL (db)
    │
-   └── dist/index.html (React single-file build)
+   └── dist/index.html + dist/assets/ (React, отдельные кешируемые файлы)
 ```
 
 Caddy сам получает сертификат Let's Encrypt. PostgreSQL и загруженные файлы
@@ -296,6 +296,8 @@ docker compose -f docker-compose.prod.yml logs api
   используйте S3/MinIO.
 
 ## Public page metadata
+
+Клиент использует отдельные JS/CSS-файлы и ленивые страницы. Публикация и проверка файлов описаны в [client-build.md](../docs/client-build.md).
 
 `SITE_URL=https://your-domain.example` is the single canonical website origin for
 Open Graph, Twitter cards, canonical links and Schema.org JSON-LD. Set it in the
