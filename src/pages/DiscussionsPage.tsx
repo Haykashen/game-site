@@ -142,9 +142,9 @@ export function DiscussionsPage() {
 
       <div id="community-own-feed" />
       <div hidden={showOwn}>
-      <ApiState loading={isLoading} error={error} onRetry={refresh} />
+      <ApiState loading={isLoading} error={error} onRetry={refresh} hasData={allDiscussions.length > 0} />
 
-      {isLoading || error ? null : discussions.length === 0 ? (
+      {discussions.length === 0 ? (!isLoading && !error &&
         <FeedEmpty
           icon={MessagesSquare}
           title="Обсуждения не найдены"

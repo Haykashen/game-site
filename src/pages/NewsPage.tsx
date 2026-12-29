@@ -113,9 +113,9 @@ export function NewsPage() {
 
       <div id="community-own-feed" />
       <div hidden={showOwn}>
-      <ApiState loading={isLoading} error={error} onRetry={refresh} />
+      <ApiState loading={isLoading} hasData={news.length > 0} error={error} onRetry={refresh} />
 
-      {isLoading || error ? null : news.length === 0 ? (
+      {news.length === 0 ? (!isLoading && !error &&
         <FeedEmpty
           icon={Newspaper}
           title="Новости не найдены"

@@ -1,3 +1,4 @@
+import { ErrorMessage } from './ui/Feedback';
 import { createPortal } from 'react-dom';
 import { ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -55,6 +56,6 @@ function RatingsContent({ gameId, metacriticScore }: { gameId: string; metacriti
       </>, headerTarget)}
       <div><dt><label htmlFor="game-user-score">Ваша оценка</label></dt><dd>{user && status === 'api' ? <><input id="game-user-score" className="game-detail__score" type="number" min={0} max={10} step={1} inputMode="numeric" placeholder="—" value={draft} disabled={loading || saving} aria-label="Ваша оценка от 0 до 10" onChange={event => setDraft(event.target.value)} onBlur={event => void save(event.currentTarget)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void save(event.currentTarget); } }} /> / 10</> : <Link className="spec-link" to="/account">Войдите, чтобы оценить</Link>}</dd></div>
     </dl>
-    {error && <p className="market-form__error" role="alert">{error}</p>}
+    {error && <ErrorMessage>{error}</ErrorMessage>}
   </div>;
 }

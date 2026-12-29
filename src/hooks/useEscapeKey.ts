@@ -12,7 +12,7 @@ export function useEscapeKey(handler: () => void, isEnabled = true): void {
     if (!isEnabled) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') handlerRef.current();
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) handlerRef.current();
     };
 
     window.addEventListener('keydown', onKeyDown);

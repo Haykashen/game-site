@@ -1,3 +1,4 @@
+import { Input as FormInput } from './FormControl';
 import { useState } from 'react';
 import { cleanMoneyInput, formatMoneyInput } from '../../lib/moneyInput';
 
@@ -7,7 +8,7 @@ export function MoneyInput({id, value, onChange, invalid = false, describedBy}: 
   const [focused, setFocused] = useState(false);
   const [editingValue, setEditingValue] = useState('');
   return <div className="money-input">
-    <input id={id} className="form-control" type="text" inputMode="decimal" autoComplete="off" maxLength={24}
+    <FormInput id={id} type="text" inputMode="decimal" autoComplete="off" maxLength={24}
       placeholder="Например, 4 990,00" value={focused ? editingValue : formatMoneyInput(value)}
       aria-invalid={invalid || undefined} aria-describedby={invalid ? describedBy : undefined}
       onFocus={event => {setEditingValue(event.currentTarget.value); setFocused(true);}} onBlur={() => setFocused(false)}

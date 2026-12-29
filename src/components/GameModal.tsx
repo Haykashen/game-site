@@ -1,3 +1,4 @@
+import { ErrorMessage } from './ui/Feedback';
 import { Library, Minus, Pencil, Plus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -77,7 +78,7 @@ export function GameModal({ marketLoading, marketError, onRetryMarket, onEditGam
       </div>
       <div className="game-detail__actions"><button type="button" className="btn-secondary" disabled={!selectedEdition} onClick={openCopyEditor}><Plus size={16} aria-hidden="true" /><Library size={16} aria-hidden="true" />{selectedEditionCopies.length ? 'В коллекции' : 'В коллекцию'}</button><GameActions onPlaceListing={() => onPlaceListing(selectedEdition?.id)} onPlaceAuction={() => onPlaceAuction(selectedEdition?.id)} /></div>
       <div className="desc-text"><h4>Описание</h4><p>{game.description || 'Описание игры пока не добавлено.'}</p></div>
-      {syncError && <p className="market-form__error" role="alert">{syncError}</p>}
+      {syncError && <ErrorMessage>{syncError}</ErrorMessage>}
       {selectedEdition && selectedEditionCopies.length > 0 && <div className="edition-shelf"><span className="edition-shelf__title">На полке: {selectedEdition.name} ({selectedEdition.platform})</span><div className="edition-shelf__items"><span className="edition-shelf__quantity"><IconButton size="tiny" label="Уменьшить количество" disabled={selectedEditionCopies.length <= 1} onClick={() => onSetEditionQuantity(selectedEdition.id, selectedEditionCopies.length - 1)}><Minus size={12} /></IconButton><span className="edition-shelf__quantity-value">×{selectedEditionCopies.length}</span><IconButton size="tiny" label="Добавить экземпляр" disabled={selectedEditionCopies.length >= MAX_COLLECTION_QUANTITY} onClick={openCopyEditor}><Plus size={12} /></IconButton></span><IconButton size="tiny" variant="danger" className="edition-shelf__remove" label="Убрать издание с полки" onClick={() => onRemoveEdition(selectedEdition.id)}><X size={12} /></IconButton></div></div>}
       <ApiState loading={marketLoading} error={marketError} onRetry={onRetryMarket} />
       <GameMarketSection game={game} entries={entries} editions={editions} selectedEditionId={selectedEdition?.id ?? ''} activeTab={activeMarketTab} onChangeTab={setActiveMarketTab} onOpenEntry={onOpenMarketEntry} onOpenDiscussions={() => onOpenDiscussions(game.id)} />

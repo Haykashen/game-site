@@ -1,3 +1,4 @@
+import { Input as FormInput, Select as FormSelect, Textarea as FormTextarea } from '../ui/FormControl';
 import { editionWriteData } from '../../lib/editionEditor';
 import { LoadingState } from '../LoadingState';
 import { ReferenceCombobox } from './ReferenceCombobox';
@@ -55,18 +56,18 @@ function LegacyReferenceInput({field, value, onChange, required, inputId, select
   }, [field.reference, query]);
   if (field.type === 'list') {
     const selected = value.split('\n').filter(Boolean);
-    return <div className="admin-data__reference"><input className="form-control" type="search" aria-label={`Поиск: ${field.label}`} value={search} onChange={event => setSearch(event.target.value)} placeholder="Найти жанр…" />
+    return <div className="admin-data__reference"><FormInput type="search" aria-label={`Поиск: ${field.label}`} value={search} onChange={event => setSearch(event.target.value)} placeholder="Найти жанр…" />
       <div role="group" aria-label={field.label}>{[...new Set([...selected,...options.map(item=>item.value)])].map(key => <label key={key} style={{display:'flex',gap:8,padding:'4px 0'}}><input type="checkbox" checked={selected.includes(key)} onChange={event=>onChange((event.target.checked?[...selected,key]:selected.filter(item=>item!==key)).join('\n'))} />{options.find(item=>item.value===key)?.label ?? key}</label>)}</div>
       <small>Можно выбрать несколько жанров. Поиск показывает первые 30 совпадений.</small>{error && <small role="alert">{error}</small>}
     </div>;
   }
   return <div className="admin-data__reference">
-    <input className="form-control" aria-label={`Поиск: ${field.label}`} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти связанную запись…" />
-    <select id={inputId} className="form-control" aria-label={field.label} aria-describedby={id} required={required} value={value} onChange={(event) => onChange(event.target.value)}>
+    <FormInput aria-label={`Поиск: ${field.label}`} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти связанную запись…" />
+    <FormSelect id={inputId} aria-label={field.label} aria-describedby={id} required={required} value={value} onChange={(event) => onChange(event.target.value)}>
       <option value="">{required ? 'Выберите запись' : 'Не указано'}</option>
       {value && !options.some((item) => item.value === value) && <option value={value}>{value}</option>}
       {options.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-    </select>
+    </FormSelect>
     <small id={id}>Первые 30 совпадений. <Link to={`/admin/data/${field.reference}`}>Открыть связанную таблицу</Link></small>
     {error && <small role="alert">{error}</small>}
   </div>;
@@ -177,12 +178,12 @@ export function AdminRecordDialog({table, editor, onClose, onSaved, title, onDel
         const required = field.required && (creating || field.type !== 'password');
         const change = (next: string) => setValues((previous) => ({...previous, [field.name]: next}));
         return <div className="admin-data__field" key={field.name}><label htmlFor={`${titleId}-${field.name}`}>{field.label}{required ? ' *' : ''}</label>
-          {field.reference ? <ReferenceInput entity={table.name === 'MarketEntry' ? (values.kind === 'auction' ? 'Auction' : 'Listing') : table.name} selectedNames={Array.isArray(record[field.name]) ? Object.fromEntries((record[field.name] as unknown as {id:string;name:string}[]).filter(item=>item && typeof item === 'object' && item.id).map(item=>[item.id,item.name])) : {}} field={field} inputId={`${titleId}-${field.name}`} value={value} required={required} onChange={change} /> : field.type === 'enum' || field.type === 'boolean' ? <select id={`${titleId}-${field.name}`} className="form-control" required={required} value={value} onChange={(event) => change(event.target.value)}>
+          {field.reference ? <ReferenceInput entity={table.name === 'MarketEntry' ? (values.kind === 'auction' ? 'Auction' : 'Listing') : table.name} selectedNames={Array.isArray(record[field.name]) ? Object.fromEntries((record[field.name] as unknown as {id:string;name:string}[]).filter(item=>item && typeof item === 'object' && item.id).map(item=>[item.id,item.name])) : {}} field={field} inputId={`${titleId}-${field.name}`} value={value} required={required} onChange={change} /> : field.type === 'enum' || field.type === 'boolean' ? <FormSelect id={`${titleId}-${field.name}`} required={required} value={value} onChange={(event) => change(event.target.value)}>
             {(creating || field.nullable) && <option value="">{creating && field.generated ? 'По умолчанию' : 'Не указано'}</option>}
             {(field.type === 'boolean' ? ['true', 'false'] : field.options).map((option) => <option key={option} value={option}>{adminOptionLabel(option)}</option>)}
-          </select> : field.type === 'list' && field.options.length ? <select id={`${titleId}-${field.name}`} multiple className="form-control" value={value.split('\n')} onChange={(event) => change(Array.from(event.target.selectedOptions).map((item) => item.value).join('\n'))}>
+          </FormSelect> : field.type === 'list' && field.options.length ? <FormSelect id={`${titleId}-${field.name}`} multiple value={value.split('\n')} onChange={(event) => change(Array.from(event.target.selectedOptions).map((item) => item.value).join('\n'))}>
             {field.options.map((option) => <option key={option} value={option}>{adminOptionLabel(option)}</option>)}
-          </select> : field.multiline || field.type === 'list' ? <textarea id={`${titleId}-${field.name}`} className="form-control" rows={field.type === 'list' ? 3 : 5} required={required} value={value} onChange={(event) => change(event.target.value)} /> : <input id={`${titleId}-${field.name}`} className="form-control" type={field.type === 'password' ? 'password' : field.name === 'email' ? 'email' : field.type === 'date' ? field.dateOnly ? 'date' : 'datetime-local' : field.type === 'number' ? 'number' : 'text'} step={field.type === 'date' && !field.dateOnly ? '0.001' : field.type === 'number' ? '1' : undefined} required={required} minLength={field.type === 'password' ? 8 : undefined} autoComplete={field.type === 'password' ? 'new-password' : 'off'} value={value} onChange={(event) => change(event.target.value)} />}
+          </FormSelect> : field.multiline || field.type === 'list' ? <FormTextarea id={`${titleId}-${field.name}`} rows={field.type === 'list' ? 3 : 5} required={required} value={value} onChange={(event) => change(event.target.value)} /> : <FormInput id={`${titleId}-${field.name}`} type={field.type === 'password' ? 'password' : field.name === 'email' ? 'email' : field.type === 'date' ? field.dateOnly ? 'date' : 'datetime-local' : field.type === 'number' ? 'number' : 'text'} step={field.type === 'date' && !field.dateOnly ? '0.001' : field.type === 'number' ? '1' : undefined} required={required} minLength={field.type === 'password' ? 8 : undefined} autoComplete={field.type === 'password' ? 'new-password' : 'off'} value={value} onChange={(event) => change(event.target.value)} />}
           {field.type === 'list' && !field.options.length && <small>По одному значению в строке.</small>}
           {field.type === 'password' && !creating && <small>Оставьте пустым, чтобы сохранить текущий пароль.</small>}
           {creating && field.generated && <small>Пустое поле: значение по умолчанию.</small>}

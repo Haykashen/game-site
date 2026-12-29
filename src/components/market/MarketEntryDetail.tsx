@@ -1,3 +1,5 @@
+import { ErrorMessage } from '../ui/Feedback';
+import { Input as FormInput } from '../ui/FormControl';
 import { StartChatButton } from '../StartChatButton';
 import {
   ArrowLeftRight,
@@ -434,9 +436,9 @@ export function MarketEntryDetail({
           ) : isAuction ? (
             canBid ? (
               <form className="market-trade__form" onSubmit={handleBid}>
-                <input
+                <FormInput
                   type="number"
-                  className="form-control"
+
                   min={minimumBid}
                   step={1}
                   inputMode="numeric"
@@ -471,9 +473,9 @@ export function MarketEntryDetail({
           )}
 
           {tradeError && (
-            <p className="market-form__error" role="alert">
+            <ErrorMessage>
               {tradeError}
-            </p>
+            </ErrorMessage>
           )}
           <p className="market-trade__disclaimer">
             DiscVault не принимает оплату и не организует доставку: условия

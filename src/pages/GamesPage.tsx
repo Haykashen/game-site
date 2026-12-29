@@ -3,6 +3,8 @@ import { Plus } from 'lucide-react';
 import { ToolbarAddButton } from '../components/ui/ToolbarAddButton';
 import type { AdminRecord } from '@discvault/shared';
 import { GameBrowser } from '../components/GameBrowser';
+import { EmptyState } from '../components/ui/Feedback';
+import { Button } from '../components/ui/Button';
 import { ApiState } from '../components/ApiState';
 import { SearchToolbar } from '../components/SearchToolbar';
 import { useGameDrawerParam } from '../hooks/useGameDrawerParam';
@@ -56,7 +58,6 @@ export function GamesPage() {
     setBrowserRevision((revision) => revision + 1);
     setNotice(editor?.mode === 'create' ? 'Игра добавлена.' : editor?.mode === 'delete' ? 'Игра удалена.' : 'Изменения игры сохранены.');
     if (editor?.mode === 'create' && typeof record?.id === 'string') openGame(record.id);
-    window.scrollTo(0, 0);
   }
 
   return (
@@ -75,7 +76,7 @@ export function GamesPage() {
         onReset={reset}
         actions={isAdmin ? <ToolbarAddButton label="Добавить игру" icon={<Plus size={16} aria-hidden="true" />} disabled={!gameTable} onClick={() => setEditor({mode: 'create', key: null})} /> : undefined}
       />
-      <ApiState loading={catalog.loading} error={catalog.error ?? (isModerator ? schema.error : null)} onRetry={async () => {
+      <ApiState loading={catalog.loading} hasData={catalog.items.length > 0} error={catalog.error ?? (isModerator ? schema.error : null)} onRetry={async () => {
         if (status === 'offline') { await refreshAuth(); return; }
         await Promise.all([catalog.error ? catalog.loadMore() : Promise.resolve(), isModerator && schema.error ? schema.refresh() : Promise.resolve()]);
       }} />
@@ -89,8 +90,9 @@ export function GamesPage() {
         onCloseGame={closeGame}
         suspendDrawer={isModerator && Boolean(editor)}
         {...(isModerator && gameTable ? {onEditGame: (id: string) => setEditor({mode: 'edit', key: JSON.stringify({id})})} : {})}
-        emptyText={catalog.loading || catalog.error || status === 'checking' || (isModerator && schema.error) ? '' : 'Игры не найдены'}
+        emptyText=""
       />
+      {!catalog.items.length && !catalog.loading && !catalog.error && status === 'api' && <EmptyState title="Игры не найдены" description="Попробуйте другое название или снимите ограничения поиска." action={<Button onClick={reset}>Сбросить поиск и фильтры</Button>} />}
       <div ref={sentinel} className="catalog-pagination" aria-live="polite">
         {catalog.items.length > 0 && <span>Показано {catalog.items.length} из {catalog.total}</span>}
         {catalog.hasMore && !catalog.error && catalog.canLoad && <button type="button" className="btn-secondary" disabled={catalog.loading} onClick={(event) => {if (event.detail > 0) event.currentTarget.blur(); void catalog.loadMore();}}>{catalog.loading ? 'Загружаем…' : 'Загрузить ещё'}</button>}

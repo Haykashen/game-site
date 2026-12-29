@@ -1,3 +1,5 @@
+import { ErrorMessage } from '../components/ui/Feedback';
+import { Select as FormSelect, Textarea as FormTextarea } from '../components/ui/FormControl';
 import {ShowcasePostCard} from '../components/community/ShowcasePostCard';
 import {ShowcasePostDrawer} from '../components/community/ShowcasePostDrawer';
 import {clearCommunityFeeds, updateCommunityFeedSocial, removeCommunityFeedPost} from '../lib/communityFeedPager';
@@ -55,7 +57,7 @@ export function ShowcasePage({composeOnly = false, onPublished}: {composeOnly?: 
       />
     <div className="showcase-create-bar"><span>Поделитесь находкой из вашей коллекции…</span>{user ? <button type="button" className="btn-primary" onClick={() => {setError('');setComposing(true);}}><Plus size={17} aria-hidden="true" />Поделиться</button> : <Link className="btn-secondary" to="/account">Войти, чтобы поделиться</Link>}</div>
     <ApiState loading={feed.isLoading} error={feed.error} onRetry={feed.refresh} />
-    {!composing && error && <p className="market-form__error" role="alert">{error}</p>}
+    {!composing && error && <ErrorMessage>{error}</ErrorMessage>}
     {notice && <p role="status">{notice}</p>}
     {!feed.isLoading && !feed.error && !feed.data.items.length && <div className="panel showcase-empty"><Share2 size={30} /><h2>Пока никто не поделился экземпляром</h2><p>Опубликуйте фотографии своей находки — она появится здесь.</p></div>}
     <section className="showcase-feed" aria-label="Публикации коллекционеров">{feed.data.items.map(share => <ShowcasePostCard key={share.id} post={share} onOpen={() => {setError(''); setOpened(share);}} onSocialChange={social => updateSocial(share.id, social)} />)}</section>
@@ -68,13 +70,13 @@ export function ShowcasePage({composeOnly = false, onPublished}: {composeOnly?: 
         setBusy(true); setError('');
         try {await apiRequest('/api/v1/community/showcase', {method: 'POST', body: {copyId: chosen.id, topic, caption}}); setComposing(false); setParams(previous => {const next = new URLSearchParams(previous); next.delete('compose'); next.delete('copyId'); next.delete('create'); return next;}, {replace: true}); setCaption(''); setTopic(''); clearCommunityFeeds(); onPublished?.(); setNotice('Ваш экземпляр опубликован в ленте.'); if (page === 1) await feed.refresh(); else setPage(1);}
         catch (cause) {setError(errorMessage(cause));} finally {setBusy(false);}
-      }}><fieldset disabled={busy} className="copy-form__fields showcase-compose-fields"><label className="form-label" htmlFor="share-copy">Экземпляр из моей коллекции</label><select id="share-copy" className="form-control" value={chosen?.id ?? ''} onChange={event => setCopyId(event.target.value)}>{options.map((copy, index) => <option key={copy.id} value={copy.id}>{describe(copy.editionId)} · экземпляр {index + 1}</option>)}</select>
+      }}><fieldset disabled={busy} className="copy-form__fields showcase-compose-fields"><label className="form-label" htmlFor="share-copy">Экземпляр из моей коллекции</label><FormSelect id="share-copy" value={chosen?.id ?? ''} onChange={event => setCopyId(event.target.value)}>{options.map((copy, index) => <option key={copy.id} value={copy.id}>{describe(copy.editionId)} · экземпляр {index + 1}</option>)}</FormSelect>
         {chosen && <MarketPhotoGallery photos={chosenPhotos} title={describe(chosen.editionId)} expandable />}
         {chosen && !chosenPhotos.length && <p role="status" className="panel-hint">Экземпляр будет опубликован без изображения.</p>}
-        <label className="form-label" htmlFor="share-topic">Тема</label><textarea id="share-topic" rows={2} className="form-control" maxLength={200} value={topic} onChange={event => setTopic(event.target.value)} placeholder="Коротко о вашей находке…" />
-        <label className="form-label" htmlFor="share-caption">Подпись к публикации</label><textarea id="share-caption" rows={4} className="form-control" maxLength={1000} value={caption} onChange={event => setCaption(event.target.value)} placeholder="Расскажите о находке или истории экземпляра…" />
+        <label className="form-label" htmlFor="share-topic">Тема</label><FormTextarea id="share-topic" rows={2} maxLength={200} value={topic} onChange={event => setTopic(event.target.value)} placeholder="Коротко о вашей находке…" />
+        <label className="form-label" htmlFor="share-caption">Подпись к публикации</label><FormTextarea id="share-caption" rows={4} maxLength={1000} value={caption} onChange={event => setCaption(event.target.value)} placeholder="Расскажите о находке или истории экземпляра…" />
         <p className="panel-hint">Фотографии, состояние, комплектность, регион и подпись будут видны всем. Цена, дата покупки и личные заметки не публикуются. Повторная публикация обновит фото и подпись.</p>
-        {error && <p role="alert" className="market-form__error">{error}</p>}<div className="market-form__actions"><button type="button" className="btn-secondary" onClick={closeCompose}>Отмена</button><button type="submit" className="btn-primary" >{busy ? 'Публикуем…' : 'Опубликовать'}</button></div></fieldset></form>}
+        {error && <ErrorMessage>{error}</ErrorMessage>}<div className="market-form__actions"><button type="button" className="btn-secondary" onClick={closeCompose}>Отмена</button><button type="submit" className="btn-primary" >{busy ? 'Публикуем…' : 'Опубликовать'}</button></div></fieldset></form>}
       {!options.length && <button type="button" className="btn-secondary" onClick={closeCompose}>Закрыть</button>}
     </ModalShell>
     <ShowcasePostDrawer post={opened} onClose={() => setOpened(null)} onChange={social => {if (opened) updateSocial(opened.id, social);}} onUnpublish={() => {if (opened) void unpublish(opened);}} busy={busy} error={error} />

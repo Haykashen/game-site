@@ -1,3 +1,4 @@
+import { ErrorMessage, EmptyState } from '../components/ui/Feedback';
 import { LoadingState } from '../components/LoadingState';
 import type { AdminTable } from '@discvault/shared';
 import { Link, Navigate, useParams } from 'react-router-dom';
@@ -48,22 +49,19 @@ export function AdminTablesPage({
     );
   }
 
-  if (schema.error) {
+  if (schema.error && !tables.length) {
     return (
-      <div className="panel admin-data__error" role="alert">
-        {schema.error}
-        <button className="btn-secondary" onClick={() => void schema.refresh()}>Повторить</button>
-      </div>
+      <ErrorMessage onRetry={() => void schema.refresh()}>{schema.error}</ErrorMessage>
     );
   }
 
-  if (schema.isLoading) return <LoadingState message="Загружаем таблицы…" />;
+  if (schema.isLoading && !tables.length) return <LoadingState message="Загружаем таблицы…" />;
 
   if (!tables.length) {
     return (
       <>
         <PageHeading title={title} eyebrow={eyebrow} description={description} />
-        <div className="panel admin-data__error" role="alert">Таблицы не найдены.</div>
+        <EmptyState title="Таблицы не найдены" description="Повторите загрузку списка таблиц." action={<button className="btn-secondary" onClick={() => void schema.refresh()}>Повторить</button>} />
       </>
     );
   }

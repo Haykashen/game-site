@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { EmptyState } from '../ui/Feedback';
 
 interface FeedEmptyProps {
   icon: LucideIcon;
@@ -10,14 +11,5 @@ interface FeedEmptyProps {
 
 /** Compact empty state shared by the discussions and news feeds. */
 export function FeedEmpty({ icon: Icon, title, description, action }: FeedEmptyProps) {
-  return (
-    <div className="feed-empty">
-      <span className="feed-empty__icon" aria-hidden="true">
-        <Icon size={24} />
-      </span>
-      <h2>{title}</h2>
-      <p>{description}</p>
-      {action && <div className="feed-empty__action">{action}</div>}
-    </div>
-  );
+  return <EmptyState icon={<Icon size={24} aria-hidden="true" />} title={title} description={description} action={action} />;
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { RefreshCw, Rss } from 'lucide-react';
 import type { CommunityFeedType, CopyShareDto, NewsPostDto, ShowcaseSocialDto } from '@discvault/shared';
@@ -9,6 +9,7 @@ import { useCommunityFeed } from '../hooks/useCommunityFeed';
 import { useApiResource } from '../hooks/useApiResource';
 import { PageHeading } from '../components/PageHeading';
 import { ApiState } from '../components/ApiState';
+import { EmptyState } from '../components/ui/Feedback';
 import { FeedNewsCard } from '../components/feed/FeedNewsCard';
 import { ShowcasePostCard } from '../components/community/ShowcasePostCard';
 import { ShowcasePostDrawer } from '../components/community/ShowcasePostDrawer';
@@ -42,20 +43,12 @@ function FeedWorkspace() {
     updateCommunityFeedSocial(scope, id, social);
     detail.setData(previous => previous?.kind === 'showcase' && previous.post.id === id ? {...previous, post: {...previous.post, ...social}} : previous);
   };
-  useLayoutEffect(() => {
-    let restoring = true;
-    const target = pager.scrollY;
-    const frame = requestAnimationFrame(() => {window.scrollTo(0, target); restoring = false;});
-    const save = () => {if (!restoring) pager.scrollY = window.scrollY;};
-    window.addEventListener('scroll', save, {passive: true});
-    return () => {cancelAnimationFrame(frame); window.removeEventListener('scroll', save); if (!restoring) pager.scrollY = window.scrollY;};
-  }, [pager]);
   useEffect(() => {
     if (!enabled || !sentinel.current || !state.cursor || state.loading || state.error || newsId || postId) return;
     const observer = new IntersectionObserver(entries => {if (entries.some(entry => entry.isIntersecting)) void pager.loadNext();}, {rootMargin: '350px'});
     observer.observe(sentinel.current); return () => observer.disconnect();
   }, [enabled, pager, state.cursor, state.loading, state.error, newsId, postId]);
-  const refresh = async () => {window.scrollTo(0, 0); await pager.refresh();};
+  const refresh = async () => {await pager.refresh();};
   const selectedShare = detail.data?.kind === 'showcase' ? detail.data.post : null;
   const selectedNews = detail.data?.kind === 'news' ? mapNewsPost(detail.data.post) : null;
   const loading = status === 'checking' || (enabled && !state.initialized && !state.error) || state.loading;
@@ -64,8 +57,8 @@ function FeedWorkspace() {
     {params.get('compose') === '1' && params.get('create') === 'showcase' && <ShowcasePage composeOnly onPublished={() => {void pager.refresh();}} />}
     <div className="panel unified-feed__toolbar"><div role="group" aria-label="Что показывать в ленте">{([['all','Всё'],['news','Новости'],['showcase','Коллекции']] as const).map(([value,label]) => <button key={value} type="button" className={value === type ? 'btn-primary' : 'btn-secondary'} aria-pressed={value === type} onClick={() => {const next = new URLSearchParams(); if (value !== 'all') next.set('type', value); setParams(next);}}>{label}</button>)}</div><div className="unified-feed__actions">{user ? <FeedCreateMenu /> : <Link className="btn-primary" to="/account">Войти и опубликовать</Link>}<button type="button" className="btn-secondary" aria-label="Обновить ленту" disabled={loading || busy} onClick={() => void refresh()}><RefreshCw size={18} />Обновить</button></div></div>
     <div id="community-own-feed" />
-    <ApiState loading={loading && !state.items.length} error={offline ? 'Сервер недоступен. Повторите загрузку.' : state.error} onRetry={() => pager.loadNext(true)} />
-    {!loading && !state.error && enabled && !state.items.length && <div className="panel unified-feed__empty"><Rss size={36} /><h2>Публикаций пока нет</h2><p>Здесь появятся проверенные новости и публичные посты коллекционеров.</p></div>}
+    <ApiState loading={loading} hasData={state.items.length > 0} error={offline ? 'Сервер недоступен. Повторите загрузку.' : state.error} onRetry={() => pager.loadNext(true)} />
+    {!loading && !state.error && enabled && !state.items.length && <EmptyState title="Публикаций пока нет" description="Поделитесь находкой или посмотрите другие публикации." icon={<Rss size={28} aria-hidden="true" />} action={user ? <FeedCreateMenu /> : <Link className="btn-secondary" to="/account">Войти и опубликовать</Link>} />}
     <section className="showcase-feed" aria-label="Общая лента публикаций" aria-busy={state.loading}>{state.items.map(item => item.kind === 'news' ? <FeedNewsCard key={`news:${item.id}`} post={item.post} onOpen={() => open('news', item.id)} /> : <ShowcasePostCard key={`showcase:${item.id}`} post={item.post} sharePath="/feed" onOpen={() => open('showcase', item.id)} onSocialChange={social => updateSocial(item.id, social)} />)}</section>
     <div ref={sentinel} className="unified-feed__more">{state.loading && !!state.items.length && <p role="status">Загружаем следующие публикации…</p>}{state.cursor && <button className="btn-secondary" disabled={state.loading || !enabled} onClick={() => void pager.loadNext(true)}>Показать ещё</button>}{state.initialized && !state.cursor && !!state.items.length && <p>Вы посмотрели все публикации в этой ленте.</p>}</div>
     <ModalShell isOpen={Boolean(newsId || postId) && (detail.isLoading || Boolean(detail.error))} onClose={close} labelledBy="feed-detail-state-title"><h2 id="feed-detail-state-title">Публикация</h2><ApiState loading={detail.isLoading} error={detail.error} onRetry={detail.refresh} /><button className="btn-secondary" onClick={close}>Закрыть публикацию</button></ModalShell>

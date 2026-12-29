@@ -1,3 +1,4 @@
+import { ErrorMessage } from '../ui/Feedback';
 import { EyeOff, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { CopyShareDto, ShowcaseSocialDto } from '@discvault/shared';
@@ -24,6 +25,6 @@ export function ShowcasePostDrawer({post, onClose, onChange, onUnpublish, busy =
         <div className="spec-row"><dt>Состояние</dt><dd className="showcase-publication-specs__condition">{formatMarketCondition(post.condition) || 'Не указано'}</dd></div>
         <div className="spec-row"><dt>Комплектность</dt><dd>{completenessLabel(post.completeness) || 'Не указана'}</dd></div>
       </dl></div><section className="showcase-publication-story"><h2 id="showcase-copy-title">{post.topic || post.game.title}</h2>{post.caption && <p className="showcase-caption">{post.caption}</p>}</section>
-      <ShowcaseDiscussion key={post.id} post={post} onChange={onChange} />{error && <p role="alert">{error}</p>}</>}
+      <ShowcaseDiscussion key={post.id} post={post} onChange={onChange} />{error && <ErrorMessage>{error}</ErrorMessage>}</>}
   </ModalShell>;
 }

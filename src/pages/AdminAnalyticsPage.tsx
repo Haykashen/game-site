@@ -1,3 +1,6 @@
+import { ErrorMessage } from '../components/ui/Feedback';
+import { useBrowseState } from '../hooks/useBrowseState';
+import { Select as FormSelect } from '../components/ui/FormControl';
 import { LoadingState } from '../components/LoadingState';
 import {
   Activity,
@@ -260,7 +263,7 @@ function RoleDistribution({ roles }: { roles: AnalyticsRoleDto[] }) {
 /** Admin dashboard for catalogue, market and user analytics. */
 export function AdminAnalyticsPage() {
   const { user, isModerator, status: apiStatus } = useAuth();
-  const [period, setPeriod] = useState<AnalyticsPeriod>('30d');
+  const [period, setPeriod] = useBrowseState<AnalyticsPeriod>('period', '30d');
   const [data, setData] = useState<AdminAnalyticsDto | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -375,8 +378,8 @@ export function AdminAnalyticsPage() {
       <div className="panel analytics-toolbar">
         <label className="analytics-toolbar__period">
           <span className="form-label">Период</span>
-          <select
-            className="form-control"
+          <FormSelect
+
             value={period}
             onChange={(event) =>
               setPeriod(event.target.value as AnalyticsPeriod)
@@ -387,7 +390,7 @@ export function AdminAnalyticsPage() {
                 {option.label}
               </option>
             ))}
-          </select>
+          </FormSelect>
         </label>
         <span className="analytics-toolbar__updated">
           {data
@@ -399,9 +402,9 @@ export function AdminAnalyticsPage() {
       </div>
 
       {error && (
-        <p className="market-form__error" role="alert">
+        <ErrorMessage>
           {error}
-        </p>
+        </ErrorMessage>
       )}
 
       {isLoading && !data && (

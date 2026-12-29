@@ -168,3 +168,6 @@ export function useAuth(): AuthContextValue {
 
   return context;
 }
+
+/** Shared controls can also render in standalone previews outside the application. */
+export function useOptionalAuth() { return useContext(AuthContext); }

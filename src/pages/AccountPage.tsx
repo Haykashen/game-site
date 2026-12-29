@@ -1,3 +1,5 @@
+import { ErrorMessage } from '../components/ui/Feedback';
+import { Input as FormInput } from '../components/ui/FormControl';
 import {
   LogIn,
   LogOut,
@@ -183,9 +185,9 @@ export function AccountPage() {
           <form className="market-form account-form" onSubmit={handleAuth}>
             {authMode === 'register' && (
               <FormField id="accountDisplayName" label="Отображаемое имя">
-                <input
+                <FormInput
                   id="accountDisplayName"
-                  className="form-control"
+
                   type="text"
                   required
                   minLength={2}
@@ -198,9 +200,9 @@ export function AccountPage() {
             )}
 
             <FormField id="accountEmail" label="Email">
-              <input
+              <FormInput
                 id="accountEmail"
-                className="form-control"
+
                 type="email"
                 required
                 maxLength={254}
@@ -211,9 +213,9 @@ export function AccountPage() {
             </FormField>
 
             <FormField id="accountPassword" label="Пароль">
-              <input
+              <FormInput
                 id="accountPassword"
-                className="form-control"
+
                 type="password"
                 required
                 minLength={authMode === 'register' ? 8 : 1}
@@ -225,9 +227,9 @@ export function AccountPage() {
             </FormField>
 
             {authError && (
-              <p className="market-form__error" role="alert">
+              <ErrorMessage>
                 {authError}
-              </p>
+              </ErrorMessage>
             )}
 
             <div className="market-form__actions">
@@ -303,9 +305,9 @@ export function AccountPage() {
             <form className="market-form account-form" onSubmit={handleProfileSave}>
               <div className="market-form__grid">
                 <FormField id="profileName" label="Отображаемое имя">
-                  <input
+                  <FormInput
                     id="profileName"
-                    className="form-control"
+
                     type="text"
                     required
                     minLength={2}
@@ -315,9 +317,9 @@ export function AccountPage() {
                   />
                 </FormField>
                 <FormField id="profilePhone" label="Телефон">
-                  <input
+                  <FormInput
                     id="profilePhone"
-                    className="form-control"
+
                     type="tel"
                     maxLength={30}
                     value={profilePhone}
@@ -325,9 +327,9 @@ export function AccountPage() {
                   />
                 </FormField>
                 <FormField id="profileCity" label="Город">
-                  <input
+                  <FormInput
                     id="profileCity"
-                    className="form-control"
+
                     type="text"
                     maxLength={80}
                     value={profileCity}
@@ -337,9 +339,9 @@ export function AccountPage() {
               </div>
 
               {profileError && (
-                <p className="market-form__error" role="alert">
+                <ErrorMessage>
                   {profileError}
-                </p>
+                </ErrorMessage>
               )}
               {profileMessage && (
                 <p className="market-form__hint">{profileMessage}</p>

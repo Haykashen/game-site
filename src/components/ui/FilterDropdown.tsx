@@ -1,7 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent } from 'react';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { cx } from '../../lib/cx';
 import type { FilterOption } from '../../lib/filterOptions';
 
@@ -68,10 +67,6 @@ export function FilterDropdown({
     document.addEventListener('pointerdown', handlePointerDown);
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [isOpen]);
-
-  useEscapeKey(() => {
-    if (isOpen) close(true);
-  }, isOpen);
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     const nextTarget = event.relatedTarget;
@@ -141,7 +136,9 @@ export function FilterDropdown({
   const emptyOption = allOptions[0];
 
   return (
-    <div className="filter-field" ref={rootRef} onBlur={handleBlur}>
+    <div className="filter-field" ref={rootRef} onBlur={handleBlur} onKeyDown={event => {
+      if (event.key === 'Escape' && isOpen) {event.preventDefault(); event.stopPropagation(); close(true);}
+    }}>
       <span className="filter-field__label" id={`${id}-label`}>
         {label}
       </span>

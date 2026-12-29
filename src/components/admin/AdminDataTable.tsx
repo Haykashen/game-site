@@ -81,7 +81,7 @@ export function AdminDataTable<T, K extends string = string>({label, columns, ro
             tabIndex={onSelect ? 0 : undefined}
             onClick={onSelect ? (event) => {if (event.target instanceof Element && !event.target.closest('a,button,input,select,textarea,summary')) onSelect(record);} : undefined}
             onKeyDown={onSelect ? (event) => {if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {event.preventDefault(); onSelect(record);}} : undefined}>
-            {columns.map((column) => <td key={column.key}>{typeof (record as Record<string, unknown>)['__reference_' + column.key] === 'string' ? <span className="admin-data__cell" title={String((record as Record<string, unknown>)[column.key] ?? '')}>{String((record as Record<string, unknown>)['__reference_' + column.key])}</span> : column.render(record)}</td>)}
+            {displayedColumns.map((column) => <td key={column.key}>{typeof (record as Record<string, unknown>)['__reference_' + column.key] === 'string' ? <span className="admin-data__cell" title={String((record as Record<string, unknown>)[column.key] ?? '')}>{String((record as Record<string, unknown>)['__reference_' + column.key])}</span> : column.render(record)}</td>)}
             {actions && <td className="admin-data__actions"><div className="admin-data__row-actions">{actions(record)}</div></td>}
           </tr>)}</tbody>
         </table>

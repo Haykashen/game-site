@@ -1,3 +1,5 @@
+import { ErrorMessage } from '../ui/Feedback';
+import { Select as FormSelect, Input as FormInput, Textarea as FormTextarea } from '../ui/FormControl';
 import { LocalizationSelect } from '../ui/LocalizationSelect';
 import { RecognizeGame } from './RecognizeGame';
 
@@ -337,7 +339,7 @@ export function ComposeEntryForm({
         <div className="market-form__layout">
         <div className="market-form__grid">
           <FormField id="marketItemType" label="Что размещаете" className="market-form__full">
-            <select id="marketItemType" className="form-control" value={itemType} required
+            <FormSelect id="marketItemType" value={itemType} required
               onChange={(event) => {
                 const next = event.target.value as MarketItemType;
                 setItemType(next);
@@ -346,7 +348,7 @@ export function ComposeEntryForm({
                 setTitle(null);
               }}>
               {MARKET_ITEM_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
+            </FormSelect>
             <p className="market-form__hint">Лут продаётся отдельно от игры: выберите предмет, который получит покупатель.</p>
           </FormField>
           <FormField id="marketGame" label="Игра" className={isAuction ? '' : 'market-form__full'}>
@@ -360,9 +362,9 @@ export function ComposeEntryForm({
               label="Тип объявления"
               className="market-form__full"
             >
-              <select
+              <FormSelect
                 id="marketListingType"
-                className="form-control"
+
                 required
                 value={listingType}
                 onChange={(event) =>
@@ -374,14 +376,14 @@ export function ComposeEntryForm({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </FormSelect>
             </FormField>
           )}
 
           <FormField id="marketEdition" label={isLoot ? 'Издание (необязательно)' : 'Издание'} className={isAuction ? '' : 'market-form__full'}>
-            <select
+            <FormSelect
               id="marketEdition"
-              className="form-control"
+
               required={!isPurchase && !isLoot}
               value={editionId}
               onChange={(event) => {
@@ -396,7 +398,7 @@ export function ComposeEntryForm({
                   {editionLabel(edition)}
                 </option>
               ))}
-            </select>
+            </FormSelect>
             <p className="market-form__hint">
               {isLoot ? 'Укажите издание, если предмет относится к конкретной версии игры. Игра в комплект не включена.' : isPurchase
                 ? 'Для покупки можно оставить «Любое издание», если готовы взять любую версию.'
@@ -405,10 +407,10 @@ export function ComposeEntryForm({
           </FormField>
 
           <FormField id="marketTitle" label="Заголовок" className="market-form__full">
-            <input
+            <FormInput
               id="marketTitle"
               type="text"
-              className="form-control"
+
               required
               maxLength={120}
               placeholder={suggestedTitle || 'Название объявления'}
@@ -421,10 +423,10 @@ export function ComposeEntryForm({
             <LocalizationSelect id="marketLocalization" value={localizationId} currentLabel={entry?.localization} onChange={setLocalizationId}/>
           </FormField>}
           <FormField id="marketCondition" label="Состояние / комплект">
-            <input
+            <FormInput
               id="marketCondition"
               type="text"
-              className="form-control"
+
               required
               maxLength={60}
               placeholder={isLoot ? 'Оригинал, без повреждений' : '9/10, CIB'}
@@ -437,10 +439,10 @@ export function ComposeEntryForm({
             id="marketPrice"
             label={isAuction ? 'Стартовая ставка (₽)' : 'Цена (₽)'}
           >
-            <input
+            <FormInput
               id="marketPrice"
               type="number"
-              className="form-control"
+
               required
               min={1}
               max={99_999_999}
@@ -457,10 +459,10 @@ export function ComposeEntryForm({
           {isAuction && (
             <div className="market-form__full market-form__timing">
               <FormField id="marketBidStep" label="Шаг цены (₽)">
-                <input
+                <FormInput
                   id="marketBidStep"
                   type="number"
-                  className="form-control"
+
                   required
                   min={1}
                   max={99_999_999}
@@ -473,10 +475,10 @@ export function ComposeEntryForm({
               </FormField>
 
               <FormField id="marketStartsAt" label="Открытие аукциона">
-                <input
+                <FormInput
                   id="marketStartsAt"
                   type="datetime-local"
-                  className="form-control"
+
                   required
                   value={startsAt}
                   onChange={(event) => {
@@ -487,10 +489,10 @@ export function ComposeEntryForm({
               </FormField>
 
               <FormField id="marketEndsAt" label="Закрытие аукциона">
-                <input
+                <FormInput
                   id="marketEndsAt"
                   type="datetime-local"
-                  className="form-control"
+
                   required
                   value={endsAt}
                   aria-invalid={Boolean(auctionTimeError)}
@@ -505,13 +507,13 @@ export function ComposeEntryForm({
               </FormField>
 
               {auctionTimeError && (
-                <p
+                <ErrorMessage
                   className="market-form__error market-form__timing-error"
                   id="marketAuctionTimeError"
-                  role="alert"
+
                 >
                   {auctionTimeError}
-                </p>
+                </ErrorMessage>
               )}
             </div>
           )}
@@ -521,9 +523,9 @@ export function ComposeEntryForm({
 
 
           <FormField id="marketDescription" label="Описание" className="market-form__full">
-            <textarea
+            <FormTextarea
               id="marketDescription"
-              className="form-control"
+
               required
               rows={5}
               maxLength={600}
@@ -545,10 +547,10 @@ export function ComposeEntryForm({
         <aside className="market-form__delivery-panel" aria-label="Доставка">
           <h3>Доставка</h3>
           <FormField id="marketShipsFrom" label="Откуда отправляет">
-            <input
+            <FormInput
               id="marketShipsFrom"
               type="text"
-              className="form-control"
+
               required
               maxLength={80}
               placeholder="Москва"
@@ -587,21 +589,21 @@ export function ComposeEntryForm({
               })}
             </div>
             {deliveryError && (
-              <p className="market-form__error" id="marketDeliveryError" role="alert">
+              <ErrorMessage id="marketDeliveryError">
                 {deliveryError}
-              </p>
+              </ErrorMessage>
             )}
           </fieldset>
         </aside>
         </div>
 
         <FormField id="marketSubmissionStatus" label="Публикация">
-          <select id="marketSubmissionStatus" className="form-control" value={submissionStatus} onChange={event => setSubmissionStatus(event.target.value as 'draft' | 'pending')}>
+          <FormSelect id="marketSubmissionStatus" value={submissionStatus} onChange={event => setSubmissionStatus(event.target.value as 'draft' | 'pending')}>
             <option value="draft">Сохранить черновик</option><option value="pending">Отправить на проверку</option>
-          </select>
+          </FormSelect>
         </FormField>
         <div className="market-form__actions">
-          {photoError && <p className="market-form__error" role="alert">{photoError}</p>}
+          {photoError && <ErrorMessage>{photoError}</ErrorMessage>}
           <button type="button" className="btn-secondary" onClick={onCancel}>
             Отмена
           </button>

@@ -1,6 +1,8 @@
 import { IconButton } from '../components/ui/IconButton';
 import { ToolbarAddButton } from '../components/ui/ToolbarAddButton';
-import { Plus, RotateCcw, UserRound } from 'lucide-react';
+import { Plus, UserRound } from 'lucide-react';
+import { EmptyState } from '../components/ui/Feedback';
+import { Button } from '../components/ui/Button';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeading } from '../components/PageHeading';
@@ -120,7 +122,8 @@ export function MarketPage({ kind, listingType }: MarketPageProps) {
     isLoading,
     refresh,
   } = useMarketEntries();
-  const [showOwn, setShowOwn] = useState(false);
+  const showOwn = marketParams.get('mine') === '1';
+  const setShowOwn = (value: boolean) => setMarketParams(previous => {const next = new URLSearchParams(previous); if (value) next.set('mine', '1'); else next.delete('mine'); return next;}, {replace: true});
   const [isEditing, setIsEditing] = useState(false);
   const { values: filters, setValue, reset: resetFilters } = useUrlFilters(
     SEARCH_FILTER_PARAMS,
@@ -273,7 +276,7 @@ export function MarketPage({ kind, listingType }: MarketPageProps) {
             aria-pressed={showOwn}
             label={copy.ownLabel}
             title={copy.ownLabel}
-            onClick={() => setShowOwn((value) => !value)}
+            onClick={() => setShowOwn(!showOwn)}
           >
             <UserRound size={17} aria-hidden="true" />
             {ownCount > 0 && (
@@ -296,32 +299,12 @@ export function MarketPage({ kind, listingType }: MarketPageProps) {
       />
 
       {gameFilter && <p className="market-game-filter">Игра: {gamesById.get(gameFilter)?.title ?? 'Выбранная игра'} <button type="button" className="btn-secondary" onClick={() => setMarketParams(previous => {const next = new URLSearchParams(previous);next.delete('gameFilter');return next;})}>Снять фильтр</button></p>}
-      <ApiState loading={isLoading} error={marketError} onRetry={refresh} />
-      {isLoading || marketError ? null : baseItems.length === 0 ? (
-        <div className="market-empty">
-          <p>{showOwn ? 'У вас пока нет объявлений в этом разделе.' : copy.empty}</p>
-          <button
-            type="button"
-            className="market-compose-btn"
-            onClick={() => openCompose()}
-          >
-            <Plus size={17} aria-hidden="true" />
-            {copy.cta}
-          </button>
-        </div>
-      ) : visibleItems.length === 0 ? (
-        <div className="market-empty">
-          <p>{copy.filteredEmpty}</p>
-          <button
-            type="button"
-            className="btn-secondary market-empty__reset"
-            onClick={resetFilters}
-          >
-            <RotateCcw size={15} aria-hidden="true" />
-            Сбросить фильтры
-          </button>
-        </div>
-      ) : (
+      <ApiState loading={isLoading} error={marketError} onRetry={refresh} hasData={entries.length > 0} />
+      {visibleItems.length === 0 ? (!isLoading && !marketError && <EmptyState
+        title={baseItems.length ? copy.filteredEmpty : showOwn ? 'У вас пока нет объявлений в этом разделе.' : copy.empty}
+        description="Измените условия поиска или разместите своё предложение."
+        action={<><Button onClick={() => setMarketParams(previous => {const next = new URLSearchParams(previous); for (const field of SEARCH_FILTER_PARAMS) next.delete(field.param); next.delete('mine'); next.delete('gameFilter'); return next;}, {replace: true})}>Сбросить фильтры</Button><Button variant="brand" onClick={() => openCompose()}>{copy.cta}</Button></>}
+      />) : (
         <section className="market-grid market-grid--auctions" aria-label={copy.title}>
           {visibleItems.map((entry) => (
             <MarketCard

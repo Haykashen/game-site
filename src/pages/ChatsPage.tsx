@@ -1,3 +1,4 @@
+import { ErrorMessage } from '../components/ui/Feedback';
 import { IconButton } from '../components/ui/IconButton';
 import { PageHeading } from '../components/PageHeading';
 import { LoadingState } from '../components/LoadingState';
@@ -46,8 +47,8 @@ function ChatWorkspace({userId}:{userId?:string|undefined}){
  {loading&&!messages.length&&<LoadingState variant="inline" className="chat-hint" message="Загружаем сообщения…" />}
  {!loading&&!messages.length&&<div className="chat-empty"><MessageCircle size={32}/><h3>Договоритесь о деталях</h3><p>Уточните состояние, комплектацию или способ доставки.</p><button className="btn-secondary" onClick={()=>setText('Здравствуйте! Объявление ещё актуально?')}>Объявление ещё актуально?</button></div>}
  {messages.map(m=><div key={m.id} className={'chat-bubble '+(m.authorId===userId?'own':'')}><p>{m.text}</p><small>{new Date(m.createdAt).toLocaleDateString('ru-RU')} · {time(m.createdAt)} {m.authorId===userId&&peer&&peer.readAt>=m.createdAt&&<CheckCheck size={14} aria-label="Прочитано"/>}</small></div>)}<div ref={end}/></div>
- {error&&<p role="alert" className="chat-error">{error}</p>}
+ {error&&<ErrorMessage className="chat-error">{error}</ErrorMessage>}
  <form className="chat-composer" onSubmit={async e=>{e.preventDefault();if(!text.trim()||sending)return;const current=id,body=pending.current?.text===text.trim()?pending.current:{text:text.trim(),clientId:crypto.randomUUID()};pending.current=body;setSending(true);setError('');try{const m=await apiRequest<Message>('/api/v1/chats/'+current+'/messages',{method:'POST',body});if(currentId.current===current){setMessages(old=>[...new Map([...old,m].map(v=>[v.id,v])).values()]);setText('');setDrafts(d=>({...d,[current]:''}));pending.current=null;}}catch(e){if(currentId.current===current)setError(e instanceof Error?e.message:'Сообщение не отправлено. Попробуйте ещё раз.');}finally{setSending(false);}}}>
  <textarea aria-label="Сообщение" placeholder="Напишите сообщение…" maxLength={4000} value={text} disabled={sending} onChange={e=>setText(e.target.value)} rows={2}/><IconButton type="submit" variant="brand"  label="Отправить сообщение" disabled={sending||!text.trim()}><Send size={20}/></IconButton><small>Сообщения видны только вам и собеседнику · {text.length}/4000</small></form></>}
- </section></div>{error&&!id&&<p role="alert">{error}</p>}</>;
+ </section></div>{error&&!id&&<ErrorMessage>{error}</ErrorMessage>}</>;
 }

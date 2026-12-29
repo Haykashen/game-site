@@ -1,3 +1,4 @@
+import { useBrowseState } from '../hooks/useBrowseState';
 import { LoadingState } from '../components/LoadingState';
 import { StartChatButton } from '../components/StartChatButton';
 import { RefreshCw, Star, UserRound } from 'lucide-react';
@@ -55,7 +56,7 @@ function PublicProfileContent({ id }: { id: string | undefined }) {
   const navigate = useNavigate();
   const requestId = useRef(0);
   const [entries, setEntries] = useState<MarketEntry[]>([]);
-  const [marketPage, setMarketPage] = useState(1);
+  const [marketPage, setMarketPage] = useBrowseState(`profile:${id}:marketPage`, 1);
   const [reviewPage, setReviewPage] = useState(1);
   const [marketTotal, setMarketTotal] = useState(0);
   const [reviewTotal, setReviewTotal] = useState(0);
@@ -129,7 +130,7 @@ function PublicProfileContent({ id }: { id: string | undefined }) {
         </div>
       )}
 
-      {!isLoading && profile && (
+      {profile && (
         <>
           <div className="panel profile-panel">
             <div className="profile-head">

@@ -1,3 +1,5 @@
+import { ErrorMessage } from '../ui/Feedback';
+import { Select as FormSelect, Textarea as FormTextarea } from '../ui/FormControl';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -65,9 +67,9 @@ export function ReportForm({
       </div>
 
       <FormField id={`${idPrefix}-reason`} label="Причина">
-        <select
+        <FormSelect
           id={`${idPrefix}-reason`}
-          className="form-control"
+
           value={reason}
           onChange={(event) => setReason(event.target.value as ReportReason)}
         >
@@ -76,13 +78,13 @@ export function ReportForm({
               {option.label}
             </option>
           ))}
-        </select>
+        </FormSelect>
       </FormField>
 
       <FormField id={`${idPrefix}-comment`} label="Комментарий (необязательно)">
-        <textarea
+        <FormTextarea
           id={`${idPrefix}-comment`}
-          className="form-control"
+
           rows={4}
           maxLength={2000}
           value={comment}
@@ -92,9 +94,9 @@ export function ReportForm({
       </FormField>
 
       {error && (
-        <p className="market-form__error" role="alert">
+        <ErrorMessage>
           {error}
-        </p>
+        </ErrorMessage>
       )}
 
       {message && (

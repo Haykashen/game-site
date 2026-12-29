@@ -1,3 +1,4 @@
+import { ErrorMessage } from '../ui/Feedback';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type {
@@ -123,7 +124,7 @@ export function MarketDrawer({
       labelledBy={TITLE_ID}
       focusKey={focusKey}
     >
-      {error && <p className="market-form__error" role="alert">{error}</p>}
+      {error && <ErrorMessage>{error}</ErrorMessage>}
       {(view?.type === 'compose' || view?.type === 'edit') && !isAuthenticated ? (
         <div className="panel account-notice"><h2 id={TITLE_ID}>Войдите в аккаунт</h2><p>Для размещения и изменения объявления нужна авторизация.</p><Link className="btn-secondary" to="/account" onClick={onClose}>Войти</Link></div>
       ) : copyEntry && isOwn && isAuthenticated ? (

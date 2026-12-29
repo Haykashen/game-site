@@ -1,3 +1,5 @@
+import { ErrorMessage } from '../ui/Feedback';
+import { Textarea as FormTextarea } from '../ui/FormControl';
 import { MessageCircle } from 'lucide-react';
 import {useCallback, useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -31,7 +33,7 @@ export function ShowcaseDiscussion({post, onChange}: {post: CopyShareDto; onChan
       event.preventDefault(); if (busy || !body.trim()) return; setBusy(true); setError('');
       try {const next = await apiRequest<ShowcaseSocialDto>(`${base}/comments`, {method:'POST',body:{body}}); onChange(next); setBody(''); const lastPage = Math.max(1, Math.ceil(next.commentsCount / 20)); if (lastPage !== page) setPage(lastPage); else await comments.refresh();}
       catch (cause) {setError(errorMessage(cause));} finally {setBusy(false);}
-    }}><textarea id="showcase-comment" aria-label="Комментарий" className="form-control" rows={2} maxLength={2000} required value={body} disabled={busy} onChange={event => setBody(event.target.value)} placeholder="Что вам понравилось в этом экземпляре?"/><button className="btn-primary" type="submit" disabled={busy || !body.trim()}>{busy ? 'Отправляем…' : 'Отправить'}</button></form> : <Link className="btn-secondary" to="/account">Войти, чтобы комментировать</Link>}
-    {error && <p className="market-form__error" role="alert">{error}</p>}
+    }}><FormTextarea id="showcase-comment" aria-label="Комментарий" rows={2} maxLength={2000} required value={body} disabled={busy} onChange={event => setBody(event.target.value)} placeholder="Что вам понравилось в этом экземпляре?"/><button className="btn-primary" type="submit" disabled={busy || !body.trim()}>{busy ? 'Отправляем…' : 'Отправить'}</button></form> : <Link className="btn-secondary" to="/account">Войти, чтобы комментировать</Link>}
+    {error && <ErrorMessage>{error}</ErrorMessage>}
   </section>;
 }

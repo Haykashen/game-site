@@ -1,5 +1,6 @@
+import { useBrowseState } from '../hooks/useBrowseState';
 import { Filter, FilterX, Search, X } from 'lucide-react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useHeaderToolbar } from '../context/HeaderToolbarContext';
 import { cx } from '../lib/cx';
@@ -61,7 +62,7 @@ export function SearchToolbar<Key extends string>({
   const header = useHeaderToolbar();
   const inHeader = Boolean(header);
   const searchRef = useRef<HTMLInputElement>(null);
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [isFiltersOpen, setIsFiltersOpen] = useBrowseState(`${idPrefix}:filters-open`, false);
   const activeFilters: ActiveFilter[] = [];
 
   if (query) {

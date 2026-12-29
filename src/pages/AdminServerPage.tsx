@@ -1,3 +1,4 @@
+import { useBrowseState } from '../hooks/useBrowseState';
 import { useEffect, useState } from 'react';
 import type { ServerMonitoringDto } from '@discvault/shared';
 import { Activity, AlertTriangle, CheckCircle2, RefreshCw, Server } from 'lucide-react';
@@ -15,7 +16,7 @@ const date = (value: string | null | undefined) => value ? new Date(value).toLoc
 
 export function AdminServerPage() {
   const {isAdmin, status, user} = useAuth();
-  const [period, setPeriod] = useState('24h');
+  const [period, setPeriod] = useBrowseState('period', '24h');
   const [retry, setRetry] = useState(0);
   const identity = `${user?.id}:${status}:${period}`;
   const [state, setState] = useState({identity: '', data: null as ServerMonitoringDto | null, error: '', busy: true});

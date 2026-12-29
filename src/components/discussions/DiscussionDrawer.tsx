@@ -1,3 +1,4 @@
+import { ErrorMessage } from '../ui/Feedback';
 import { LoadingState } from '../LoadingState';
 import { UserAvatar } from '../UserAvatar';
 import { FeedTags } from '../feed/FeedTags';
@@ -233,9 +234,9 @@ export function DiscussionDrawer({
             </div>
 
             {error && (
-              <p className="discussion-comments__error" role="alert">
+              <ErrorMessage className="discussion-comments__error">
                 {error}
-              </p>
+              </ErrorMessage>
             )}
 
             {isLoading && discussion.comments.length === 0 ? (
@@ -291,9 +292,9 @@ export function DiscussionDrawer({
                   disabled={isSubmitting}
                 />
                 {replyError && (
-                  <p className="discussion-reply-form__error" role="alert">
+                  <ErrorMessage className="discussion-reply-form__error">
                     {replyError}
-                  </p>
+                  </ErrorMessage>
                 )}
                 <div className="discussion-reply-form__actions">
                   <button

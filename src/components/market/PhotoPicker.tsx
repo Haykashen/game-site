@@ -1,3 +1,4 @@
+import { ErrorMessage } from '../ui/Feedback';
 import { IconButton } from '../ui/IconButton';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -91,6 +92,6 @@ export function PhotoPicker({ photos, onChange, onBusyChange, readOnly = false, 
       </label>}
     </div>
     {!readOnly && <p className="market-photo-picker__hint">До {MAX_MARKET_PHOTOS} фото, каждое до 10 МБ. Изображения сжимаются автоматически.{sortable && ' Перетащите миниатюры, чтобы изменить порядок. С клавиатуры: Alt + ← / →.'}</p>}
-    {!readOnly && error && <p className="market-photo-picker__error" role="alert">{error}</p>}
+    {!readOnly && error && <ErrorMessage className="market-photo-picker__error">{error}</ErrorMessage>}
   </div>;
 }

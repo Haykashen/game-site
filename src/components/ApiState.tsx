@@ -1,15 +1,17 @@
-
-import { RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { LoadingState } from './LoadingState';
+import { ErrorMessage } from './ui/Feedback';
 
-export function ApiState({ loading, error, onRetry }: { loading: boolean; error: string | null; onRetry: () => Promise<void> }) {
-  const { status, refresh } = useAuth();
-  if (!loading && !error) return null;
-
-  return <div className="panel account-notice api-state" role={loading ? 'status' : 'alert'} aria-live="polite" aria-busy={loading}>
-    <p>{loading ? 'Загружаем данные с сервера…' : error}</p>
-    <button className="btn-secondary" type="button" disabled={loading} onClick={() => void (status === 'api' ? onRetry() : refresh())}>
-      <RefreshCw className={loading ? 'loading-state__icon' : undefined} size={15} aria-hidden="true" />Повторить
-    </button>
-  </div>;
+/** Refresh keeps existing content visible; errors remain actionable during a retry. */
+export function ApiState({loading, error, onRetry, hasData = false}: {
+  loading: boolean; error: string | null; onRetry: () => Promise<unknown>; hasData?: boolean;
+}) {
+  const {status, refresh} = useAuth();
+  if (error) return <ErrorMessage onRetry={loading ? undefined : () => {void (status === 'api' ? onRetry() : refresh());}}>
+    {error}{hasData && <p>Показаны последние полученные данные.</p>}
+    {loading && <LoadingState variant="inline" message="Повторяем запрос…" />}
+  </ErrorMessage>;
+  if (!loading) return null;
+  return <LoadingState variant={hasData ? 'inline' : 'panel'} {...(hasData ? {className: 'api-state--refresh'} : {})}
+    message={hasData ? 'Обновляем данные…' : 'Загружаем данные…'} />;
 }

@@ -1,3 +1,7 @@
+import { ErrorMessage } from '../components/ui/Feedback';
+import { useBrowseState } from '../hooks/useBrowseState';
+import { useConfirmation } from '../hooks/useConfirmation';
+import { Select as FormSelect, Textarea as FormTextarea } from '../components/ui/FormControl';
 import { LoadingState } from '../components/LoadingState';
 import {
   CheckCircle2,
@@ -87,9 +91,10 @@ function targetLabel(report: ReportDto): string {
 
 /** Complaints queue for reports against lots and users. */
 export function AdminReportsPage() {
+  const {confirm, confirmation} = useConfirmation();
   const { user, isModerator, isAdmin, status: apiStatus } = useAuth();
-  const [status, setStatus] = useState<StatusFilter>('pending');
-  const [targetType, setTargetType] = useState<TargetTypeFilter>('all');
+  const [status, setStatus] = useBrowseState<StatusFilter>('status', 'pending');
+  const [targetType, setTargetType] = useBrowseState<TargetTypeFilter>('targetType', 'all');
   const [reports, setReports] = useState<ReportDto[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
@@ -114,7 +119,6 @@ export function AdminReportsPage() {
       });
       setReports(page.items);
     } catch (loadError) {
-      setReports([]);
       setError(errorMessage(loadError));
     } finally {
       setIsLoading(false);
@@ -155,7 +159,7 @@ export function AdminReportsPage() {
           ? 'Скрыть объявление из публичной ленты?'
           : 'Заблокировать пользователя и завершить все его сессии?';
 
-      if (!window.confirm(prompt)) return;
+      if (!(await confirm(prompt))) return;
     }
 
     setBusyId(report.id);
@@ -249,8 +253,8 @@ export function AdminReportsPage() {
       <div className="admin-reports__filters panel">
         <label>
           <span className="form-label">Статус</span>
-          <select
-            className="form-control"
+          <FormSelect
+
             value={status}
             onChange={(event) => setStatus(event.target.value as StatusFilter)}
           >
@@ -259,13 +263,13 @@ export function AdminReportsPage() {
             <option value="resolved">Решённые</option>
             <option value="dismissed">Отклонённые</option>
             <option value="all">Все</option>
-          </select>
+          </FormSelect>
         </label>
 
         <label>
           <span className="form-label">Цель</span>
-          <select
-            className="form-control"
+          <FormSelect
+
             value={targetType}
             onChange={(event) =>
               setTargetType(event.target.value as TargetTypeFilter)
@@ -274,19 +278,19 @@ export function AdminReportsPage() {
             <option value="all">Все</option>
             <option value="market_entry">Объявления</option>
             <option value="user">Пользователи</option>
-          </select>
+          </FormSelect>
         </label>
       </div>
 
       {error && (
-        <p className="market-form__error" role="alert">
+        <ErrorMessage>
           {error}
-        </p>
+        </ErrorMessage>
       )}
       {actionError && (
-        <p className="market-form__error" role="alert">
+        <ErrorMessage>
           {actionError}
-        </p>
+        </ErrorMessage>
       )}
 
       {isLoading && reports.length === 0 ? (
@@ -364,8 +368,8 @@ export function AdminReportsPage() {
 
                 <label className="admin-report__note-field">
                   <span className="form-label">Комментарий модератора</span>
-                  <textarea
-                    className="form-control"
+                  <FormTextarea
+
                     rows={2}
                     maxLength={2000}
                     placeholder="Необязательно"
@@ -461,6 +465,7 @@ export function AdminReportsPage() {
           })}
         </div>
       )}
+      {confirmation}
     </>
   );
 }

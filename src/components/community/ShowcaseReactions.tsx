@@ -1,3 +1,4 @@
+import { ErrorMessage } from '../ui/Feedback';
 import {MessageCircle} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -22,5 +23,5 @@ export function ShowcaseReactions({post, onChange, onComments, showComments = tr
       catch (cause) {setError(errorMessage(cause));} finally {setBusy(false);}
     }}><Trophy/><span>{post.likesCount}</span>{burst > 0 && Array.from({length:8}, (_, i) => <span key={burst+'-'+i} className="showcase-trophy-particle" aria-hidden="true" style={{'--tx': Math.cos(Math.PI*2*i/8)*30+'px', '--ty': Math.sin(Math.PI*2*i/8)*30+'px'} as React.CSSProperties}/>)}</button> : <Link className={likeClass} title={ranks[tier]} to="/account" aria-label="Войти, чтобы поставить лайк"><Trophy/>{post.likesCount}</Link>}
     {showComments && (onComments ? <button className="btn-secondary" type="button" onClick={onComments} aria-label="Открыть комментарии"><MessageCircle size={17}/>{post.commentsCount}</button> : <span className="showcase-comment-count"><MessageCircle size={17}/>{post.commentsCount}</span>)}
-  </div>{error && <p className="market-form__error" role="alert">{error}</p>}</div>;
+  </div>{error && <ErrorMessage>{error}</ErrorMessage>}</div>;
 }

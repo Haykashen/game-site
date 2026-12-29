@@ -1,3 +1,5 @@
+import { useBrowseState } from '../hooks/useBrowseState';
+import { ErrorMessage, EmptyState } from '../components/ui/Feedback';
 import { LoadingState } from '../components/LoadingState';
 import {
   BadgeCheck,
@@ -60,8 +62,8 @@ export function NotificationsPage() {
   const { status, isAuthenticated } = useAuth();
   const { unreadCount, applyUnreadCount } = useNotifications();
   const navigate = useNavigate();
-  const [filter, setFilter] = useState<NotificationFilter>('all');
-  const [page, setPage] = useState(1);
+  const [filter, setFilter] = useBrowseState<NotificationFilter>('filter', 'all');
+  const [page, setPage] = useBrowseState('page', 1);
   const [notifications, setNotifications] = useState<NotificationDto[]>([]);
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -268,22 +270,13 @@ export function NotificationsPage() {
           </div>
 
           {error && (
-            <div className="market-sync-banner" role="alert">
-              {error}
-            </div>
+            <ErrorMessage onRetry={() => void load()}>{error}</ErrorMessage>
           )}
 
           {isLoading && notifications.length === 0 ? (
             <LoadingState message="Загружаем уведомления…" />
           ) : notifications.length === 0 ? (
-            <div className="notifications-state">
-              <Bell size={28} aria-hidden="true" />
-              <h2>{filter === 'unread' ? 'Непрочитанных нет' : 'Уведомлений пока нет'}</h2>
-              <p>
-                Откройте игру и нажмите «Следить за игрой» или откройте лот и
-                подпишитесь на него.
-              </p>
-            </div>
+            <EmptyState title={filter === "unread" ? "Непрочитанных нет" : "Уведомлений пока нет"} description="Подпишитесь на интересующие игры и объявления, чтобы получать обновления." action={<Link className="btn-secondary" to="/games">Перейти в каталог</Link>} />
           ) : (
             <ul className="notifications-list">
               {notifications.map((notification) => {

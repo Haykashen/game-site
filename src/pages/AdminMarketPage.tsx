@@ -1,3 +1,7 @@
+import { ErrorMessage } from '../components/ui/Feedback';
+import { useBrowseState } from '../hooks/useBrowseState';
+import { useConfirmation } from '../hooks/useConfirmation';
+import { Select as FormSelect, Textarea as FormTextarea } from '../components/ui/FormControl';
 import { LoadingState } from '../components/LoadingState';
 import {
   CheckCircle2,
@@ -47,10 +51,11 @@ const STATUS_LABELS: Record<MarketModerationStatus, string> = {
 
 /** Moderation queue for new lots and listings. */
 export function AdminMarketPage() {
+  const {confirm, confirmation} = useConfirmation();
   const { user, isModerator, status: apiStatus } = useAuth();
   const { games, editions } = useCollection();
-  const [status, setStatus] = useState<StatusFilter>('pending');
-  const [kind, setKind] = useState<KindFilter>('all');
+  const [status, setStatus] = useBrowseState<StatusFilter>('status', 'pending');
+  const [kind, setKind] = useBrowseState<KindFilter>('kind', 'all');
   const [entries, setEntries] = useState<AdminMarketEntryDto[]>([]);
   const [total, setTotal] = useState(0);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -81,8 +86,6 @@ export function AdminMarketPage() {
       setEntries(page.items);
       setTotal(page.total);
     } catch (loadError) {
-      setEntries([]);
-      setTotal(0);
       setError(errorMessage(loadError));
     } finally {
       setIsLoading(false);
@@ -99,11 +102,11 @@ export function AdminMarketPage() {
   ) => {
     if (
       moderationStatus === 'hidden' &&
-      !window.confirm(
+      !(await confirm(
         entry.moderationStatus === 'pending'
           ? 'Отклонить лот и не публиковать его на маркете?'
           : 'Скрыть опубликованный лот с маркета?',
-      )
+      ))
     ) {
       return;
     }
@@ -207,8 +210,8 @@ export function AdminMarketPage() {
       <div className="admin-reports__filters panel">
         <label>
           <span className="form-label">Статус</span>
-          <select
-            className="form-control"
+          <FormSelect
+
             value={status}
             onChange={(event) => setStatus(event.target.value as StatusFilter)}
           >
@@ -217,20 +220,20 @@ export function AdminMarketPage() {
             <option value="hidden">Отклонённые</option>
             <option value="removed">Снятые</option>
             <option value="all">Все</option>
-          </select>
+          </FormSelect>
         </label>
 
         <label>
           <span className="form-label">Тип лота</span>
-          <select
-            className="form-control"
+          <FormSelect
+
             value={kind}
             onChange={(event) => setKind(event.target.value as KindFilter)}
           >
             <option value="all">Все</option>
             <option value="listing">Объявления</option>
             <option value="auction">Аукционы</option>
-          </select>
+          </FormSelect>
         </label>
 
         <span className="admin-reports__count">
@@ -239,14 +242,14 @@ export function AdminMarketPage() {
       </div>
 
       {error && (
-        <p className="market-form__error" role="alert">
+        <ErrorMessage>
           {error}
-        </p>
+        </ErrorMessage>
       )}
       {actionError && (
-        <p className="market-form__error" role="alert">
+        <ErrorMessage>
           {actionError}
-        </p>
+        </ErrorMessage>
       )}
 
       {isLoading && entries.length === 0 ? (
@@ -374,8 +377,8 @@ export function AdminMarketPage() {
                   <span className="form-label">
                     Комментарий для автора
                   </span>
-                  <textarea
-                    className="form-control"
+                  <FormTextarea
+
                     rows={2}
                     maxLength={2000}
                     placeholder="Необязательно. При отклонении автор увидит причину в уведомлении."
@@ -449,6 +452,7 @@ export function AdminMarketPage() {
           })}
         </div>
       )}
+      {confirmation}
     </>
   );
 }

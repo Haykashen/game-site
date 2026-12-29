@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useBrowseState } from '../../hooks/useBrowseState';
 import { ChevronDown, Library, Wallet } from 'lucide-react';
 import type { CollectionStatsDto } from '@discvault/shared';
 import { collectionYears } from '../../lib/collectionYears';
@@ -21,7 +21,7 @@ const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','А
 function MonthlyPanel({stats, kind}: {stats: CollectionStatsDto; kind: 'spent' | 'added'}) {
   const currentYear = new Date().getFullYear();
   const options = collectionYears(stats.years, currentYear);
-  const [selected,setSelected] = useState<number | null>(null);
+  const [selected,setSelected] = useBrowseState<number | null>(`monthly:${kind}:year`, null);
   const year = selected !== null && options.includes(selected) ? selected : currentYear;
   const data = stats.years.find(y=>y.year===year)?.months ?? months.map((_,i)=>({month:i+1,spent:0,added:0}));
   const total = data.reduce((sum,m)=>sum+m[kind],0);

@@ -1,9 +1,10 @@
+import { LoadingState } from '../components/LoadingState';
+import { ErrorMessage } from '../components/ui/Feedback';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { NotificationPreferencesDto, NotificationType } from '@discvault/shared';
 import { errorMessage, fetchNotificationPreferences, updateNotificationPreference } from '../api';
 import { PageHeading } from '../components/PageHeading';
-import { Button } from '../components/ui/Button';
 import { Switch } from '../components/ui/Switch';
 import { useAuth } from '../context/AuthContext';
 import '../styles/notificationPreferences.css';
@@ -49,10 +50,11 @@ function NotificationPreferencesForm() {
     }
   }
 
-  if (loading) return <p role="status">Загружаем настройки уведомлений…</p>;
-  if (error) return <div className="panel"><p role="alert">{error}</p><Button onClick={() => setRevision(value => value + 1)}>Повторить</Button></div>;
+  if (loading && !data) return <LoadingState message="Загружаем настройки уведомлений…" />;
+  if (error && !data) return <ErrorMessage onRetry={() => setRevision(value => value + 1)}>{error}</ErrorMessage>;
   if (!data) return null;
   return <div className="notification-preferences">
+    {error && <ErrorMessage onRetry={() => setRevision(value => value + 1)}>{error}</ErrorMessage>}
     <p className="notification-preferences__note">Настройки применяются к новым уведомлениям на сайте. Полученная история сохраняется. Для событий по играм и объявлениям также нужна подписка на них.</p>
     {Object.entries(data.groups).map(([group, label]) => {
       const items = data.items.filter(item => item.group === group);
@@ -63,7 +65,7 @@ function NotificationPreferencesForm() {
           <div className="settings-copy">
             <p className="settings-title" id={`notification-label-${item.type}`}>{item.label}</p>
             <p className="settings-hint" id={`notification-hint-${item.type}`}>{item.description}</p>
-            {errors[item.type] && <p className="notification-preferences__error" role="alert">{errors[item.type]} Попробуйте ещё раз.</p>}
+            {errors[item.type] && <ErrorMessage className="notification-preferences__error">{errors[item.type]} Попробуйте ещё раз.</ErrorMessage>}
           </div>
           <div className="notification-preferences__control">
             <span className="settings-hint">{pending.has(item.type) ? 'Сохраняем…' : item.enabled ? 'Включено' : 'Выключено'}</span>
@@ -84,7 +86,7 @@ export function NotificationSettingsPage() {
     <PageHeading eyebrow="SETTINGS / NOTIFICATIONS" title="Настройки уведомлений"
       description="Выберите, о каких событиях сообщать. Каждый переключатель сохраняется автоматически."
       action={<Link className="btn-secondary" to="/notifications">Полученные уведомления</Link>} />
-    {status === 'checking' ? <p role="status">Проверяем аккаунт…</p> : status !== 'api' ? <p role="alert">Для настройки уведомлений требуется подключение к серверу.</p> : !user ?
+    {status === 'checking' ? <p role="status">Проверяем аккаунт…</p> : status !== 'api' ? <ErrorMessage>Для настройки уведомлений требуется подключение к серверу.</ErrorMessage> : !user ?
       <div className="panel"><p>Войдите, чтобы настроить уведомления своего аккаунта.</p><Link className="btn-primary" to="/account">Войти</Link></div> :
       <NotificationPreferencesForm key={user.id} />}
   </>;

@@ -1,4 +1,6 @@
+import { Input as FormInput } from './FormControl';
 import { LoadingState } from '../LoadingState';
+import { ErrorMessage } from './Feedback';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -36,8 +38,9 @@ export function Combobox({ id, value, options, selectedValues, label, placeholde
   const activeOption = available && open ? options[active] : undefined;
 
   return <div className="series-combobox">
-    <input id={id} className="form-control" role="combobox" autoComplete="off"
-      aria-autocomplete="list" aria-expanded={open} aria-controls={listId}
+    <FormInput id={id} role="combobox" autoComplete="off"
+      aria-label={label} aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined}
+      aria-invalid={Boolean(error)} aria-describedby={open && error ? `${listId}-error` : undefined}
       aria-activedescendant={activeOption ? listId + '-' + active : undefined}
       placeholder={placeholder} required={required} value={value}
       onFocus={onOpen} onClick={() => { if (!open) onOpen(); }} onBlur={onClose}
@@ -57,11 +60,11 @@ export function Combobox({ id, value, options, selectedValues, label, placeholde
         }
       }} />
     {open && <div className="series-combobox__list" ref={listRef} id={listId} role="listbox" aria-label={label}>
-      {loading ? <LoadingState variant="inline" message="Загружаем…" /> : error ? <p role="alert">{error}</p> : <>
+      {loading ? <LoadingState variant="inline" message="Загружаем…" /> : error ? <ErrorMessage id={`${listId}-error`}>{error}</ErrorMessage> : <>
         {options.map((option, index) => <button type="button" role="option" key={option.value}
           id={listId + '-' + index} aria-selected={selectedValues.includes(option.value)}
           data-active={index === active} className={index === active ? 'is-active' : ''}
-          onMouseDown={event => event.preventDefault()} onClick={() => { onSelect(option); setActive(-1); }}>{option.label}</button>)}
+          tabIndex={-1} onPointerDown={event => event.preventDefault()} onClick={() => { onSelect(option); setActive(-1); }}>{option.label}</button>)}
         {!options.length && <p>{emptyText}</p>}
         {footer}
       </>}
