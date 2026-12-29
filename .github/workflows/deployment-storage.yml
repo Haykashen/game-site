@@ -88,10 +88,14 @@ jobs:
             flock -n 9 || { echo 'A deployment is running; no images removed.'; exit 1; }
             known_revisions=$(find "$app_dir/.deploy/incoming" -mindepth 2 -maxdepth 2 -type f -name revision -exec cat {} \;)
             protected_images=''
+            protected_revisions=$(find "$app_dir/.deploy/backups" -type f -name rollback.yml -exec awk '$1 == "RELEASE_REVISION:" {gsub(/\047|\042/, "", $2); print $2}' {} \;)
             while IFS= read -r backup; do
               while IFS= read -r reference; do
-                image=$(docker image inspect -f '{{.Id}}' "$reference")
-                protected_images+="$image"$'\n'
+                if image=$(docker image inspect -f '{{.Id}}' "$reference" 2>/dev/null); then
+                  protected_images+="$image"$'\n'
+                else
+                  echo 'Historical rollback tag is unavailable; its revision remains protected.'
+                fi
               done < <(awk '$1 == "image:" {print $2}' "$backup")
             done < <(find "$app_dir/.deploy/backups" -type f -name rollback.yml)
             while IFS= read -r image; do
@@ -99,6 +103,7 @@ jobs:
               revision=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
               [[ "$revision" =~ ^[a-f0-9]{40}$ ]] || continue
               grep -Fxq -- "$revision" <<<"$known_revisions" || continue
+              grep -Fxq -- "$revision" <<<"$protected_revisions" && continue
               grep -Fxq -- "$image" <<<"$protected_images" && continue
               [[ -z "$(docker ps -aq --filter "ancestor=$image")" ]] || continue
               [[ "$(docker image inspect -f '{{len .RepoTags}}' "$image")" == 0 ]] || continue
