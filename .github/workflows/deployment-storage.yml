@@ -10,6 +10,10 @@ on:
         description: Optional superseded SHA-RUN-ATTEMPT folder; removes only transport tarballs
         type: string
         default: ''
+      cleanup_dangling_images:
+        description: Remove untagged unused images belonging to known DiscVault releases; protect rollback images
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -31,6 +35,7 @@ jobs:
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           CLEANUP_ARCHIVES: ${{ inputs.cleanup_archives && 'true' || 'false' }}
           CLEANUP_RELEASE: ${{ inputs.cleanup_release }}
+          CLEANUP_DANGLING_IMAGES: ${{ inputs.cleanup_dangling_images && 'true' || 'false' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -42,7 +47,7 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > "$key_dir/key"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$key_dir/known_hosts"
           chmod 600 "$key_dir/key" "$key_dir/known_hosts"
-          ssh -p "${DEPLOY_PORT:-22}" -i "$key_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$key_dir/known_hosts" -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- '$DEPLOY_PATH' '$CLEANUP_ARCHIVES' '$CLEANUP_RELEASE'" <<'REMOTE'
+          ssh -p "${DEPLOY_PORT:-22}" -i "$key_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$key_dir/known_hosts" -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- '$DEPLOY_PATH' '$CLEANUP_ARCHIVES' '$CLEANUP_RELEASE' '$CLEANUP_DANGLING_IMAGES'" <<'REMOTE'
           set -euo pipefail
           app_dir=$(realpath -e -- "$1")
           [[ "$app_dir" != / && -f "$app_dir/docker-compose.prod.yml" ]]
@@ -77,6 +82,28 @@ jobs:
                 find "$incoming" -mindepth 2 -maxdepth 2 -type f -mtime +7 \( -name 'release.tar.gz' -o -name 'images.tar.gz' \) -print0
               fi
             )
+          fi
+          if [[ "${4:-false}" == true ]]; then
+            exec 9>"$app_dir/.deploy/deploy.lock"
+            flock -n 9 || { echo 'A deployment is running; no images removed.'; exit 1; }
+            known_revisions=$(find "$app_dir/.deploy/incoming" -mindepth 2 -maxdepth 2 -type f -name revision -exec cat {} \;)
+            protected_images=''
+            while IFS= read -r backup; do
+              while IFS= read -r reference; do
+                image=$(docker image inspect -f '{{.Id}}' "$reference")
+                protected_images+="$image"$'\n'
+              done < <(awk '$1 == "image:" {print $2}' "$backup")
+            done < <(find "$app_dir/.deploy/backups" -type f -name rollback.yml)
+            while IFS= read -r image; do
+              [[ "$image" =~ ^sha256:[a-f0-9]{64}$ ]] || continue
+              revision=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
+              [[ "$revision" =~ ^[a-f0-9]{40}$ ]] || continue
+              grep -Fxq -- "$revision" <<<"$known_revisions" || continue
+              grep -Fxq -- "$image" <<<"$protected_images" && continue
+              [[ -z "$(docker ps -aq --filter "ancestor=$image")" ]] || continue
+              [[ "$(docker image inspect -f '{{len .RepoTags}}' "$image")" == 0 ]] || continue
+              docker image rm -- "$image"
+            done < <(docker image ls --filter dangling=true --filter label=org.opencontainers.image.revision --no-trunc -q)
           fi
           df -h -- "$app_dir"
           du -sh -- "$app_dir/.deploy/incoming" "$app_dir/.deploy/backups"
