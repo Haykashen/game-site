@@ -9,7 +9,7 @@ import { parse } from '../lib/validation.js';
 
 // An explicit allowlist: a newly added database model is never exposed automatically.
 // Private conversations are accessible only through participant-checked chat routes.
-export const PRIVATE_MODELS = ['Chat', 'ChatMember', 'ChatMessage'] as const;
+export const PRIVATE_MODELS = ['Chat', 'ChatMember', 'ChatMessage', 'NotificationPreference'] as const;
 export const TABLE_LABELS: Record<string, string> = {
   Platform: 'Платформы', Status: 'Статусы',
   User: 'Пользователи', Session: 'Сессии', Game: 'Игры', GameGenre: 'Жанры игр', GameSeries: 'Серии игр', Region: 'Регионы', Localization: 'Локализации', GameRating: 'Оценки игр',
