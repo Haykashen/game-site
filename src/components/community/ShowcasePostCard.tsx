@@ -8,7 +8,7 @@ import { ShowcaseReactions } from './ShowcaseReactions';
 import { completenessLabel } from '../../lib/collection';
 import { formatMarketCondition } from '../../lib/market';
 
-export function ShowcasePostCard({post, onOpen, onSocialChange, sharePath = '/community/showcase'}: {post: CopyShareDto; onOpen: () => void; onSocialChange: (social: ShowcaseSocialDto) => void; sharePath?: string}) {
+export function ShowcasePostCard({post, onOpen, onSocialChange, sharePath = '/feed'}: {post: CopyShareDto; onOpen: () => void; onSocialChange: (social: ShowcaseSocialDto) => void; sharePath?: string}) {
   return <article className="showcase-post" tabIndex={0} aria-label={`Открыть экземпляр: ${post.game.title}`}
     onClick={event => {
       if (event.target instanceof Element && event.target.closest('button,a,input,select,textarea,[role="button"]')) return;

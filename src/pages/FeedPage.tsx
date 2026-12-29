@@ -14,6 +14,8 @@ import { ShowcasePostCard } from '../components/community/ShowcasePostCard';
 import { ShowcasePostDrawer } from '../components/community/ShowcasePostDrawer';
 import { NewsDrawer } from '../components/news/NewsDrawer';
 import { FeedCreateMenu } from '../components/feed/FeedCreateMenu';
+import { ShowcasePage } from './ShowcasePage';
+import { CommunityActions } from '../components/community/CommunityActions';
 import { ModalShell } from '../components/ui/ModalShell';
 import { updateCommunityFeedSocial, removeCommunityFeedPost } from '../lib/communityFeedPager';
 import '../styles/communityFeed.css';
@@ -58,7 +60,10 @@ function FeedWorkspace() {
   const selectedNews = detail.data?.kind === 'news' ? mapNewsPost(detail.data.post) : null;
   const loading = status === 'checking' || (enabled && !state.initialized && !state.error) || state.loading;
   return <div className="showcase-feed-page unified-feed"><PageHeading eyebrow="COMMUNITY / FEED" title="Лента" description="Новости и находки коллекционеров — в одном потоке." />
+    {params.get('compose') === '1' && params.get('create') === 'news' && <CommunityActions kind="news" hideTrigger onPublished={() => {void pager.refresh();}} />}
+    {params.get('compose') === '1' && params.get('create') === 'showcase' && <ShowcasePage composeOnly onPublished={() => {void pager.refresh();}} />}
     <div className="panel unified-feed__toolbar"><div role="group" aria-label="Что показывать в ленте">{([['all','Всё'],['news','Новости'],['showcase','Коллекции']] as const).map(([value,label]) => <button key={value} type="button" className={value === type ? 'btn-primary' : 'btn-secondary'} aria-pressed={value === type} onClick={() => {const next = new URLSearchParams(); if (value !== 'all') next.set('type', value); setParams(next);}}>{label}</button>)}</div><div className="unified-feed__actions">{user ? <FeedCreateMenu /> : <Link className="btn-primary" to="/account">Войти и опубликовать</Link>}<button type="button" className="btn-secondary" aria-label="Обновить ленту" disabled={loading || busy} onClick={() => void refresh()}><RefreshCw size={18} />Обновить</button></div></div>
+    <div id="community-own-feed" />
     <ApiState loading={loading && !state.items.length} error={offline ? 'Сервер недоступен. Повторите загрузку.' : state.error} onRetry={() => pager.loadNext(true)} />
     {!loading && !state.error && enabled && !state.items.length && <div className="panel unified-feed__empty"><Rss size={36} /><h2>Публикаций пока нет</h2><p>Здесь появятся проверенные новости и публичные посты коллекционеров.</p></div>}
     <section className="showcase-feed" aria-label="Общая лента публикаций" aria-busy={state.loading}>{state.items.map(item => item.kind === 'news' ? <FeedNewsCard key={`news:${item.id}`} post={item.post} onOpen={() => open('news', item.id)} /> : <ShowcasePostCard key={`showcase:${item.id}`} post={item.post} sharePath="/feed" onOpen={() => open('showcase', item.id)} onSocialChange={social => updateSocial(item.id, social)} />)}</section>

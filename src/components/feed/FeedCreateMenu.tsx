@@ -21,8 +21,8 @@ export function FeedCreateMenu() {
   }}>
     <button ref={trigger} type="button" className="btn-primary" aria-expanded={open} aria-controls={open ? 'feed-create-options' : undefined} onClick={() => setOpen(value => !value)}><Plus size={18} />Добавить<ChevronDown size={16} /></button>
     {open && <div id="feed-create-options" className="filter-popover unified-feed__create-options" aria-label="Что создать">
-      <Link className="filter-option" to="/news?compose=1" onClick={() => setOpen(false)}><Newspaper size={18} />Новость</Link>
-      <Link className="filter-option" to="/community/showcase?compose=1" onClick={() => setOpen(false)}><Images size={18} />Публикацию коллекции</Link>
+      <Link className="filter-option" to="/feed?type=news&compose=1&create=news" onClick={() => setOpen(false)}><Newspaper size={18} />Новость</Link>
+      <Link className="filter-option" to="/feed?type=showcase&compose=1&create=showcase" onClick={() => setOpen(false)}><Images size={18} />Публикацию коллекции</Link>
     </div>}
   </div>;
 }

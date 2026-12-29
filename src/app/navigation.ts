@@ -231,7 +231,7 @@ export const NAV_GROUPS: ReadonlyArray<NavGroup> = [
   {
     id: 'community',
     label: 'Сообщество',
-    items: [NAV_ITEMS.feed, NAV_ITEMS.games, NAV_ITEMS.news, NAV_ITEMS.discussions, NAV_ITEMS.showcase],
+    items: [NAV_ITEMS.feed, NAV_ITEMS.games, NAV_ITEMS.discussions],
   },
   {
     id: 'market',
@@ -257,9 +257,7 @@ export const SETTINGS_NAV_GROUP: NavGroup = {
 
 export const MOBILE_MORE_ITEMS: ReadonlyArray<NavItem> = [
   NAV_ITEMS.deals,
-  NAV_ITEMS.showcase,
   NAV_ITEMS.chats,
-  NAV_ITEMS.news,
   NAV_ITEMS.discussions,
   NAV_ITEMS.stats,
 ];

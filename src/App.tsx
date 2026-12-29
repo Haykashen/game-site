@@ -1,7 +1,7 @@
 import { PageMetadata } from './components/PageMetadata';
 import { CollectionAddPage } from './pages/CollectionAddPage';
 import { AchievementsPage } from './pages/AchievementsPage';
-import {ShowcasePage} from './pages/ShowcasePage';
+import {LegacyCommunityPage} from './pages/LegacyCommunityPage';
 import { ChatsProvider } from './context/ChatsContext';
 import { ChatsPage } from './pages/ChatsPage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -27,7 +27,6 @@ import { CollectionLayout } from './pages/CollectionPage';
 import { DiscussionsPage } from './pages/DiscussionsPage';
 import { GamesPage } from './pages/GamesPage';
 import { ListingsPage } from './pages/ListingsPage';
-import { NewsPage } from './pages/NewsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { NotificationSettingsPage } from './pages/NotificationSettingsPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -66,8 +65,8 @@ export default function App() {
                   <Route path="/chats" element={<ChatsPage />} />
                   <Route path="/deals" element={<DealsPage />} />
                   <Route path="/discussions" element={<DiscussionsPage />} />
-                  <Route path="/news" element={<NewsPage />} />
-                  <Route path="/community/showcase" element={<ShowcasePage />} />
+                  <Route path="/news" element={<LegacyCommunityPage kind="news" />} />
+                  <Route path="/community/showcase" element={<LegacyCommunityPage kind="showcase" />} />
                   <Route path="/collection" element={<CollectionLayout />}>
                     <Route path="new" element={<CollectionAddPage />} />
                     <Route path=":editionId" element={<CollectionCopyPage />} />

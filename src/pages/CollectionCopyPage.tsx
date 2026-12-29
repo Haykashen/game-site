@@ -171,7 +171,7 @@ export function CollectionCopyDetail({copy, group, game: initialGame, edition: i
           {editing && group.length > 1 && <p className="copy-detail__hint">Реквизиты и фотографии применятся ко всем экземплярам этого издания.</p>}
         </div>
       </div>
-      <div className="copy-detail__actions"><button type="button" className="btn-primary" disabled={busy} onClick={() => requestExit(`/community/showcase?copyId=${encodeURIComponent(copy.id)}`)}><ExternalLink size={17} />Поделиться</button><GameActions auctionDisabled={wished} onPlaceListing={() => requestExit(composeUrl('listing'))} onPlaceAuction={() => requestExit(composeUrl('auction'))} /></div>
+      <div className="copy-detail__actions"><button type="button" className="btn-primary" disabled={busy} onClick={() => requestExit(`/feed?type=showcase&compose=1&create=showcase&copyId=${encodeURIComponent(copy.id)}`)}><ExternalLink size={17} />Поделиться</button><GameActions auctionDisabled={wished} onPlaceListing={() => requestExit(composeUrl('listing'))} onPlaceAuction={() => requestExit(composeUrl('auction'))} /></div>
       <section className="copy-detail__notes"><h3>{editing ? <label htmlFor="copy-notes">Заметки</label> : 'Заметки'}</h3>{editing ? <textarea id="copy-notes" className="form-control" rows={3} maxLength={2000} disabled={saving} value={values.notes} onChange={event => update('notes', event.target.value)} /> : <p>{copy.notes || 'Заметки пока не добавлены.'}</p>}</section>
       {(error || syncError) && <p className="market-form__error" role="alert">{error || syncError}</p>}
       {notice && <p role="status">{notice}</p>}

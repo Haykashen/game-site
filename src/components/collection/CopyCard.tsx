@@ -106,7 +106,7 @@ export function CopyCard({
         <div className="copy-card__actions">
           <Button size="sm" variant="brand" className="copy-card__open" onClick={() => navigate(wished
             ? collectionAcquisitionLocation(search, edition.id)
-            : `/community/showcase?copyId=${encodeURIComponent(copy.id)}`)}>
+            : `/feed?type=showcase&compose=1&create=showcase&copyId=${encodeURIComponent(copy.id)}`)}>
             {wished ? <Check size={14} aria-hidden="true" /> : <ExternalLink size={14} aria-hidden="true" />}
             {wished ? 'Приобретено' : 'Поделиться'}
           </Button>

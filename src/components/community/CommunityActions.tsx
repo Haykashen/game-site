@@ -22,13 +22,13 @@ type Submission = { id: string; updatedAt: string; gameId: string | null; catego
 const STATUS: Record<string, string> = { draft: 'Черновик', pending: 'На проверке', visible: 'Проверено', hidden: 'Отклонено', removed: 'Снято с публикации' };
 type Mode = 'create' | 'mine' | 'pending';
 
-export function CommunityActions({ kind, onPublished }: { kind: 'news' | 'discussions'; onPublished: () => void }) {
+export function CommunityActions({ kind, onPublished, hideTrigger = false }: { hideTrigger?: boolean; kind: 'news' | 'discussions'; onPublished: () => void }) {
   const { user, isModerator } = useAuth();
   // Remount on account changes so drafts and private submission lists never cross accounts.
-  return <CommunityActionsInner key={user?.id ?? 'guest'} kind={kind} onPublished={() => {clearCommunityFeeds(); onPublished();}} isModerator={isModerator} authenticated={Boolean(user)} />;
+  return <CommunityActionsInner key={user?.id ?? 'guest'} kind={kind} onPublished={() => {clearCommunityFeeds(); onPublished();}} hideTrigger={hideTrigger} isModerator={isModerator} authenticated={Boolean(user)} />;
 }
 
-function CommunityActionsInner({ kind, onPublished, isModerator, authenticated }: { kind: 'news' | 'discussions'; onPublished: () => void; isModerator: boolean; authenticated: boolean }) {
+function CommunityActionsInner({ kind, onPublished, isModerator, authenticated, hideTrigger }: { hideTrigger: boolean; kind: 'news' | 'discussions'; onPublished: () => void; isModerator: boolean; authenticated: boolean }) {
   const { games } = useCollection();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -80,7 +80,7 @@ function CommunityActionsInner({ kind, onPublished, isModerator, authenticated }
     try {
       if (news) await createNewsPost({ submissionStatus, title, body, category, tags: tagList, gameId: selected?.id ?? null });
       else await createDiscussion({ submissionStatus, title, body, tags: tagList, gameId: selected!.id });
-      setSent(true); setTitle(''); setBody(''); setGame(''); setTags('');
+      setSent(true); setTitle(''); setBody(''); setGame(''); setTags(''); onPublished();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Не удалось отправить публикацию.'); }
     finally { setBusy(false); }
   }
@@ -96,7 +96,7 @@ function CommunityActionsInner({ kind, onPublished, isModerator, authenticated }
     finally { setBusy(false); }
   }
   return <>
-    <ToolbarAddButton label={news ? 'Создать новость' : 'Создать обсуждение'} icon={<Plus size={18} strokeWidth={2.5} />} onClick={() => open('create')} />
+    {!hideTrigger && <ToolbarAddButton label={news ? 'Создать новость' : 'Создать обсуждение'} icon={<Plus size={18} strokeWidth={2.5} />} onClick={() => open('create')} />}
     <CommunityPanel inline={mode === 'mine'} isOpen={mode !== null} onClose={close} labelledBy="community-compose-title" focusKey={mode ?? ''}>
       <div className="community-editor">
         {mode !== 'mine' && <div className="modal-header"><div><div className="eyebrow">СООБЩЕСТВО / {news ? 'НОВОСТИ' : 'ОБСУЖДЕНИЯ'}</div><h2 id="community-compose-title" className="modal-title">{mode === 'create' ? (news ? 'Новая новость' : 'Новое обсуждение') : 'Ожидают модерации'}</h2></div><IconButton  label="Закрыть" onClick={close} disabled={busy}><X size={20} /></IconButton></div>}
